@@ -1,0 +1,99 @@
+# Running the BTF dashboard locally on Windows
+
+The dashboard runs on your own PC. A small Node.js server serves the page at
+**http://localhost:8787** and fetches market data for it. Your API keys and data stay on this
+computer. The copy on GitHub keeps working on its own as a demo for friends.
+
+## 1. Install Node.js and Git (one time)
+
+Open **PowerShell** and run:
+
+```powershell
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git
+```
+
+Close PowerShell, open a new one, and check:
+
+```powershell
+node -v     # needs v22 or newer (the current LTS is fine)
+git --version
+```
+
+## 2. Get the dashboard
+
+```powershell
+cd $HOME
+git clone https://github.com/snguyen949/contrarian.git
+cd contrarian
+copy .env.example .env
+```
+
+`.env` holds your settings and (from phase 2) your API keys. It's in `.gitignore`, so it is never
+uploaded. Nothing in it is required yet.
+
+## 3. Start it
+
+Double-click **`start-dashboard.bat`**. A window opens with the server log and your browser opens
+http://localhost:8787. A green **● Local** badge in the bottom-right corner means the page is
+getting its data through your server instead of public proxies.
+
+Keep that window open while you use it, or set up autostart (step 5).
+
+## 4. Check the data sources
+
+```powershell
+cd $HOME\contrarian
+node server\server.js --check
+```
+
+This tries each data source once and prints OK or FAIL. Sites like AAII or NAAIM sometimes block
+automated requests or change their pages; the dashboard flags those inputs instead of breaking.
+
+## 5. Run it in the background, always on (recommended)
+
+From an **Administrator** PowerShell (right-click PowerShell → *Run as administrator*):
+
+```powershell
+cd $HOME\contrarian
+powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
+```
+
+The server then starts at every boot, with no window and no need to sign in, and restarts itself
+if it crashes. Its log is `data\server.log`. Remove it with `scripts\uninstall-autostart.ps1`.
+
+Because the PC stays on 24/7, stop it from sleeping (plugged in):
+
+```powershell
+powercfg /change standby-timeout-ac 0
+```
+
+## Updating
+
+```powershell
+cd $HOME\contrarian
+git pull
+```
+
+Page changes show up on the next browser refresh. If the update changed files in `server\`,
+restart the background server from an Administrator PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Port 8787 is already in use` | The background server is already running — just open http://localhost:8787. Or set `PORT=` in `.env`. |
+| No green **● Local** badge | You opened the file directly or the GitHub page. Use http://localhost:8787. |
+| A data source shows FAIL in `--check` | Run it again later; if it keeps failing, that site is blocking automated requests. |
+| `node` is not recognized | Open a new PowerShell window after installing Node, or reinstall with winget. |
+
+## What's local and what isn't
+
+- **On this PC only:** `.env` (API keys), `data\` (log now; rating history from phase 4).
+- **Sent out:** only the data requests themselves, straight from your PC to each provider
+  (Yahoo, Cboe, FRED, CNN and the others listed in `server\server.js`). Nothing else is uploaded.
+- **On GitHub:** only the code.

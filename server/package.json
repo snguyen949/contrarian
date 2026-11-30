@@ -1,0 +1,12 @@
+{
+  "name": "btf-local-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serves the BTF contrarian dashboard locally and relays its data requests. No dependencies.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node server.js --check"
+  }
+}

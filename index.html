@@ -2502,6 +2502,40 @@
 </div>
 
 <script>
+// ===== LOCAL SERVER MODE =====
+// When server/server.js serves this page it injects window.BTF_LOCAL. Every outside GET request is
+// then relayed through the local server: no public CORS proxies, and APIs that refuse browser
+// requests (FRED, NewsAPI) work. Opened any other way (GitHub Pages demo, file://) nothing changes.
+const LOCAL_MODE = !!(window.BTF_LOCAL && window.BTF_LOCAL.relay);
+(function installLocalRelay(){
+  if(!LOCAL_MODE) return;
+  // Every public-proxy URL format the page builds (corsproxy.io uses both "/?<url>" and "/?url=<url>")
+  const PUBLIC_PROXIES=[/^https:\/\/corsproxy\.io\/\?url=(.+)$/i, /^https:\/\/corsproxy\.io\/\?(.+)$/i,
+                        /^https:\/\/api\.allorigins\.win\/(?:raw|get)\?url=(.+)$/i,
+                        /^https:\/\/corsproxy\.org\/\?(?:url=)?(.+)$/i, /^https:\/\/proxy\.cors\.sh\/(.+)$/i];
+  const nativeFetch=window.fetch.bind(window);
+  window.fetch=function(input,init){
+    try{
+      const url=typeof input==='string'?input:(input&&input.url);
+      const method=String((init&&init.method)||(typeof input==='object'&&input&&input.method)||'GET').toUpperCase();
+      if(url && method==='GET' && /^https?:\/\//i.test(url) && !url.startsWith(location.origin)){
+        let target=url;
+        for(const re of PUBLIC_PROXIES){ const m=url.match(re); if(m){ target=/^https?:/i.test(m[1])?m[1]:decodeURIComponent(m[1]); break; } }
+        return nativeFetch(window.BTF_LOCAL.relay+'?url='+encodeURIComponent(target),{signal:init&&init.signal});
+      }
+    }catch(e){}
+    return nativeFetch(input,init);
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const b=document.createElement('div');
+    b.id='local-badge';
+    b.title='Served by your local server — data requests stay on this machine';
+    b.textContent='● Local';
+    b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9999;padding:4px 10px;border-radius:999px;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.5px;background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.4);pointer-events:none';
+    document.body.appendChild(b);
+  });
+})();
+
 // ===== THEME TOGGLE =====
 function toggleTheme() {
   const html = document.documentElement;
@@ -3503,6 +3537,9 @@ const PROXIES=[
   url=>'https://proxy.cors.sh/'+url,
 ];
 const PROXY_NAMES=['direct','corsproxy.io','allorigins','corsproxy.org','cors.sh'];
+// Local mode: "direct" already goes through the local relay, so the public-proxy fallbacks would
+// only repeat the same request.
+if(LOCAL_MODE){ PROXIES.splice(1); PROXY_NAMES.splice(1); PROXY_NAMES[0]='local relay'; }
 let workingProxy=-1;
 
 // yahooChart — hoisted to outer scope so both fetchAllData and fetchLightData can use it
@@ -4366,7 +4403,7 @@ async function fetchAllData(){
   const goldData=_goldR.status==='fulfilled'?_goldR.value:{ok:false};
 
   // Process Crypto F&G
-  if(_cfRaw.status==='fulfilled'){
+  if(_cfRaw.status==='fulfilled'&&_cfRaw.value?.data?.[0]){
     const d=_cfRaw.value;
     pulseState.cryptoFG=parseInt(d.data[0].value);
     pulseState.cryptoFGLabel=d.data[0].value_classification;
@@ -4375,7 +4412,7 @@ async function fetchAllData(){
   }else{ log.push({src:'Crypto F&G',val:'--',date:'--',ok:false}); }
 
   // Process BTC
-  if(_btcRaw.status==='fulfilled'){
+  if(_btcRaw.status==='fulfilled'&&_btcRaw.value?.bitcoin){
     const d=_btcRaw.value;
     pulseState.btcPrice=d.bitcoin.usd;
     pulseState.btcChange24h=d.bitcoin.usd_24h_change;
