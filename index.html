@@ -2201,9 +2201,9 @@
 
     <!-- Polymarket ceasefire odds -->
     <div class="panel">
-      <div class="panel-title">Polymarket Ceasefire Odds — The Binary Catalyst</div>
+      <div class="panel-title">Prediction Markets — Event Catalysts</div>
       <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:16px;line-height:1.6">
-        If ceasefire hits → oil collapses to $70–75 → inflation scare evaporates → mechanical unwind of every hedge → violent snap-back. <strong style="color:var(--cyan)">$12.8M traded on this market since Feb 28.</strong>
+        <span id="pm-intro">Loading current Polymarket markets…</span>
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px" id="ceasefire-odds"></div>
       <div id="ceasefire-summary" style="padding:10px 14px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.12);border-radius:8px;font-size:12px;color:rgba(255,255,255,0.55);text-align:center">
@@ -2243,22 +2243,7 @@
       <p style="font-size:11px;color:var(--dim);margin-bottom:20px">Tiered entry when BOTH price levels AND sentiment extremes align</p>
 
       <!-- Price bar -->
-      <div class="price-bar-container">
-        <div class="price-bar-bg"></div>
-        <!-- Zones injected by JS -->
-        <div class="zone-overlay" style="left:8.33%;width:43.75%;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red)">T3: $480–565</div>
-        <div class="zone-overlay" style="left:54.17%;width:16.67%;background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.3);color:var(--orange)">T2: $590–630</div>
-        <div class="zone-overlay" style="left:75%;width:8.33%;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">T1: $640–660</div>
-        <div class="ath-retest-border" style="left:43.75%;width:18.75%"></div>
-        <div class="ath-retest-label" style="left:45%">ATH RETEST</div>
-        <div class="now-marker" id="accum-now-marker" style="left:73.33%">
-          <div class="now-line"></div>
-          <div class="now-label" id="accum-now-label">$656 NOW</div>
-        </div>
-        <div class="price-labels">
-          <span>$480</span><span>$520</span><span>$565</span><span>$590</span><span>$630</span><span>$660</span><span>$698</span>
-        </div>
-      </div>
+      <div class="price-bar-container" id="accum-bar"></div>
 
       <!-- Tiers -->
       <div id="tier-cards"></div>
@@ -2274,17 +2259,17 @@
         <div class="conv-card" style="border:1px solid rgba(239,68,68,0.1)">
           <div class="conv-title" style="color:var(--red)">1. Extreme Sentiment</div>
           <div class="conv-desc">F&amp;G ≤ 14, VIX 40+, AAII bearish 50%+. Emotional capitulation that creates seller exhaustion.</div>
-          <div class="conv-status" style="color:var(--red)">Current: ✗ Not there (F&amp;G ~20, VIX ~25)</div>
+          <div class="conv-status" style="color:var(--red)" id="conv-sentiment-status">Current: —</div>
         </div>
         <div class="conv-card" style="border:1px solid rgba(168,85,247,0.1)">
           <div class="conv-title" style="color:var(--purple)">2. Structural Support</div>
           <div class="conv-desc">Price retests former ATH while monthly EMA ribbon catches up. Institutional demand absorbs supply.</div>
-          <div class="conv-status" style="color:var(--purple)">Target: $565–610 (mid-2024 ATH zone)</div>
+          <div class="conv-status" style="color:var(--purple)" id="conv-structure-status">Target: —</div>
         </div>
       </div>
       <div class="trade-box">
         <div style="font-size:13px;font-weight:700;color:var(--amber)">The Trade: Wait for BOTH to align.</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px">When SPY tests the former ATH zone (~$690–700, the Jan 2026 high) AND F&amp;G is below 15 with VIX above 35 — the monthly EMA Cross "Buy" signal will likely fire again.</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px" id="conv-trade-text"></div>
       </div>
     </div>
 
@@ -2293,7 +2278,7 @@
       <div class="panel-title">Post-Geopolitical Median Returns (Wells Fargo)</div>
       <div class="returns-row" id="returns-row"></div>
       <div style="margin-top:10px;font-size:11px;color:var(--dim);line-height:1.6">
-        Gulf War I: +16% rally. Gulf War II: +14% in 3 months. But those lacked a <span style="color:var(--red)">stagflation overlay</span> + cracking labor.
+        <span id="returns-note">Gulf War I: +16% rally. Gulf War II: +14% in 3 months.</span>
       </div>
     </div>
   </div>
@@ -2597,6 +2582,21 @@ async function renderSourceHealth(){
   }catch(e){}
 }
 
+// Choose a Polymarket market that is actually current: open, end date in the future, question
+// matching the topic, and actively traded. Prefers the soonest-ending one (the "this year" market).
+function pickPolyMarket(arr,kind){
+  if(!Array.isArray(arr)) return null;
+  const re=kind==='ceasefire'?/ceasefire|truce|peace (deal|agreement)/i:/recession/i;
+  const now=Date.now();
+  const ok=arr.filter(m=>m&&!m.closed&&re.test(m.question||'')&&(!m.endDate||Date.parse(m.endDate)>now)&&(parseFloat(m.volume)||0)>=25000)
+    .sort((a,b)=>(Date.parse(a.endDate)||9e15)-(Date.parse(b.endDate)||9e15));
+  for(const m of ok){
+    let prob=null; try{ prob=m.outcomePrices?parseFloat(JSON.parse(m.outcomePrices)[0]):parseFloat(m.bestBid); }catch(e){}
+    if(prob!=null&&isFinite(prob)) return {pct:Math.round(prob*100),title:m.question,volume:parseFloat(m.volume)||0,slug:m.slug,endDate:m.endDate||null};
+  }
+  return null;
+}
+
 // ===== THEME TOGGLE =====
 function toggleTheme() {
   const html = document.documentElement;
@@ -2808,21 +2808,21 @@ function buyGateOpen(cm){
 }
 
 // ===== DYNAMIC PRICE ANCHORS =====
-// Replaces the old hardcoded SPY ATH (698) and 200-DMA (658). Before daily history loads,
-// falls back to the last persisted high, then to 698.
+// SPY all-time high from daily history (or the last persisted high). Returns null until one of those is
+// known — never an invented number; callers show "—" / skip the logic instead.
 function spyATH(){
-  let a = 698;
-  try { const s = parseFloat(localStorage.getItem('btf-spy-ath')); if(s > a) a = s; } catch(e) {}
-  if(pulseState.spyHistHigh > a) a = pulseState.spyHistHigh;
-  if(pulseState.spyPrice > a) a = pulseState.spyPrice;
+  let a = null;
+  try { const s = parseFloat(localStorage.getItem('btf-spy-ath')); if(s > 0) a = s; } catch(e) {}
+  if(pulseState.spyHistHigh > (a||0)) a = pulseState.spyHistHigh;
+  if(a && pulseState.spyPrice > a) a = pulseState.spyPrice;
   return a;
 }
 function spyPctFromATHFor(price){
-  if(!price) return null;
   const a = spyATH();
+  if(!price || !a) return null;
   return Math.max(0, (a - price) / a * 100);
 }
-function spy200dma(){ return pulseState.spy200dma || 658; }
+function spy200dma(){ return pulseState.spy200dma ?? null; }
 
 const signals = [
   // ===== CLUSTER A — Fear Level (weight 0.17) =====
@@ -2839,7 +2839,9 @@ const signals = [
   {id:'spyVolSpike', cluster:'C', name:'SPY Volume vs 20d Avg', type:'auto', threshold:'≥ 2.0x', score:()=>{ if(!pulseState.spyVol||!pulseState.spy20dAvgVol)return 0; const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=3?1:r>=2?0.75:r>=1.5?0.25:0; }, reading:()=>pulseState.spyVol&&pulseState.spy20dAvgVol?(pulseState.spyVol/pulseState.spy20dAvgVol).toFixed(1)+'x':null, color:()=>{ const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=2.5?'#ef4444':r>=1.8?'#f97316':r>=1.3?'#f59e0b':'#22c55e'; }, interpret:()=>{ const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=2.5?'CAPITULATION VOLUME — Coulling accumulation signal':r>=1.8?'High volume — watch for narrowing spread':r>=1.3?'Above average — some institutional activity':'Normal volume — no panic selling'; }},
   {id:'putcall', cluster:'C', name:'Put/Call Ratio', type:'manual', threshold:'≥ 1.2', score:()=>{ const v=pulseState.putCallRatio; return v!==null&&v>=1.3?1:v!==null&&v>=1.1?0.75:v!==null&&v>=0.95?0.25:0; }, reading:()=>pulseState.putCallRatio, color:()=>{ const v=pulseState.putCallRatio; return v>=1.2?'#ef4444':v>=1.0?'#f97316':v>=0.8?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.putCallRatio; return v>=1.2?'Heavy put buying — maximum fear hedging':v>=1.0?'Elevated hedging activity':'Normal or low hedging'; }},
   {id:'naaim', cluster:'C', name:'NAAIM Exposure Index', type:'auto', threshold:'≤ 40', score:()=>{ const v=pulseState.naaimExposure; return v!==null&&v<=25?1:v!==null&&v<=40?0.75:v!==null&&v<=60?0.25:0; }, reading:()=>pulseState.naaimExposure, color:()=>{ const v=pulseState.naaimExposure; return v<=30?'#ef4444':v<=50?'#f97316':v<=70?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.naaimExposure; return v<=30?'Fund managers fully de-risked — contrarian buy':v<=50?'Low exposure — approaching signal':'Managers still allocated — not washed out'; }},
-  {id:'moneyMarket', cluster:'C', name:'Money Market Assets', type:'auto', threshold:'≥ $6.0T', score:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.5?1:v>=6.0?0.75:v>=5.5?0.25:0; }, reading:()=>pulseState.moneyMarket?'$'+parseFloat(pulseState.moneyMarket).toFixed(1)+'T':null, color:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.0?'#ef4444':v>=5.5?'#f97316':'#22c55e'; }, interpret:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.0?'Cash flood — retail hiding in money markets, dry powder for eventual return':v>=5.5?'Elevated cash on sidelines':'Normal cash levels — no panic hoarding'; }},
+  // Money-fund cash surge: 13-week % change of retail money-fund assets (FRED WMMNS). A fast surge is
+  // panic hoarding (e.g. Mar 2020); slow rate-driven growth (2023) isn't. Thresholds are not yet calibrated.
+  {id:'moneyMarket', cluster:'C', name:'Money-Fund Cash Surge (13 wk)', type:'auto', threshold:'≥ +8% in 13 weeks', score:()=>{ const v=pulseState.moneyMarketChg13w; return v==null?0:v>=8?1:v>=5?0.5:v>=3?0.25:0; }, reading:()=>pulseState.moneyMarketChg13w!=null?(pulseState.moneyMarketChg13w>=0?'+':'')+pulseState.moneyMarketChg13w.toFixed(1)+'% · $'+pulseState.moneyMarket+'T':null, color:()=>{ const v=pulseState.moneyMarketChg13w; return v>=8?'#ef4444':v>=5?'#f97316':v>=3?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.moneyMarketChg13w; return v>=8?'Cash flood — money-fund assets surging, dry powder for the eventual return':v>=5?'Cash building quickly on the sidelines':v>=3?'Some cash building':'No panic hoarding into money funds'; }},
   {id:'breadth200', cluster:'C', name:'Breadth — % S&P > 200-DMA', type:'auto', threshold:'≤ 30%', score:()=>{ const v=pulseState.pctAbove200dma; return v!==null&&v<=20?1:v!==null&&v<=30?0.75:v!==null&&v<=40?0.25:0; }, reading:()=>pulseState.pctAbove200dma!==null?pulseState.pctAbove200dma+'%':null, color:()=>{ const v=pulseState.pctAbove200dma; return v===null?'#94a3b8':v<=20?'#ef4444':v<=30?'#f97316':v<=40?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.pctAbove200dma; return v===null?'No breadth data':v<=20?'WASHOUT — <20% above 200-DMA marked the 2011, 2020 and 2022 lows':v<=30?'Deep breadth damage — washout forming':v<=40?'Breadth weak — internals deteriorating':'Breadth healthy — no internal washout'; }},
   // ===== CLUSTER D — Credit / Macro (weight 0.17) =====
   {id:'nfci', cluster:'D', name:'Chicago Fed NFCI', type:'auto', threshold:'> 0 (tightening)', score:()=>{ const v=pulseState.nfci; return v!==null&&v>=0.5?1:v!==null&&v>=0.1?0.75:v!==null&&v>=0?0.25:0; }, reading:()=>pulseState.nfci!==null?pulseState.nfci.toFixed(2):null, color:()=>{ const v=pulseState.nfci; return v>=0.5?'#ef4444':v>=0.1?'#f97316':v>=0?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.nfci; const d=pulseState.nfciPrev!==undefined?(v>pulseState.nfciPrev?' ↑ tightening':' ↓ loosening'):''; return v>=0.5?'TIGHT'+d+' — credit stress. Above 0.5 = recession proximity.':v>=0.1?'Slightly tight'+d+' — watch for further tightening.':v>=0?'Near neutral'+d:'Loose'+d+' — accommodative.'; }},
@@ -3344,7 +3346,7 @@ function updateActionCard(){
       spyDrawdown:    `SPY falls ≥ 10% from ATH → risk-parity + vol-targeting systematic de-risk → forced flush creates low-risk entry → +${pts} pts`,
       putcall:        `Put rush drives CBOE ratio ≥ 1.2 → maximum fear hedging → historically 80%+ positive next 30 days → +${pts} pts`,
       naaim:          `Active managers liquidate → NAAIM ≤ 40 → professional money fully de-risked → smart money entry window opens → +${pts} pts`,
-      moneyMarket:    `Cash on sidelines exceeds $6T → dry powder at record → first risk-on catalyst triggers massive inflow → +${pts} pts`,
+      moneyMarket:    `Money-fund cash surges ≥8% in 13 weeks → panic hoarding peaks → that cash is the fuel for the first risk-on rally → +${pts} pts`,
       spyVolSpike:    `Panic liquidation 2x+ avg volume → Coulling accumulation pattern → smart money absorbs retail panic selling → +${pts} pts`,
     };
     nextTrigger=SIGNAL_NARRATIVES[c.id]||`${c.name} reaches ${c.thresh} → +${pts} pts to score`;
@@ -3370,7 +3372,8 @@ function updateActionCard(){
     const stopPct=0.06;
     const stop=entry*(1-stopPct);
     const ath=spyATH(); // dynamic SPY ATH (daily history)
-    const target1=Math.max(ath,entry*1.10);
+    const target1=ath?Math.max(ath,entry*1.10):entry*1.10;
+    const t1IsAth=!!ath&&target1===ath;
     const target2=entry*1.18;
     const rr1=((target1-entry)/(entry-stop)).toFixed(1);
     const rr2=((target2-entry)/(entry-stop)).toFixed(1);
@@ -3386,7 +3389,7 @@ function updateActionCard(){
         <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px">-${(stopPct*100).toFixed(0)}% max risk</div>
       </div>
       <div class="ac-trade-cell">
-        <div class="ac-trade-lbl">Target 1 — ATH retest</div>
+        <div class="ac-trade-lbl">Target 1 — ${t1IsAth?'ATH retest':'+10% (above the ATH)'}</div>
         <div class="ac-trade-val" style="color:#22c55e">$${target1.toFixed(0)}</div>
         <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px">+${((target1/entry-1)*100).toFixed(1)}% · R/R ${rr1}:1</div>
       </div>
@@ -3840,6 +3843,7 @@ function refreshHistoryMetrics(){
   const hi=Math.max(...ser.c);
   pulseState.spyHistHigh=hi;
   pulseState.levels=computeMarketStructure(ser,pre);
+  { const v=ser.vix.slice(-252).filter(x=>x!=null).sort((a,b)=>a-b); pulseState.vixMedian1y=v.length>100?v[Math.floor(v.length/2)]:null; }
   // ATH retest tracking (intraday highs/lows): current ATH, its date, and the lowest low since
   { let hiI=0; ser.h.forEach((v,k)=>{ if(v!=null&&v>=ser.h[hiI]) hiI=k; });
     let loI=hiI; for(let k=hiI;k<ser.l.length;k++) if(ser.l[k]!=null&&ser.l[k]<ser.l[loI]) loI=k;
@@ -4093,7 +4097,7 @@ function renderBreadthPanel(){
 // produced no entry that later fell 15% — at the cost of entering V-bottoms 5–24% higher.
 // Macro series come from FRED's keyless CSV (fred.stlouisfed.org), which only works via the local relay.
 const MACRO_KEY='btf-macro', MACRO_TTL=6*3600*1000;
-const MACRO_SERIES={HY:'BAMLH0A0HYM2', CURVE:'T10Y3M', UNRATE:'UNRATE', FEDFUNDS:'FEDFUNDS'};
+const MACRO_SERIES={HY:'BAMLH0A0HYM2', CURVE:'T10Y3M', UNRATE:'UNRATE', FEDFUNDS:'FEDFUNDS', Y2:'DGS2', Y10:'DGS10', MMF:'WMMNS'};
 let macroData=null, _macroLoading=null;
 function loadMacroCache(){
   if(macroData) return macroData;
@@ -4156,6 +4160,10 @@ function computeBearRisk(ser,pre){
   if(ff&&ff.length>=7){ const ch=ff[ff.length-1][1]-ff[ff.length-7][1];
     add('fed','Fed hiking or panic-cutting',ch>0.25||ch<-0.5,true,`Fed funds ${ff[ff.length-1][1].toFixed(2)}% (${ch>=0?'+':''}${ch.toFixed(2)} in 6 months)`); }
   else add('fed','Fed hiking or panic-cutting',false,false,'needs FRED data');
+  // Treasury yields for the 10Y–2Y signal, and money-fund assets YoY for the cash-on-sidelines signal
+  if(S.Y2&&S.Y2.length) pulseState.yield2y=S.Y2[S.Y2.length-1][1];
+  if(S.Y10&&S.Y10.length) pulseState.yield10y=S.Y10[S.Y10.length-1][1];
+  if(S.MMF&&S.MMF.length>14){ const now=S.MMF[S.MMF.length-1], ago=S.MMF[S.MMF.length-14]; pulseState.moneyMarketChg13w=(now[1]/ago[1]-1)*100; pulseState.moneyMarket=(now[1]/1000).toFixed(2); }
   const known=warns.filter(w=>w.known).length, count=warns.filter(w=>w.on).length;
   const regime=known<4?'unknown':count>=3?'high':'normal';
   const trend={on:!!(s0&&s20&&ser.c[i]>s0&&s0>=s20),detail:s0?`SPY $${ser.c[i].toFixed(2)} vs 200-day $${s0.toFixed(2)} (${s0>=s20?'flat/rising':'falling'})`:'needs daily history'};
@@ -4477,8 +4485,8 @@ async function fetchLightData(){
       yahooChart('%5ESPXA200R','5d','1d'),
       yahooChart('%5EVIX3M','5d','1d'),
       yahooChart('%5ESKEW','5d','1d'),
-      fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent('https://gamma-api.polymarket.com/markets?closed=false&limit=3&active=true&query='+encodeURIComponent('iran ceasefire')),6000).then(r=>r.ok?r.json():null),
-      fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent('https://gamma-api.polymarket.com/markets?closed=false&limit=3&active=true&query='+encodeURIComponent('us recession 2026')),6000).then(r=>r.ok?r.json():null),
+      fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent('https://gamma-api.polymarket.com/markets?closed=false&limit=20&active=true&query='+encodeURIComponent('ceasefire')),6000).then(r=>r.ok?r.json():null),
+      fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent('https://gamma-api.polymarket.com/markets?closed=false&limit=20&active=true&query='+encodeURIComponent('us recession')),6000).then(r=>r.ok?r.json():null),
       yahooChart('SPY','2y','1wk'),
       yahooChart('ES=F','1mo','1d'),
       yahooChart('NQ=F','1mo','1d'),
@@ -4618,16 +4626,10 @@ async function fetchLightData(){
   const skewD=_skewR.status==='fulfilled'?_skewR.value:{ok:false};
   if(skewD.ok) pulseState.skew=skewD.price;
 
-  // Process Polymarket
-  for(const [res,field,label] of [[_pmCeaseR,'polyIranCeasefire','Iran Ceasefire'],[_pmRecR,'polyRecession','US Recession']]){
-    if(res.status==='fulfilled'&&Array.isArray(res.value)&&res.value.length>0){
-      const mkt=res.value[0];
-      const prob=mkt.outcomePrices?JSON.parse(mkt.outcomePrices)[0]:mkt.bestBid||null;
-      if(prob!==null){
-        const pct=Math.round(parseFloat(prob)*100);
-        pulseState[field]={pct,title:mkt.question||label,volume:mkt.volume||0,slug:mkt.slug};
-      }
-    }
+  // Process Polymarket (only open, unexpired, relevant, actively traded markets — see pickPolyMarket)
+  for(const [res,field,kind] of [[_pmCeaseR,'polyIranCeasefire','ceasefire'],[_pmRecR,'polyRecession','recession']]){
+    const pm=pickPolyMarket(res.status==='fulfilled'?res.value:null,kind);
+    if(pm) pulseState[field]=pm; else delete pulseState[field];
   }
 
   // CNN F&G (fast proxy, optional)
@@ -5187,24 +5189,18 @@ async function fetchAllData(){
   // 18) Polymarket — ceasefire & recession odds — parallel
   status.textContent='Fetching Polymarket odds...';
   const polyQueries=[
-    {search:'iran ceasefire',field:'polyIranCeasefire',label:'Iran Ceasefire'},
-    {search:'us recession 2026',field:'polyRecession',label:'US Recession'},
+    {search:'ceasefire',field:'polyIranCeasefire',label:'Ceasefire',kind:'ceasefire'},
+    {search:'us recession',field:'polyRecession',label:'US Recession',kind:'recession'},
   ];
   const polyResults=await Promise.allSettled(polyQueries.map(pq=>{
-    const pmUrl='https://gamma-api.polymarket.com/markets?closed=false&limit=3&active=true&query='+encodeURIComponent(pq.search);
+    const pmUrl='https://gamma-api.polymarket.com/markets?closed=false&limit=20&active=true&query='+encodeURIComponent(pq.search);
     return fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent(pmUrl),6000).then(r=>r.ok?r.json():null);
   }));
   polyResults.forEach((res,i)=>{
     const pq=polyQueries[i];
-    if(res.status==='fulfilled'&&Array.isArray(res.value)&&res.value.length>0){
-      const mkt=res.value[0];
-      const prob=mkt.outcomePrices?JSON.parse(mkt.outcomePrices)[0]:mkt.bestBid||null;
-      if(prob!==null){
-        const pct=Math.round(parseFloat(prob)*100);
-        pulseState[pq.field]={pct,title:mkt.question||pq.label,volume:mkt.volume||0,slug:mkt.slug};
-        log.push({src:'Polymarket',val:pq.label+': '+pct+'%',date:'Live',ok:true});
-      }
-    }
+    const pm=pickPolyMarket(res.status==='fulfilled'?res.value:null,pq.kind);
+    if(pm){ pulseState[pq.field]=pm; log.push({src:'Polymarket',val:pm.title.slice(0,40)+': '+pm.pct+'%',date:'Live',ok:true}); }
+    else { delete pulseState[pq.field]; log.push({src:'Polymarket',val:'no current '+pq.label.toLowerCase()+' market',date:'--',ok:false}); }
   });
 
   // 19/19b/19c) Parallel: Treasury yields (FVX, TYX), VIX term structure, SKEW
@@ -5224,7 +5220,7 @@ async function fetchAllData(){
   // These fire 1-5 days BEFORE bottoms, not at them
 
   // Treasury Yield Curve
-  if(fvxData.ok) pulseState.yield2y=fvxData.price;
+  if(fvxData.ok) pulseState.yield5y=fvxData.price;   // ^FVX is the 5-year yield (2y/10y come from FRED DGS2/DGS10)
   if(tyxData.ok) pulseState.yield30y=tyxData.price;
   if(pulseState.tnx&&pulseState.yield30y){
     pulseState.yieldCurveInverted=pulseState.tnx>pulseState.yield30y;
@@ -5956,13 +5952,7 @@ function propagateData(){
     if(key==='oil'&&pulseState.oilPrice) el.innerHTML=`$${pulseState.oilPrice.toFixed(2)} <span style="font-size:10px;color:rgba(255,255,255,0.2)">${pulseState.oilDate||''}</span>`;
   });
 
-  // Update the Iran crisis data with live values
-  const iranData=crisisData.find(c=>c.id==='iran');
-  if(pulseState.vix) iranData.vixPeak=Math.max(iranData.vixPeak,pulseState.vix);
-  if(pulseState.spyPrice){
-    iranData.spyBottom=Math.min(iranData.spyBottom,pulseState.spyPrice);
-    iranData.drawdown=((698-pulseState.spyPrice)/698*100);
-  }
+  // (The Mar 2026 Iran-war record is historical — it is no longer overwritten with today's prices.)
 
   // Refresh Sentiment tab cards
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
@@ -5987,14 +5977,6 @@ function propagateData(){
   // Update short-term signals with live data
   if(typeof updateShortTermSignals==='function') updateShortTermSignals();
 
-  // Update accumulation zone NOW marker
-  if(pulseState.spyPrice) {
-    const pct = ((pulseState.spyPrice - 480) / (720 - 480)) * 100;
-    const marker = document.getElementById('accum-now-marker');
-    if(marker) marker.style.left = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
-    const nowLabel = document.getElementById('accum-now-label');
-    if(nowLabel) nowLabel.textContent = '$' + Math.round(pulseState.spyPrice) + ' NOW';
-  }
 
   updateHeroBanner();
   updateActionCard();
@@ -6962,25 +6944,7 @@ document.getElementById('structure-grid').innerHTML=structItems.map(s=>`
   <div class="why-card"><div class="title">${s.title}</div><div class="desc">${s.desc}</div></div>
 `).join('');
 
-// ===== TIER CARDS =====
-const tiers=[
-  {tier:1,label:"Starter Position",alloc:"25%",color:"#f59e0b",range:"$640–660",conds:["Fear & Greed drops below 15","VIX spikes above 35–40","SPY tests 200-day MA","OR ceasefire / Strait reopens, oil < $80"]},
-  {tier:2,label:"Add Meaningfully",alloc:"50%",color:"#f97316",range:"$590–630",conds:["AAII bearish exceeds 50%","VIX above 40 with reversal candle","SPY retests former ATH breakout (~$590)","EMA Cross nears buy signal on monthly"]},
-  {tier:3,label:"Full Position",alloc:"100%",color:"#ef4444",range:"$480–565",conds:["Fear & Greed in single digits","VIX above 45 + mean reversion","SPY retests Jan 2022 ATH (~$480)","Monthly EMA Cross fires Buy signal"]},
-];
-document.getElementById('tier-cards').innerHTML=tiers.map(z=>`
-  <div class="tier-card" style="border:1px solid ${z.color}20;border-left:3px solid ${z.color}">
-    <div class="tier-header">
-      <div class="tier-num" style="background:${z.color}">${z.tier}</div>
-      <div class="tier-name">${z.label}</div>
-      <span class="badge" style="color:${z.color};border:1px solid ${z.color}40;background:${z.color}15">${z.alloc}</span>
-      <span class="tier-range" style="color:${z.color}">SPY ${z.range}</span>
-    </div>
-    <div class="tier-conditions">
-      ${z.conds.map(c=>`<div class="tier-condition"><div class="tier-dot" style="background:${z.color}"></div>${c}</div>`).join('')}
-    </div>
-  </div>
-`).join('');
+// (Tier cards are rendered live by renderAccumulation() from the market structure.)
 
 // ===== RETURNS =====
 const returns=[
@@ -7051,263 +7015,179 @@ function renderCrisisDetail() {
 window.selectCrisis = function(id) { selectedCrisis=id; renderCrisisDetail(); };
 renderCrisisDetail();
 
-// ===== SQUEEZE TAB =====
-// Ceasefire odds
-const cfOdds=[
-  {date:"Mar 6",pct:23,passed:true},{date:"Mar 15",pct:41,passed:true},{date:"Mar 31",pct:52,passed:false},{date:"Apr 30",pct:68,passed:false},{date:"Jun 30",pct:78,passed:false}
-];
-document.getElementById('ceasefire-odds').innerHTML=cfOdds.map(o=>{
-  const col=o.pct>=60?'#22c55e':o.pct>=40?'#f59e0b':'#f97316';
-  return `<div style="flex:1 1 100px;background:rgba(0,0,0,0.3);border-radius:10px;padding:14px;text-align:center;border:1px solid ${col}20;${o.passed?'opacity:0.4':''}">
-    <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${o.date}${o.passed?' (passed)':''}</div>
-    <div style="font-size:28px;font-weight:800;color:${col};font-family:var(--mono);line-height:1">${o.pct}%</div>
-    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:4px">ceasefire prob</div>
-    <div style="margin-top:8px;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden">
-      <div style="width:${o.pct}%;height:100%;background:${col};border-radius:3px"></div>
-    </div>
-  </div>`;
-}).join('');
+// ===== LEVELS TAB — Squeeze + Accumulation, built entirely from live data =====
+// Supports come from the live market structure (mktLevels): former ATH, 200-day, prior correction low,
+// 50-day. Nothing here is a typed-in price; when data is missing the panel says so.
+function supportModel(){
+  const L=mktLevels(), p=pulseState, price=p.spyPrice||L.price||null;
+  const cands=[];
+  const add=(v,key,name,note)=>{ if(v&&isFinite(v)) cands.push({v,key,name,note}); };
+  add(L.formerAth,'former',`Former ATH (${fmtMonth(L.formerAthDate)})`,'breakout level — the ATH-retest support');
+  add(L.d200||spy200dma(),'d200','200-day average','long-term trend');
+  add(L.priorLow,'prior',`Prior low (${fmtMonth(L.priorLowDate)})`,'last correction low');
+  add(L.d50,'d50','50-day average','short-term trend');
+  // de-duplicate levels within 1.5% (keep the more structural one: former ATH > 200-day > prior low > 50-day)
+  const pri={former:0,d200:1,prior:2,d50:3}, sup=[];
+  [...cands].sort((a,b)=>pri[a.key]-pri[b.key]).forEach(c=>{ if(!sup.some(s=>Math.abs(s.v/c.v-1)<0.015)) sup.push(c); });
+  sup.sort((a,b)=>b.v-a.v);
+  return {L,price,ath:L.ath,below:price?sup.filter(s=>s.v<price):[],above:price?sup.filter(s=>s.v>=price):sup,all:sup};
+}
+const _zone=(v,lo=0.985,hi=1.015)=>({lo:v*lo,hi:v*hi,mid:v});
+const _r$=v=>v==null?'—':'$'+Math.round(v).toLocaleString();
+const _rng=z=>z?`${_r$(z.lo)}–${_r$(z.hi)}`:'—';
 
-// Squeeze mechanics
-const sqMechanics=[
-  {icon:"🛡️",title:"$7B in Put Hedges",desc:"SPY saw $7B net outflows in 5 days. That's protective positioning that unwinds violently on good news — dealers buy back futures to de-hedge, accelerating the rally."},
-  {icon:"⚡",title:"VIX Crush = Re-Leverage",desc:"VIX at 25+ → if it drops to 16 on ceasefire, vol-targeting and risk-parity funds mechanically add ~$50B+ in equity exposure. This is systematic, not discretionary."},
-  {icon:"🧲",title:"Gamma Wall at 6,900",desc:"Heavy call option concentration at 6,900–7,000. Once price crosses that level, dealer hedging flips from selling into rallies to buying into rallies — acceleration."},
-  {icon:"💰",title:"Sidelined Cash = Fuel",desc:"F&G at ~20 means investors are fearful but haven't sold everything. Dry powder waiting. In true capitulation (F&G 3), everyone already sold — no buyers left."},
-  {icon:"📈",title:"Earnings Still Growing",desc:"2026 EPS growth forecast +15.9%. Forward P/E compressed to 21.6x from 22.3x. Fundamental engine hasn't broken — the selloff is sentiment, not structural."},
-  {icon:"🏛️",title:"Fed Put Still Alive",desc:"If oil stabilizes and labor weakens further, the Fed has room to cut. Bad economic data could paradoxically become bullish again — 'bad news is good news.'"}
-];
-document.getElementById('squeeze-mechanics').innerHTML=sqMechanics.map(s=>`
-  <div class="why-card"><div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div></div>
-`).join('');
-
-// Scenario A triggers
-const scA=[
-  {title:"Ceasefire / De-escalation",desc:"Any diplomatic headline → oil drops to $70–75, VIX crushes, short covering cascade."},
-  {title:"Iran Nuclear Capacity Destroyed",desc:"Israel claims Iran lost enrichment capability. If confirmed, war rationale collapses — market re-prices peace."},
-  {title:"Short Covering Cascade",desc:"Shorts from Iran panic + puts unwinding = mechanical buying pressure that feeds on itself."},
-];
-
-// Scenario B triggers
-const scB=[
-  {title:"War Drags 2–4 More Weeks",desc:"Strait stays closed, oil pushes above $100. Sustained energy shock feeds into real inflation data."},
-  {title:"200-DMA Broken (Confirmed)",desc:"SPY broke below 200-DMA ($658) on 3/20. 4th weekly loss. Trend-followers and CTAs now selling."},
-  {title:"Recession Probability Rising",desc:"HSBC models show 35% recession probability priced in, up from 10% two weeks ago. Labor cracking."},
-];
-
-// Scenario C triggers
-const scC=[
-  {title:"Multi-Month Strait Closure",desc:"Oil $100+ sustained. Inflation re-accelerates. Fed forced to hold indefinitely. Stagflation scenario."},
-  {title:"Recession Confirmed",desc:"GDP turns negative. Earnings estimates slashed 15%+. Credit spreads blow out past 500bps."},
-  {title:"Contagion / Escalation",desc:"Iran retaliates against Saudi/Qatar infrastructure. Regional war expands. Multiple supply chains break."},
-];
-
-// ===== DYNAMIC SQUEEZE TAB UPDATE =====
-function updateSqueezeTab() {
-  const p = pulseState;
-  const spy = p.spyPrice || 656;
-  const vix = p.vix || 27.7;
-  const fg = p.cnnFG || 20;
-  const cryptoFg = p.cryptoFG || 11;
-  const pctFromATH = p.spyPctFromATH || 6.0;
-  const ath = spyATH();
-
-  // Dynamic probability calculation
-  let sqzProb = 55; // base
-  let slideProb = 25;
-  let capProb = 15;
-  // Adjustments based on data
-  if(pctFromATH > 5) { sqzProb -= 10; slideProb += 7; capProb += 3; }
-  if(pctFromATH > 10) { sqzProb -= 10; slideProb += 5; capProb += 5; }
-  if(pctFromATH > 15) { sqzProb -= 10; capProb += 10; }
-  if(vix > 30) { sqzProb -= 5; slideProb += 3; capProb += 2; }
-  if(vix > 40) { sqzProb -= 10; capProb += 10; }
-  if(fg !== null && fg <= 14) { sqzProb -= 5; capProb += 5; }
-  if(fg !== null && fg <= 25 && fg > 14) { sqzProb -= 3; slideProb += 3; }
-  if(spy < spy200dma()) { sqzProb -= 8; slideProb += 5; capProb += 3; } // below 200-DMA
-  // Clamp
-  sqzProb = Math.max(10, Math.min(70, sqzProb));
-  capProb = Math.max(5, Math.min(50, capProb));
-  slideProb = 100 - sqzProb - capProb;
-  if(slideProb < 10) { slideProb = 10; sqzProb = 100 - slideProb - capProb; }
-
-  const sqzLo = sqzProb - 3, sqzHi = sqzProb + 2;
-  const sldLo = slideProb - 2, sldHi = slideProb + 3;
-  const capLo = capProb - 2, capHi = capProb + 3;
-
-  const below200 = spy < spy200dma();
-  const entryPrice = Math.round(spy);
-  const stopPrice = below200 ? Math.round(spy * 0.96) : Math.round(spy * 0.975);
-  const targetHi = 720;
-  const rr = ((targetHi - entryPrice) / (entryPrice - stopPrice)).toFixed(1);
-
-  // Narrative changes based on conditions
-  let headlineColor = 'var(--green)';
-  let headlineTitle = 'The Contrarian Read — Squeeze vs. Slide';
-  let narrative = '';
-
-  if(below200) {
-    headlineColor = 'var(--amber)';
-    headlineTitle = 'The Contrarian Read — 200-DMA Broken, But Not Capitulation';
-    narrative = `SPY broke below its 200-DMA on 3/20 for the first time in 214 sessions. The 4-week slide has pushed the drawdown to <strong style="color:var(--red)">${pctFromATH.toFixed(1)}%</strong> from ATH. HSBC models price a 35% recession probability. <strong style="color:var(--cyan)">But this is NOT capitulation yet</strong> — CNN F&G at ${fg!==null?fg:'~20'} is Fear, not Extreme Fear. VIX at ${vix.toFixed(1)} is elevated, not panic. Crypto F&G at ${cryptoFg||'11'} shows cross-asset stress but the Coulling checklist hasn't fired. The slide scenario has overtaken the squeeze as the base case. A ceasefire headline is still the binary catalyst — but without it, gravity pulls toward $620–640.`;
-  } else if(pctFromATH > 3) {
-    narrative = `SPY at $${entryPrice} is ${pctFromATH.toFixed(1)}% from ATH. CNN F&G at ${fg!==null?fg:'--'} shows fear building but not capitulation. VIX at ${vix.toFixed(1)} means vol-targeting funds are de-risking. Put hedges and shorts from the Iran panic remain fuel for a snap-back on any ceasefire headline — but the window is narrowing.`;
-  } else {
-    narrative = `Capitulation hasn't occurred — and that's exactly <strong style="color:var(--cyan)">why a squeeze back to ATH is the higher-probability path</strong>. At F&G ${fg!==null?fg:'--'}, there are still plenty of sidelined buyers. VIX at ${vix.toFixed(1)} means vol-targeting funds haven't fully de-risked. Put hedges and shorts are fuel waiting to ignite.`;
-  }
-
-  // Render headline + probabilities
-  document.getElementById('squeeze-headline').innerHTML = `
-    <div class="panel-title" style="color:${headlineColor}">${headlineTitle}</div>
-    <p style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;margin-bottom:16px">${narrative}</p>
+function updateSqueezeTab(){
+  const p=pulseState, M=supportModel(), price=M.price;
+  const head=document.getElementById('squeeze-headline'); if(!head) return;
+  if(!price||!M.ath){ head.innerHTML='<div class="panel-title">The Contrarian Read</div><p style="font-size:12px;color:rgba(255,255,255,0.45)">Waiting for SPY prices and daily history…</p>'; return; }
+  const vix=p.vix, fg=p.cnnFG, dd=p.spyPctFromATH, d200=M.L.d200||spy200dma(), below200=d200!=null&&price<d200;
+  // Heuristic split (not a fitted model): starts 55/25/15 and shifts with drawdown, VIX, fear and trend
+  let sq=55, cap=15;
+  if(dd!=null){ if(dd>5){sq-=10;cap+=3;} if(dd>10){sq-=10;cap+=5;} if(dd>15){sq-=10;cap+=10;} }
+  if(vix!=null){ if(vix>30){sq-=5;cap+=2;} if(vix>40){sq-=10;cap+=10;} }
+  if(fg!=null){ if(fg<=14){sq-=5;cap+=5;} else if(fg<=25) sq-=3; }
+  if(below200){ sq-=8; cap+=3; }
+  if(p.bearRisk?.regime==='high'){ sq-=8; cap+=6; }
+  sq=Math.max(10,Math.min(70,sq)); cap=Math.max(5,Math.min(50,cap)); let sl=100-sq-cap; if(sl<10){ sl=10; sq=100-sl-cap; }
+  const zB=M.below[0]?_zone(M.below[0].v):_zone(price*0.95,0.99,1.01), zC=M.below[1]?_zone(M.below[1].v,0.97,1.02):_zone((M.below[0]?M.below[0].v:price)*0.92,0.98,1.02);
+  const nB=M.below[0]?M.below[0].name:'−5% from here', nC=M.below[1]?M.below[1].name:'−8% below the next support';
+  const stop=M.below[0]?M.below[0].v*0.97:price*0.95, rr=((M.ath-price)/(price-stop));
+  const box=(lab,pct,sub,c)=>`<div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:18px;text-align:center;border:1px solid ${c}33">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-bottom:8px">${lab}</div>
+      <div style="font-size:34px;font-weight:800;color:${c};font-family:var(--mono);line-height:1">${pct}%</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">${sub}</div></div>`;
+  const pos=M.above.length?`below ${M.above.map(s=>s.name+' '+_r$(s.v)).join(', ')}`:'above all major supports';
+  head.innerHTML=`<div class="panel-title" style="color:${below200?'var(--amber)':'var(--green)'}">The Contrarian Read — Recovery vs Retest vs Breakdown</div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;margin-bottom:16px">SPY ${_r$(price)} is ${dd!=null?dd.toFixed(1)+'% below its '+fmtMonth(M.L.athDate)+' high ('+_r$(M.ath)+')':'—'} and ${pos}. Nearest support: <strong>${nB} ${M.below[0]?_r$(M.below[0].v):''}</strong>.
+      ${fg!=null?`CNN Fear &amp; Greed ${fg}`:''}${vix!=null?` · VIX ${vix.toFixed(1)}`:''}${p.bearRisk?` · bear-market risk ${p.bearRisk.count}/${p.bearRisk.known} (${p.bearRisk.regime})`:''}.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
-      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:18px;text-align:center;border:1px solid ${sqzProb>=40?'rgba(34,197,94,0.2)':'rgba(34,197,94,0.08)'}">
-        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-bottom:8px">Squeeze to ATH</div>
-        <div style="font-size:34px;font-weight:800;color:var(--green);font-family:var(--mono);line-height:1">${sqzLo}–${sqzHi}%</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">SPY $${ath}–720+</div>
-      </div>
-      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:18px;text-align:center;border:1px solid ${slideProb>=35?'rgba(249,115,22,0.2)':'rgba(249,115,22,0.08)'}">
-        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-bottom:8px">Slide then Recover</div>
-        <div style="font-size:34px;font-weight:800;color:var(--orange);font-family:var(--mono);line-height:1">${sldLo}–${sldHi}%</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">SPY $620–650 first</div>
-      </div>
-      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:18px;text-align:center;border:1px solid ${capProb>=20?'rgba(239,68,68,0.2)':'rgba(239,68,68,0.08)'}">
-        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-bottom:8px">Full Capitulation</div>
-        <div style="font-size:34px;font-weight:800;color:var(--red);font-family:var(--mono);line-height:1">${capLo}–${capHi}%</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">SPY $565–590</div>
-      </div>
-    </div>`;
-
-  // Render ceasefire summary with Polymarket live data if available
-  const polyPct = pulseState.polyIranCeasefire ? pulseState.polyIranCeasefire.pct : null;
-  const polyTitle = pulseState.polyIranCeasefire ? pulseState.polyIranCeasefire.title : null;
-  const recPct = pulseState.polyRecession ? pulseState.polyRecession.pct : null;
-  document.getElementById('ceasefire-summary').innerHTML = polyPct !== null ? `
-    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center">
-      <div style="text-align:center">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Ceasefire (Polymarket LIVE)</div>
-        <div style="font-size:28px;font-weight:900;color:${polyPct>=60?'var(--green)':polyPct>=40?'var(--amber)':'var(--red)'};font-family:var(--mono)">${polyPct}%</div>
-        <div style="font-size:8px;color:rgba(255,255,255,0.2);margin-top:2px">${polyTitle||''}</div>
-      </div>
-      ${recPct!==null?`<div style="text-align:center">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Recession (Polymarket)</div>
-        <div style="font-size:28px;font-weight:900;color:${recPct>=50?'var(--red)':recPct>=30?'var(--amber)':'var(--green)'};font-family:var(--mono)">${recPct}%</div>
-      </div>`:''}
+      ${box('Recovery to ATH',sq,'SPY '+_r$(M.ath),'#22c55e')}${box('Retest, then recover',sl,nB+' '+_rng(zB),'#f97316')}${box('Breakdown',cap,nC+' '+_rng(zC),'#ef4444')}
     </div>
-    <div style="margin-top:8px;font-size:10px;color:rgba(255,255,255,0.3)">
-      ${polyPct>=60?'Markets heavily pricing resolution. Ceasefire → oil crash → VIX crush → squeeze.':polyPct>=40?'Moderate ceasefire probability. Market uncertain — hedges staying on.':'Low ceasefire probability. Market pricing prolonged conflict. Slide scenario dominant.'}
-    </div>
-  ` : `<strong style="color:var(--amber)">Mar 15 deadline missed.</strong> Polymarket data will auto-populate on fetch. Each missed deadline shifts probability toward the slide scenario.`;
-
-  // Render scenario cards
-  function renderTriggers(items, borderCol) {
-    return items.map(s=>`<div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:14px;border:1px solid ${borderCol}">
-      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.7);margin-bottom:4px">${s.title}</div>
-      <div style="font-size:11px;color:rgba(255,255,255,0.35);line-height:1.5">${s.desc}</div>
-    </div>`).join('');
-  }
-
-  document.getElementById('squeeze-scenarios').innerHTML = `
-    <div class="panel" style="background:linear-gradient(135deg,rgba(34,197,94,0.04),rgba(34,211,238,0.03));border-color:rgba(34,197,94,0.1)">
-      <div class="panel-title" style="color:var(--green)">Scenario A: Squeeze to ATH (${sqzLo}–${sqzHi}%)</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:8px">${renderTriggers(scA,'rgba(34,197,94,0.08)')}</div>
-      <div style="margin-top:12px;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center">
-        <div style="text-align:center"><div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">Entry</div><div style="font-size:16px;font-weight:800;color:var(--cyan);font-family:var(--mono)">$${entryPrice}</div></div>
-        <div style="color:rgba(255,255,255,0.2)">→</div>
-        <div style="text-align:center"><div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">Target</div><div style="font-size:16px;font-weight:800;color:var(--green);font-family:var(--mono)">$698–720</div></div>
-        <div style="color:rgba(255,255,255,0.2)">|</div>
-        <div style="text-align:center"><div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">Stop</div><div style="font-size:16px;font-weight:800;color:var(--red);font-family:var(--mono)">$${stopPrice}</div></div>
-        <div style="color:rgba(255,255,255,0.2)">|</div>
-        <div style="text-align:center"><div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">R:R</div><div style="font-size:16px;font-weight:800;color:var(--amber);font-family:var(--mono)">~${rr}:1</div></div>
-      </div>
-    </div>
-    <div class="panel" style="background:linear-gradient(135deg,rgba(249,115,22,0.04),rgba(239,68,68,0.03));border-color:rgba(249,115,22,0.1)">
-      <div class="panel-title" style="color:var(--orange)">Scenario B: Slide to $620–650, Then Recover (${sldLo}–${sldHi}%)</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${renderTriggers(scB,'rgba(249,115,22,0.08)')}</div>
-      <div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,0.35);line-height:1.6;text-align:center">
-        ${below200?'<strong style="color:var(--orange)">200-DMA ($'+spy200dma().toFixed(0)+') already broken.</strong> Next support: former breakout zone $590–610 → Tier 1 &amp; Tier 2 accumulation zones.':'200-DMA at ~$658 gets tested → if it breaks, former breakout ~$590–610 becomes the target. Tier 1 &amp; Tier 2 accumulation zones.'}
-      </div>
-    </div>
-    <div class="panel" style="background:linear-gradient(135deg,rgba(239,68,68,0.04),rgba(239,68,68,0.02));border-color:rgba(239,68,68,0.1)">
-      <div class="panel-title" style="color:var(--red)">Scenario C: Full Capitulation to $565–590 (${capLo}–${capHi}%)</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${renderTriggers(scC,'rgba(239,68,68,0.08)')}</div>
-      <div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,0.35);line-height:1.6;text-align:center">
-        ATH retest pattern target — requires extreme fear (F&amp;G sub-10, VIX 45+) that aren't present yet. ${below200?'But the 200-DMA break opens the door if the war drags on.':'Monthly EMA Cross Buy signal would fire here.'}
-      </div>
-    </div>`;
-
-  // Render SVG squeeze gauge meter
-  const gaugeEl = document.getElementById('squeeze-prob-bar');
-  const needleAngle = -90 + (sqzProb/100)*180; // -90=left(crash), 0=center, 90=right(squeeze)
-  gaugeEl.innerHTML = `
-    <div class="squeeze-meter">
-      <svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
-        <!-- Background arc -->
+    <p style="font-size:9px;color:rgba(255,255,255,0.25);margin:8px 0 0">Probabilities are a rule-of-thumb split that shifts with drawdown, VIX, fear, the 200-day and the bear-market gauge — not a fitted model.</p>`;
+  // Prediction markets: only current, relevant markets (see pickPolyMarket)
+  const pmc=document.getElementById('ceasefire-odds'), pmi=document.getElementById('pm-intro'), pms=document.getElementById('ceasefire-summary');
+  const cards=[[p.polyIranCeasefire,'Conflict resolution'],[p.polyRecession,'Recession']].filter(x=>x[0]);
+  if(pmi) pmi.textContent=cards.length?'Live Polymarket odds for current event risks. A resolution market rising while SPY is still discounted has historically marked geopolitical bottoms (e.g. the Apr 2026 ceasefire).':'No current conflict or recession market found on Polymarket right now — this panel fills in when one is active.';
+  if(pmc) pmc.innerHTML=cards.map(([m,lab])=>{ const c=lab==='Recession'?(m.pct>=50?'#ef4444':m.pct>=30?'#f59e0b':'#22c55e'):(m.pct>=60?'#22c55e':m.pct>=40?'#f59e0b':'#f97316');
+    return `<div style="flex:1 1 200px;background:rgba(0,0,0,0.3);border-radius:10px;padding:14px;text-align:center;border:1px solid ${c}30">
+      <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">${lab}${m.endDate?' · ends '+fmtDay(m.endDate.slice(0,10)):''}</div>
+      <div style="font-size:28px;font-weight:800;color:${c};font-family:var(--mono)">${m.pct}%</div>
+      <div style="font-size:9px;color:rgba(255,255,255,0.35);margin-top:4px">${m.title}</div>
+      <div style="font-size:8px;color:rgba(255,255,255,0.2);margin-top:2px">$${Math.round(m.volume/1000).toLocaleString()}k traded</div></div>`; }).join('');
+  if(pms) pms.style.display='none';
+  // Mechanics — each card reads live data
+  const V=p.vixMedian1y, br=p.breadth&&p.breadth.latest, hy=p.bearRisk?.warns?.find(w=>w.id==='hy'), fed=p.bearRisk?.warns?.find(w=>w.id==='fed');
+  const mech=[
+    {icon:'🛡️',title:'Hedges & term structure',desc:p.vixRatio!=null?`VIX/VIX3M ${p.vixRatio.toFixed(2)} — ${p.vixRatio>1?'backwardation: near-term panic is priced above longer-term; hedges unwind violently on relief':'contango: no near-term panic premium left to unwind'}.`:'VIX term structure not loaded.'},
+    {icon:'⚡',title:'Vol crush → re-leverage',desc:vix!=null?`VIX ${vix.toFixed(1)}${V?` vs its 1-year median ${V.toFixed(1)}`:''}. ${V&&vix>V*1.2?'A drop back to normal lets vol-targeting funds add equity exposure mechanically.':'Volatility is already near normal — little re-leveraging fuel.'}`:'VIX not loaded.'},
+    {icon:'📊',title:'Breadth',desc:br?`${br.pct50}% of S&P 500 stocks above their 50-day, ${br.pct200}% above the 200-day. ${br.pct50<25?'Washed out — broad oversold breadth is fuel for a squeeze.':br.pct50>60?'Breadth healthy — not a washout.':'Mixed breadth.'}`:'Breadth computed by the local server.'},
+    {icon:'💰',title:'Sidelined cash',desc:`${fg!=null?`CNN Fear &amp; Greed ${fg} — ${fg<=25?'fearful money is on the sidelines':'investors are not fearful'}.`:'Fear &amp; Greed not loaded.'}${p.moneyMarketChg13w!=null?` Money-fund assets ${p.moneyMarketChg13w>=0?'+':''}${p.moneyMarketChg13w.toFixed(1)}% in 13 weeks.`:''}`},
+    {icon:'🏦',title:'Credit',desc:hy&&hy.known?`${hy.detail}. ${hy.on?'Spreads widening — credit is not confirming a bottom yet.':'Credit calm — no stress confirmation needed for a squeeze.'}`:'Credit spreads need the local server (FRED).'},
+    {icon:'🏛️',title:'Fed',desc:fed&&fed.known?`${fed.detail}. ${/\+/.test(fed.detail)&&fed.on?'Hiking — a headwind for multiples.':fed.on?'Cutting fast — usually a sign of stress.':'No sharp policy move.'}`:'Fed funds need the local server (FRED).'},
+  ];
+  const mechEl=document.getElementById('squeeze-mechanics');
+  if(mechEl) mechEl.innerHTML=mech.map(s=>`<div class="why-card"><div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div></div>`).join('');
+  // Scenario triggers with live status
+  const t=(on,title,desc)=>({on,title,desc});
+  const br50=br?br.pct50:null, sahm=p.bearRisk?.warns?.find(w=>w.id==='sahm');
+  const scA=[t(V!=null&&vix!=null&&vix<=V,'VIX back to normal',`VIX ${vix!=null?vix.toFixed(1):'—'} vs 1-year median ${V!=null?V.toFixed(1):'—'}`),
+    t(M.L.d50!=null&&price>M.L.d50,'Reclaim the 50-day',`50-day ${_r$(M.L.d50)}`),
+    t(br50!=null&&br50>=50,'Breadth recovers',`${br50!=null?br50+'%':'—'} above the 50-day (needs 50%+)`)];
+  const scB=[t(M.below[0]&&price<=zB.hi,'Test the nearest support',`${nB} ${_rng(zB)}`),
+    t(below200,'Below the 200-day',`200-day ${_r$(d200)}`),
+    t(hy&&hy.on,'Credit widening',hy?hy.detail:'—')];
+  const scC=[t(M.below[1]&&price<=zC.hi,'Lose the next support',`${nC} ${_rng(zC)}`),
+    t(sahm&&sahm.on,'Recession signal',sahm?sahm.detail:'needs FRED'),
+    t(p.bearRisk?.regime==='high','Bear-market regime',p.bearRisk?`${p.bearRisk.count}/5 warnings`:'—')];
+  const trig=(items,c)=>items.map(s=>`<div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:12px;border:1px solid ${c}">
+      <div style="font-size:12px;font-weight:700;color:${s.on?'#22c55e':'rgba(255,255,255,0.6)'};margin-bottom:4px">${s.on?'✓':'○'} ${s.title}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.5">${s.desc}</div></div>`).join('');
+  const scEl=document.getElementById('squeeze-scenarios');
+  if(scEl) scEl.innerHTML=`
+    <div class="panel" style="border-color:rgba(34,197,94,0.15)"><div class="panel-title" style="color:var(--green)">Scenario A: Recovery to the ATH (${sq}%) — triggers</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${trig(scA,'rgba(34,197,94,0.1)')}</div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-family:var(--mono);font-size:13px">
+        <span>Entry <strong style="color:var(--cyan)">${_r$(price)}</strong></span><span>Target <strong style="color:var(--green)">${_r$(M.ath)}</strong></span>
+        <span>Stop <strong style="color:var(--red)">${_r$(stop)}</strong></span><span>R:R <strong style="color:var(--amber)">${isFinite(rr)&&rr>0?rr.toFixed(1)+':1':'—'}</strong></span></div>
+      <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:6px;text-align:center">Stop = 3% under the nearest support (${nB}).</div></div>
+    <div class="panel" style="border-color:rgba(249,115,22,0.15)"><div class="panel-title" style="color:var(--orange)">Scenario B: Retest ${nB} ${_rng(zB)}, then recover (${sl}%) — warning signs</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${trig(scB,'rgba(249,115,22,0.1)')}</div></div>
+    <div class="panel" style="border-color:rgba(239,68,68,0.15)"><div class="panel-title" style="color:var(--red)">Scenario C: Breakdown to ${nC} ${_rng(zC)} (${cap}%) — warning signs</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${trig(scC,'rgba(239,68,68,0.1)')}</div></div>`;
+  // Gauge + bar
+  const g=document.getElementById('squeeze-prob-bar');
+  if(g) g.innerHTML=`<div class="squeeze-meter"><svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
         <path d="M30,150 A120,120 0 0,1 270,150" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="24" stroke-linecap="round"/>
-        <!-- Colored segments -->
         <path d="M30,150 A120,120 0 0,1 90,42" fill="none" stroke="var(--red)" stroke-width="24" stroke-linecap="round" opacity="0.7"/>
         <path d="M90,42 A120,120 0 0,1 150,30" fill="none" stroke="var(--orange)" stroke-width="24" stroke-linecap="round" opacity="0.7"/>
         <path d="M150,30 A120,120 0 0,1 210,42" fill="none" stroke="var(--amber)" stroke-width="24" stroke-linecap="round" opacity="0.7"/>
         <path d="M210,42 A120,120 0 0,1 270,150" fill="none" stroke="var(--green)" stroke-width="24" stroke-linecap="round" opacity="0.7"/>
-        <!-- Needle -->
-        <g transform="rotate(${needleAngle},150,150)">
-          <line x1="150" y1="150" x2="150" y2="45" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="150" cy="150" r="8" fill="var(--cyan)"/>
-          <circle cx="150" cy="150" r="4" fill="#0a0e17"/>
-        </g>
-        <!-- Labels -->
-        <text x="20" y="165" fill="var(--red)" font-size="10" font-weight="700">CRASH</text>
-        <text x="130" y="20" fill="var(--amber)" font-size="10" font-weight="700" text-anchor="middle">NEUTRAL</text>
-        <text x="265" y="165" fill="var(--green)" font-size="10" font-weight="700" text-anchor="end">SQUEEZE</text>
-        <!-- Center value -->
-        <text x="150" y="120" fill="var(--text)" font-size="32" font-weight="900" text-anchor="middle">${sqzProb}%</text>
-        <text x="150" y="140" fill="rgba(255,255,255,0.35)" font-size="11" text-anchor="middle">Squeeze Probability</text>
-      </svg>
-    </div>
-    <div style="position:relative;margin-bottom:8px">
-      <div style="display:flex;height:44px;border-radius:10px;overflow:hidden;margin-bottom:8px">
-        <div style="width:${sqzProb}%;background:linear-gradient(90deg,#166534,var(--green));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0e17;font-family:var(--mono)">SQUEEZE ${sqzLo}–${sqzHi}%</div>
-        <div style="width:${slideProb}%;background:linear-gradient(90deg,#9a3412,var(--orange));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0e17;font-family:var(--mono)">SLIDE ${sldLo}–${sldHi}%</div>
-        <div style="width:${capProb}%;background:linear-gradient(90deg,#991b1b,var(--red));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#0a0e17;font-family:var(--mono)">CRASH ${capLo}–${capHi}%</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.25);font-family:var(--mono)">
-        <span>$${Math.round(spyATH())} ATH</span><span>$620–650</span><span>$565–590</span>
-      </div>
-    </div>`;
-
-  // Render insight
-  let insightTitle, insightText;
-  if(below200) {
-    insightTitle = 'The Structural Shift';
-    insightText = `SPY has broken below the 200-DMA for the first time since 2024. This is a regime change signal — but <strong style="color:var(--cyan)">not a sell signal</strong>. Historical data: the S&P has broken below its 200-DMA 30+ times since 1950. In 70% of cases, it was back above within 30 days. The contrarian play is to scale into longs on the slide, not chase the breakdown. Your accumulation zones at $620–640 (Tier 1) are now the primary target.`;
-  } else {
-    insightTitle = 'The Uncomfortable Truth';
-    insightText = `The contrarian trade isn't waiting for $590 — the market probably squeezes first. The worst outcome is sitting in cash while SPY rips to $720 on a ceasefire headline. Let the squeeze play out. If it fails at $700 with deteriorating breadth — <strong style="color:var(--cyan)">THAT</strong> becomes the high-probability short setup.`;
-  }
-  document.getElementById('squeeze-insight').innerHTML = `
-    <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px">${insightTitle}</div>
-    <div style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7">${insightText}</div>`;
-
-  // Key levels (dynamic NOW marker)
-  const keyLevels=[
-    {level:"$"+Math.round(spyATH()),label:"ATH / Target",color:"#22c55e",note:athRetestInfo().athLabel+" high"},
-    {level:"$698",label:"Jan 2026 ATH",color:"#22c55e",note:"Former ATH = support"},
-    {level:"$690",label:"Gamma Wall",color:"#22d3ee",note:"Call concentration"},
-    {level:"$"+spy200dma().toFixed(0),label:"200-DMA",color:below200?"#ef4444":"#f59e0b",note:below200?"BROKEN":"Key support"},
-    {level:"$"+entryPrice,label:"NOW",color:"#22d3ee",note:"Current Price"},
-    {level:"$640",label:"Tier 1 Zone",color:"#f97316",note:"$640–660"},
-    {level:"$610",label:"Former Breakout",color:"#f97316",note:"Tier 2 zone"},
-    {level:"$590",label:"ATH Retest",color:"#a855f7",note:"Mid-2024 ATH"},
-    {level:"$565",label:"Structure",color:"#ef4444",note:"Tier 3 begins"},
-  ];
-  document.getElementById('key-levels').innerHTML=keyLevels.map(l=>`
-    <div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;text-align:center;border-left:3px solid ${l.color}">
-      <div style="font-size:20px;font-weight:800;color:${l.color};font-family:var(--mono)">${l.level}</div>
+        <g transform="rotate(${-90+sq/100*180},150,150)"><line x1="150" y1="150" x2="150" y2="45" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="150" r="8" fill="var(--cyan)"/><circle cx="150" cy="150" r="4" fill="#0a0e17"/></g>
+        <text x="20" y="165" fill="var(--red)" font-size="10" font-weight="700">BREAKDOWN</text><text x="265" y="165" fill="var(--green)" font-size="10" font-weight="700" text-anchor="end">RECOVERY</text>
+        <text x="150" y="120" fill="var(--text)" font-size="32" font-weight="900" text-anchor="middle">${sq}%</text><text x="150" y="140" fill="rgba(255,255,255,0.35)" font-size="11" text-anchor="middle">Recovery probability</text></svg></div>
+    <div style="display:flex;height:40px;border-radius:10px;overflow:hidden;margin:8px 0">
+      <div style="width:${sq}%;background:linear-gradient(90deg,#166534,var(--green));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0e17">RECOVER ${sq}%</div>
+      <div style="width:${sl}%;background:linear-gradient(90deg,#9a3412,var(--orange));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0a0e17">RETEST ${sl}%</div>
+      <div style="width:${cap}%;background:linear-gradient(90deg,#991b1b,var(--red));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#0a0e17">${cap}%</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.3);font-family:var(--mono)"><span>${_r$(M.ath)} ATH</span><span>${_rng(zB)}</span><span>${_rng(zC)}</span></div>`;
+  const ins=document.getElementById('squeeze-insight');
+  if(ins) ins.innerHTML=`<div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px">${below200?'Below the 200-day':'Above the 200-day'}</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7">${below200
+      ?`SPY is under its 200-day (${_r$(d200)}). That is a trend warning, not a sell signal on its own — the Bear-Market Risk gauge decides whether to buy in stages. Watch ${nB} ${_rng(zB)}: holding it keeps the retest pattern intact.`
+      :`SPY is above its 200-day (${_r$(d200)}). Pullbacks inside an intact uptrend usually resolve at the nearest structural support — here ${nB} ${_rng(zB)}. Waiting for deeper levels risks missing the recovery.`}</div>`;
+  // Key levels
+  const kl=[{v:M.ath,label:'All-time high',note:fmtDay(M.L.athDate),c:'#22c55e'},...M.above.map(s=>({v:s.v,label:s.name,note:'resistance above price',c:'#a855f7'})),
+    {v:price,label:'NOW',note:'SPY',c:'#22d3ee'},...M.below.map((s,k)=>({v:s.v,label:s.name,note:s.note,c:['#f59e0b','#f97316','#ef4444','#ef4444'][k]})),
+    M.L.lowSinceAth?{v:M.L.lowSinceAth,label:'Low since ATH',note:fmtDay(M.L.lowSinceAthDate),c:'#94a3b8'}:null].filter(Boolean).sort((a,b)=>b.v-a.v);
+  const kEl=document.getElementById('key-levels');
+  if(kEl) kEl.innerHTML=kl.map(l=>`<div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;text-align:center;border-left:3px solid ${l.c}">
+      <div style="font-size:20px;font-weight:800;color:${l.c};font-family:var(--mono)">${_r$(l.v)}</div>
       <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);margin-top:2px">${l.label}</div>
-      <div style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:2px">${l.note}</div>
-    </div>
-  `).join('');
+      <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px">${l.note}</div></div>`).join('');
+  renderAccumulation(M);
 }
+
+function renderAccumulation(M){
+  M=M||supportModel();
+  const p=pulseState, price=M.price, bar=document.getElementById('accum-bar'), tc=document.getElementById('tier-cards');
+  if(!bar||!tc) return;
+  if(!price||!M.ath||!M.below.length&&!M.above.length){ bar.innerHTML='<div style="font-size:11px;color:rgba(255,255,255,0.4);padding:20px 0">Waiting for SPY prices and daily history…</div>'; tc.innerHTML=''; return; }
+  // Tiers = structural supports, nearest first (any above price are shown as already-broken levels)
+  const lv=[...M.below]; const deepest=lv.length?lv[lv.length-1].v:price;
+  while(lv.length<3) lv.push({v:deepest*(lv.length===2?0.9:0.95),key:'pct',name:`${lv.length===2?'−10%':'−5%'} below ${_r$(deepest)}`,note:'no structural level here'});
+  const fg=p.cnnFG, vix=p.vix, aaii=p.aaiiBear, br=p.breadth&&p.breadth.latest, E=p.scoreClusterMax?.E;
+  const c=(ok,txt)=>({ok:!!ok,txt});
+  const tiers=[
+    {n:1,label:'Starter Position',alloc:'25%',color:'#f59e0b',lvl:lv[0],z:_zone(lv[0].v),conds:[c(fg!=null&&fg<=25,`Fear &amp; Greed ≤ 25 (now ${fg??'—'})`),c(vix!=null&&vix>=25,`VIX ≥ 25 (now ${vix!=null?vix.toFixed(1):'—'})`),c(price<=lv[0].v*1.015,`SPY in the ${lv[0].name} zone`)]},
+    {n:2,label:'Add Meaningfully',alloc:'50%',color:'#f97316',lvl:lv[1],z:_zone(lv[1].v,0.98,1.015),conds:[c(fg!=null&&fg<=15,`Fear &amp; Greed ≤ 15 (now ${fg??'—'})`),c(vix!=null&&vix>=35,`VIX ≥ 35 (now ${vix!=null?vix.toFixed(1):'—'})`),c(aaii!=null&&aaii>=50,`AAII bears ≥ 50% (now ${aaii??'—'}%)`),c(E!=null&&E>=0.6,`Exhaustion ≥ 60% (now ${E!=null?Math.round(E*100)+'%':'—'})`)]},
+    {n:3,label:'Full Position',alloc:'100%',color:'#ef4444',lvl:lv[2],z:_zone(lv[2].v,0.97,1.02),conds:[c(fg!=null&&fg<=10,`Fear &amp; Greed ≤ 10 (now ${fg??'—'})`),c(vix!=null&&vix>=45,`VIX ≥ 45 (now ${vix!=null?vix.toFixed(1):'—'})`),c(br&&br.pct200<=20,`≤ 20% of stocks above the 200-day (now ${br?br.pct200+'%':'—'})`),c(price<=lv[2].v*1.02,`SPY at the ${lv[2].name} zone`)]},
+  ];
+  // Price bar scaled from the deepest tier to the ATH
+  const lo=Math.min(tiers[2].z.lo,price)*0.985, hi=Math.max(M.ath,price)*1.01, X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const ticks=[0,1,2,3,4,5].map(k=>lo+(hi-lo)*k/5);
+  const fz=M.L.formerAth?_zone(M.L.formerAth,0.98,1.02):null;
+  bar.innerHTML=`<div class="price-bar-bg"></div>
+    ${tiers.map(t=>`<div class="zone-overlay" style="left:${X(t.z.lo).toFixed(2)}%;width:${(X(t.z.hi)-X(t.z.lo)).toFixed(2)}%;background:${t.color}26;border:1px solid ${t.color}55;color:${t.color}">T${t.n}</div>`).join('')}
+    ${fz?`<div class="ath-retest-border" style="left:${X(fz.lo).toFixed(2)}%;width:${(X(fz.hi)-X(fz.lo)).toFixed(2)}%"></div><div class="ath-retest-label" style="left:${X(fz.lo).toFixed(2)}%">FORMER ATH</div>`:''}
+    <div class="now-marker" style="left:${X(price).toFixed(2)}%"><div class="now-line"></div><div class="now-label">${_r$(price)} NOW</div></div>
+    <div class="price-labels">${ticks.map(v=>`<span>${_r$(v)}</span>`).join('')}</div>`;
+  const regimeNote=p.bearRisk?.regime==='high'?`<div style="font-size:11px;color:#f97316;margin:0 0 10px">Bear-market risk regime (${p.bearRisk.count}/5 warnings): the Bear-Market Risk gauge's staged plan applies — Tier 1 only until credit heals.</div>`:'';
+  tc.innerHTML=regimeNote+tiers.map(t=>`<div class="tier-card" style="border:1px solid ${t.color}20;border-left:3px solid ${t.color}">
+    <div class="tier-header"><div class="tier-num" style="background:${t.color}">${t.n}</div><div class="tier-name">${t.label}</div>
+      <span class="badge" style="color:${t.color};border:1px solid ${t.color}40;background:${t.color}15">${t.alloc}</span>
+      <span class="tier-range" style="color:${t.color}">SPY ${_rng(t.z)} · ${t.lvl.name}</span></div>
+    <div class="tier-conditions">${t.conds.map(x=>`<div class="tier-condition" style="color:${x.ok?'#22c55e':''}"><div class="tier-dot" style="background:${x.ok?'#22c55e':t.color}"></div>${x.ok?'✓ ':''}${x.txt}</div>`).join('')}</div></div>`).join('');
+  // Convergence + trade box
+  const sentOk=fg!=null&&fg<=14&&vix!=null&&vix>=35, cs=document.getElementById('conv-sentiment-status'), ct=document.getElementById('conv-structure-status'), tr=document.getElementById('conv-trade-text');
+  if(cs) cs.innerHTML=`Current: ${sentOk?'✓ There':'✗ Not there'} (F&amp;G ${fg??'—'}, VIX ${vix!=null?vix.toFixed(1):'—'}${aaii!=null?', AAII bears '+aaii+'%':''})`;
+  const ri=p.athRetest, fa=M.L.formerAth;
+  if(ct) ct.innerHTML=fa?`Target: ${_rng(_zone(fa,0.98,1.02))} (former ATH, ${fmtMonth(M.L.formerAthDate)})${ri&&ri.low?` · low since the ATH ${_r$(ri.low)} (${fmtDay(ri.lowDate)})`:''}`:'Target: waiting for daily history';
+  if(tr) tr.innerHTML=fa?`When SPY is in the former-ATH zone (${_rng(_zone(fa,0.98,1.02))}) AND Fear &amp; Greed is below 15 with VIX above 35, both legs align. Right now: price ${price<=fa*1.02?'<strong style="color:#22c55e">in the zone</strong>':`${((price/fa-1)*100).toFixed(1)}% above it`}, sentiment ${sentOk?'<strong style="color:#22c55e">extreme</strong>':'not extreme'}.`:'';
+  const rn=document.getElementById('returns-note');
+  if(rn){ const u=p.unemployment, cpi=p.cpiYoY, sahm=p.bearRisk?.warns?.find(w=>w.id==='sahm');
+    rn.innerHTML=`Gulf War I: +16% rally. Gulf War II: +14% in 3 months.${(u!=null||cpi!=null)?` Today's backdrop: ${cpi!=null?'CPI '+cpi.toFixed(1)+'% YoY':''}${cpi!=null&&u!=null?', ':''}${u!=null?'unemployment '+u+'%':''}${sahm&&sahm.known?' ('+sahm.detail.split(', ').pop()+')':''}.`:''}`; }
+}
+
 // Initial render
 updateSqueezeTab();
 
@@ -9544,7 +9424,7 @@ const bottomStateManager = {
     // State 3 → 0: SPY makes new ATH → reset
     else if (s.state === BS_STATES.CONFIRMED) {
       const ath = current.spyATH || spyATH();
-      if (current.spyPrice >= ath) { s.state = 0; s.day0 = null; s.days = []; s.confirmedDate = null; s.confirmedPrice = null; }
+      if (ath && current.spyPrice >= ath) { s.state = 0; s.day0 = null; s.days = []; s.confirmedDate = null; s.confirmedPrice = null; }
     }
 
     this.save(s);
@@ -10354,8 +10234,8 @@ function renderConvictionMeter() {
     try { const spyR = tcResults.find(x => x.inst.ticker === 'SPY'); if (spyR && spyR.nearest) nearestSup = spyR.nearest.price; } catch(e) {}
     const entry = pulseState.spyPrice;
     const stop = nearestSup ? +(nearestSup * 0.97).toFixed(2) : null;
-    const t1 = spyATH();
-    const t2 = +(spyATH() * 1.03).toFixed(2);
+    const t1 = spyATH() || +(entry * 1.10).toFixed(2);
+    const t2 = +(t1 * 1.03).toFixed(2);
     const risk = stop ? +(entry - stop).toFixed(2) : null;
     const rr1 = risk && risk > 0 ? ((t1 - entry) / risk).toFixed(1) : null;
     const rr2 = risk && risk > 0 ? ((t2 - entry) / risk).toFixed(1) : null;
@@ -10469,8 +10349,8 @@ function calcPosition(){
   const stopPrice=nearestSupport*0.97;
   const riskPerShare=spyPrice-stopPrice;
 
-  const target1=spyATH();
-  const target2=Math.round(spyATH()*1.03*100)/100;
+  const target1=spyATH()||Math.round(spyPrice*1.10*100)/100;
+  const target2=Math.round(target1*1.03*100)/100;
   const rewardToT1=target1-spyPrice;
   const rrRatio=riskPerShare>0.01 ? rewardToT1/riskPerShare : 0;
 
