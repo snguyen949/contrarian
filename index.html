@@ -3839,6 +3839,7 @@ function refreshHistoryMetrics(){
   // Dynamic anchors
   const hi=Math.max(...ser.c);
   pulseState.spyHistHigh=hi;
+  pulseState.levels=computeMarketStructure(ser,pre);
   // ATH retest tracking (intraday highs/lows): current ATH, its date, and the lowest low since
   { let hiI=0; ser.h.forEach((v,k)=>{ if(v!=null&&v>=ser.h[hiI]) hiI=k; });
     let loI=hiI; for(let k=hiI;k<ser.l.length;k++) if(ser.l[k]!=null&&ser.l[k]<ser.l[loI]) loI=k;
@@ -3860,6 +3861,42 @@ function refreshHistoryMetrics(){
   pulseState.bottomChecklist=detectBottomChecklist(ser,pre);
   pulseState.bearRisk=computeBearRisk(ser,pre);
 }
+
+// ===== LIVE MARKET STRUCTURE =====
+// Key SPY levels derived from daily history, so tiers, targets and support zones never go stale:
+//   ath        — highest high in the history window (current all-time high)
+//   formerAth  — the most recent earlier peak that was followed by an ≥8% decline and later exceeded
+//                (the "breakout level" the ATH-retest thesis expects to act as support)
+//   priorLow   — the deepest low between the former ATH and the breakout above it
+//   d50 / d200 — moving averages; lowSinceAth — lowest low since the current ATH
+function computeMarketStructure(ser,pre){
+  const n=ser.c.length; if(n<120) return null;
+  const H=ser.h.map((v,i)=>v??ser.c[i]), Lw=ser.l.map((v,i)=>v??ser.c[i]);
+  let athI=0; for(let i=1;i<n;i++) if(H[i]>=H[athI]) athI=i;
+  let lowSinceI=athI; for(let i=athI;i<n;i++) if(Lw[i]<Lw[lowSinceI]) lowSinceI=i;
+  // former ATH: scan peaks (highest high within ±15 sessions) before the current ATH, newest first
+  let former=null;
+  for(let i=athI-16;i>=15&&!former;i--){
+    let isPeak=true; for(let k=i-15;k<=i+15&&isPeak;k++) if(k!==i&&k>=0&&k<n&&H[k]>H[i]) isPeak=false;
+    if(!isPeak) continue;
+    let lo=i, broke=-1;
+    for(let k=i+1;k<athI+1;k++){ if(Lw[k]<Lw[lo]) lo=k; if(H[k]>H[i]){ broke=k; break; } }
+    if(broke>0&&Lw[lo]<=H[i]*0.92) former={price:H[i],date:ser.d[i],lowPrice:Lw[lo],lowDate:ser.d[lo],breakoutDate:ser.d[broke]};
+  }
+  const i=n-1, r2=v=>v==null?null:Math.round(v*100)/100;
+  return {
+    ath:r2(H[athI]), athDate:ser.d[athI], lowSinceAth:r2(Lw[lowSinceI]), lowSinceAthDate:ser.d[lowSinceI],
+    formerAth:former?r2(former.price):null, formerAthDate:former?former.date:null,
+    priorLow:former?r2(former.lowPrice):null, priorLowDate:former?former.lowDate:null, breakoutDate:former?former.breakoutDate:null,
+    d50:r2(rollingSMA(ser.c,50)[i]), d200:r2(pre.sma200[i]), price:r2(ser.c[i]),
+  };
+}
+// Fallback when daily history hasn't loaded yet (verified Nov 30 2026, TradingView)
+const LEVELS_FALLBACK={ath:781.62,athDate:'2026-10-06',lowSinceAth:686.75,lowSinceAthDate:'2026-11-20',formerAth:697.84,formerAthDate:'2026-01-27',priorLow:629.28,priorLowDate:'2026-03-30',breakoutDate:'2026-04-15',d50:null,d200:null,price:null};
+function mktLevels(){ return pulseState.levels||LEVELS_FALLBACK; }
+const fmt$=v=>v==null?'—':'$'+(v>=1000?Math.round(v).toLocaleString():v.toFixed(0));
+const fmtMonth=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):'';
+const fmtDay=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
 
 // ===== FIVE SIGNS OF A BOTTOM — detector (display only, does not add to the score) =====
 // 1 Capitulation volume · 2 Fear spike · 3 Selling slows · 4 Leaders hold up · 5 Follow-through day.
