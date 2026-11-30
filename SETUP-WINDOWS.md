@@ -73,6 +73,14 @@ with no browser open. It runs the dashboard's own code, so it computes the same 
 Under the score you'll see *Server engine (24/7): 4.3 · 2 min ago*. Its state lives in
 `data\engine-state.json` and its latest rating in `data\latest.json`. Set `ENGINE=off` in `.env` to disable it.
 
+## 4d. Rating history
+
+Every engine rating is saved in `data\history.db` (SQLite, built into Node). The **History** tab
+shows the daily rating (each trading day's last reading) with SPY overlaid, 30D / 90D / 1Y / All,
+and a **Download CSV** link for Excel. The first time you open the page through the server, the
+browser's own 30-day history is imported for days the engine hasn't covered. Back up the whole
+history by copying `data\history.db`.
+
 ## 5. Run it in the background, always on (recommended)
 
 From an **Administrator** PowerShell (right-click PowerShell → *Run as administrator*):
@@ -116,7 +124,7 @@ powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
 
 ## What's local and what isn't
 
-- **On this PC only:** `.env` (API keys), `data\` (server log, last-good copies of each data source; rating history from phase 4).
+- **On this PC only:** `.env` (API keys) and `data\`: rating history (`history.db`), the engine's latest rating and state, last-good copies of each data source, and the server log.
 - **Sent out:** only the data requests themselves, straight from your PC to each provider
   (Yahoo, Cboe, FRED, CNN and the others listed in `server\server.js`). Nothing else is uploaded.
 - **On GitHub:** only the code.

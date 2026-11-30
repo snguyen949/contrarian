@@ -2145,10 +2145,10 @@
           <div class="accuracy">Within 0.4% — near-perfect</div>
         </div>
         <div class="retest-card" style="border-left:3px solid var(--amber)">
-          <div class="period">Next Projected</div>
-          <div class="prices">If crashes from <strong style="color:var(--red)">$698</strong> target <strong style="color:var(--amber)">$565–590</strong></div>
-          <div class="result" style="color:var(--amber)">Mid-2024 ATH = next support</div>
-          <div class="accuracy">EMA ribbon + structure converge</div>
+          <div class="period" id="retest-now-period">Now: Testing the Jan 2026 ATH</div>
+          <div class="prices" id="retest-now-prices">Fell from <strong style="color:var(--red)">$781.62</strong> (Oct 2026 ATH) toward <strong style="color:var(--amber)">$698</strong></div>
+          <div class="result" style="color:var(--amber)" id="retest-now-result">Jan 2026 ATH = support</div>
+          <div class="accuracy" id="retest-now-acc">Low $686.75 on Nov 20 — within 1.6%</div>
         </div>
       </div>
     </div>
@@ -2281,7 +2281,7 @@
       </div>
       <div class="trade-box">
         <div style="font-size:13px;font-weight:700;color:var(--amber)">The Trade: Wait for BOTH to align.</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px">When SPY reaches $590–610 AND F&amp;G below 15 with VIX above 35 — the monthly EMA Cross "Buy" signal will likely fire again.</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">When SPY tests the former ATH zone (~$690–700, the Jan 2026 high) AND F&amp;G is below 15 with VIX above 35 — the monthly EMA Cross "Buy" signal will likely fire again.</div>
       </div>
     </div>
 
@@ -2490,6 +2490,8 @@
 
   <!-- ============ HISTORY TAB ============ -->
   <div id="tab-history" class="tab-panel">
+    <!-- Rating history — every server-engine rating, stored locally (data/history.db) -->
+    <div id="rating-history-panel" class="panel" style="margin-top:12px"></div>
     <div id="history-content" style="padding:20px 0">
       <div style="color:rgba(255,255,255,0.4);font-size:12px;text-align:center;padding:40px">
         No history yet — data is captured on each successful fetch.
@@ -2671,7 +2673,8 @@ const instrumentMap = {
   SPY: {
     ticker: 'SPY', yahoo: 'SPY', priceKey: 'spyPrice',
     levels: [
-      { price: 698, label: 'Current ATH',    date: 'Jan 2026' },
+      { price: 781.62, label: 'Current ATH', date: 'Oct 2026' },   // updated live from daily history (refreshHistoryMetrics)
+      { price: 698, label: 'Jan 2026 ATH',   date: 'Jan 2026', retested: 'Nov 2026' },
       { price: 590, label: 'Mid-2024 ATH',   date: 'Jul 2024' },
       { price: 480, label: 'Jan 2022 ATH',   date: 'Jan 2022', retested: 'Apr 2025' },
       { price: 340, label: 'Pre-COVID ATH',  date: 'Feb 2020', retested: 'Oct 2022' },
@@ -2680,7 +2683,8 @@ const instrumentMap = {
   ES: {
     ticker: 'ES1!', yahoo: 'ES=F', priceKey: 'esPrice',
     levels: [
-      { price: 7093, label: 'Current ATH',         date: 'Jan 2026' },
+      { price: 7897.5, label: 'Current ATH',        date: 'Oct 2026' },
+      { price: 7093, label: 'Jan 2026 ATH',         date: 'Jan 2026' },
       { price: 6300, label: '2024 Consolidation',  date: 'Mid-2024', retested: 'Mar 2026' },
       { price: 5050, label: 'Jan 2022 ATH',         date: 'Jan 2022', retested: 'Apr 2025' },
     ]
@@ -2688,7 +2692,8 @@ const instrumentMap = {
   NQ: {
     ticker: 'NQ1!', yahoo: 'NQ=F', priceKey: 'nqPrice',
     levels: [
-      { price: 26864, label: 'Current ATH',      date: 'Jan 2026' },
+      { price: 31616.5, label: 'Current ATH',    date: '2026' },
+      { price: 26864, label: 'Jan 2026 ATH',     date: 'Jan 2026' },
       { price: 23276, label: 'Supertrend Level', date: 'Weekly ST' },
       { price: 17383, label: 'Structural Low',   date: '2024' },
     ]
@@ -2696,7 +2701,8 @@ const instrumentMap = {
   QQQ: {
     ticker: 'QQQ', yahoo: 'QQQ', priceKey: 'qqqPrice',
     levels: [
-      { price: 637, label: 'Current ATH',               date: 'Jan 2026' },
+      { price: 762.86, label: 'Current ATH',            date: '2026' },
+      { price: 637, label: 'Jan 2026 ATH',              date: 'Jan 2026' },
       { price: 535, label: 'Mid-2024 Range',             date: 'Mid-2024' },
       { price: 402, label: 'Tariff Low / 2022 ATH Zone', date: 'Jan 2022', retested: 'Apr 2025' },
     ]
@@ -2704,6 +2710,7 @@ const instrumentMap = {
   IWM: {
     ticker: 'IWM', yahoo: 'IWM', priceKey: 'iwmPrice',
     levels: [
+      { price: 305.18, label: 'Current ATH', date: '2026' },
       { price: 244, label: '2021 ATH',      date: 'Nov 2021' },
       { price: 197, label: 'Range Support', date: '2024' },
     ]
@@ -3829,6 +3836,11 @@ function refreshHistoryMetrics(){
   // Dynamic anchors
   const hi=Math.max(...ser.c);
   pulseState.spyHistHigh=hi;
+  // ATH retest tracking (intraday highs/lows): current ATH, its date, and the lowest low since
+  { let hiI=0; ser.h.forEach((v,k)=>{ if(v!=null&&v>=ser.h[hiI]) hiI=k; });
+    let loI=hiI; for(let k=hiI;k<ser.l.length;k++) if(ser.l[k]!=null&&ser.l[k]<ser.l[loI]) loI=k;
+    pulseState.athRetest={ath:ser.h[hiI],athDate:ser.d[hiI],low:ser.l[loI],lowDate:ser.d[loI]};
+    try{ const lv=instrumentMap.SPY.levels.find(l=>l.label==='Current ATH'); if(lv&&ser.h[hiI]) lv.price=Math.round(ser.h[hiI]*100)/100; }catch(e){} }
   try{ const prev=parseFloat(localStorage.getItem('btf-spy-ath'))||0; if(hi>prev) localStorage.setItem('btf-spy-ath',String(hi)); }catch(e){}
   pulseState.spy200dma=pre.sma200[i];
   pulseState.spyPct200=m.pct200Now;
@@ -5834,6 +5846,7 @@ function propagateData(){
 
   // Re-render SVG chart with live SPY price
   if(typeof renderSvgChart==='function') renderSvgChart();
+  if(typeof renderEvidenceTable==='function') renderEvidenceTable();
 
   // Re-detect and re-render conflict/tariff cycle phases
   if(typeof renderConflictSteps==='function') renderConflictSteps();
@@ -5873,6 +5886,7 @@ function propagateData(){
   if(typeof renderBearRisk==='function') renderBearRisk();
   if(typeof renderFtdStudy==='function') renderFtdStudy();
   if(typeof renderReplayPanel==='function') renderReplayPanel();
+  if(typeof renderRatingHistory==='function') renderRatingHistory();
   if(typeof renderCrossInstrumentMatrix==='function') renderCrossInstrumentMatrix();
 }
 
@@ -6383,7 +6397,7 @@ function updateCoullingIran(){
     iran.fg={val:String(p.cnnFG),pass:p.cnnFG<=14,detail:p.cnnFG<=14?'Extreme fear':p.cnnFG<=25?'Fear, not extreme':'Not fearful enough'};
   }
   if(p.spyPctFromATH!==null&&p.spyPctFromATH!==undefined){
-    iran.dd={val:'-'+p.spyPctFromATH.toFixed(1)+'%',pass:p.spyPctFromATH>=10,detail:'$698 → $'+Math.round(p.spyPrice)};
+    iran.dd={val:'-'+p.spyPctFromATH.toFixed(1)+'%',pass:p.spyPctFromATH>=10,detail:'$'+Math.round(spyATH())+' → $'+Math.round(p.spyPrice)};
   }
   if(p.cryptoFG!==null){
     iran.crypto={val:String(p.cryptoFG),pass:p.cryptoFG<=15,detail:p.cryptoFGLabel||''};
@@ -6695,11 +6709,12 @@ function renderSvgChart(){
     {y:2023,p:450},{y:2023.5,p:480},{y:2024,p:530},{y:2024.3,p:565,l:"ATH $565",ath:1},
     {y:2024.5,p:510,l:"Yen|$510",ev:1},{y:2024.8,p:585},{y:2025,p:565},
     {y:2025.3,p:482,l:"Tariff|$482",ev:1},{y:2025.5,p:560},{y:2025.8,p:650},
-    {y:2026,p:698,l:"ATH $698",ath:1},
-    {y:2026.08,p:629,iran:1},
-    {y:2026.2,p:livePrice,l:"NOW $"+Math.round(livePrice),cur:1}
+    {y:2026.05,p:698,l:"ATH $698",ath:1},
+    {y:2026.24,p:629,iran:1},
+    {y:2026.77,p:Math.round(athRetestInfo().ath),l:"ATH $"+Math.round(athRetestInfo().ath),ath:1},
+    {y:2026.92,p:livePrice,l:"NOW $"+Math.round(livePrice),cur:1}
   ];
-  const W=740,H=320,pL=50,pR=30,pT=40,pB=40,cW=W-pL-pR,cH=H-pT-pB,mnY=160,mxY=720,mnX=2014,mxX=2026.5;
+  const W=740,H=320,pL=50,pR=30,pT=40,pB=40,cW=W-pL-pR,cH=H-pT-pB,mnY=160,mxY=820,mnX=2014,mxX=2027.1;
   const sx=x=>pL+((x-mnX)/(mxX-mnX))*cW, sy=y=>pT+cH-((y-mnY)/(mxY-mnY))*cH;
   const pathD=pts.map((p,i)=>`${i?'L':'M'}${sx(p.y)},${sy(p.p)}`).join(' ');
 
@@ -6757,15 +6772,30 @@ function renderSvgChart(){
 renderSvgChart();
 
 // ===== EVIDENCE TABLE =====
+// Live ATH-retest status from daily history; falls back to verified values (TradingView, Nov 2026)
+function athRetestInfo(){
+  const r=pulseState.athRetest;
+  const lab=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+  const day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  if(r&&r.ath) return {ath:r.ath,athLabel:lab(r.athDate),low:r.low,lowLabel:day(r.lowDate)};
+  return {ath:781.62,athLabel:'Oct 2026',low:686.75,lowLabel:'Nov 20, 2026'};
+}
+const JAN26_ATH=698;   // Jan 2026 all-time high — the former-ATH support level after the Oct 2026 high
+function renderEvidenceTable(){
+const el=document.getElementById('evidence-table'); if(!el) return;
+const ri=athRetestInfo(), pct=(ri.low/JAN26_ATH-1)*100;
+const janHeld = ri.low>=JAN26_ATH*0.97 ? true : false;   // held = never more than 3% below the former ATH
 const evidence=[
   {period:"Pre-COVID ATH",ath:340,target:"~$340",actual:"$348 (Oct 2022 low)",held:true,note:"2022 bear bottomed within 2.4% of pre-COVID ATH — textbook retest"},
   {period:"Jan 2022 ATH",ath:480,target:"~$480",actual:"$482 (Apr 2025 low)",held:true,note:"Tariff crash bottomed within 0.4% of 2022 ATH — near-perfect"},
-  {period:"Mid-2024 ATH",ath:565,target:"~$565–590",actual:"Not yet tested",held:null,note:"If pattern holds, this is where next major pullback finds support"},
-  {period:"Current ATH",ath:698,target:"~$590–610",actual:"Projected zone",held:null,note:"EMA ribbon + former breakout zone = high-probability support"},
+  {period:"Mid-2024 ATH",ath:565,target:"~$565",actual:"$482 (Apr 2025 low)",held:false,note:"The tariff crash fell straight through it — support came at the next former ATH ($480) instead"},
+  {period:"Jan 2026 ATH",ath:JAN26_ATH,target:"~$698",actual:`$${ri.low.toFixed(2)} low (${ri.lowLabel}), ${pct>=0?'+':''}${pct.toFixed(1)}%`,held:janHeld?'holding':false,
+   note:janHeld?'The current pullback found support at the former ATH — the pattern repeating. A close more than 3% below $698 would break it.':'Price broke more than 3% below the former ATH — next former-ATH support is lower.'},
+  {period:`Current ATH (${ri.athLabel})`,ath:+ri.ath.toFixed(2),target:"~$698",actual:"Next major pullback",held:null,note:"Next support = the Jan 2026 ATH (former breakout zone), then the 200-DMA"},
 ];
-document.getElementById('evidence-table').innerHTML=evidence.map(r=>{
-  const heldCol=r.held===true?'#22c55e':'#f59e0b';
-  const badgeText=r.held===true?'HELD ✓':r.held===null?'PENDING':'BROKE';
+el.innerHTML=evidence.map(r=>{
+  const heldCol=r.held===true||r.held==='holding'?'#22c55e':r.held===false?'#ef4444':'#f59e0b';
+  const badgeText=r.held===true?'HELD ✓':r.held==='holding'?'HOLDING':r.held===null?'PENDING':'BROKE';
   return `<div class="evidence-row">
     <div class="evidence-left">
       <div class="name" style="color:${heldCol}">${r.period}</div>
@@ -6783,6 +6813,16 @@ document.getElementById('evidence-table').innerHTML=evidence.map(r=>{
     </div>
   </div>`;
 }).join('');
+// "Next / current retest" card at the top of the tab
+const testing=ri.low<=JAN26_ATH*1.05, set=(id,fn)=>{ const e=document.getElementById(id); if(e) fn(e); };
+set('retest-now-period',e=>e.textContent=testing?'Now: Testing the Jan 2026 ATH':'Next Projected');
+set('retest-now-prices',e=>e.innerHTML=testing
+  ?`Fell from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH) toward <strong style="color:var(--amber)">$698</strong>`
+  :`If it falls from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH), target <strong style="color:var(--amber)">~$698</strong>`);
+set('retest-now-result',e=>{ e.textContent=!testing?'Jan 2026 ATH = next support':janHeld?'Jan 2026 ATH = support (holding)':'Jan 2026 ATH broken'; e.style.color=!testing?'var(--amber)':janHeld?'var(--green)':'var(--red)'; });
+set('retest-now-acc',e=>e.textContent=testing?`Low $${ri.low.toFixed(2)} on ${ri.lowLabel} — ${Math.abs(pct).toFixed(1)}% ${pct<0?'below':'above'} it`:'EMA ribbon + structure converge');
+}
+renderEvidenceTable();
 
 // ===== STRUCTURE GRID =====
 const structItems=[
@@ -7104,7 +7144,7 @@ function updateSqueezeTab() {
         <div style="width:${capProb}%;background:linear-gradient(90deg,#991b1b,var(--red));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#0a0e17;font-family:var(--mono)">CRASH ${capLo}–${capHi}%</div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.25);font-family:var(--mono)">
-        <span>$698–720+ ATH</span><span>$620–650</span><span>$565–590</span>
+        <span>$${Math.round(spyATH())} ATH</span><span>$620–650</span><span>$565–590</span>
       </div>
     </div>`;
 
@@ -7123,7 +7163,8 @@ function updateSqueezeTab() {
 
   // Key levels (dynamic NOW marker)
   const keyLevels=[
-    {level:"$698",label:"ATH / Target",color:"#22c55e",note:"Jan 28 high"},
+    {level:"$"+Math.round(spyATH()),label:"ATH / Target",color:"#22c55e",note:athRetestInfo().athLabel+" high"},
+    {level:"$698",label:"Jan 2026 ATH",color:"#22c55e",note:"Former ATH = support"},
     {level:"$690",label:"Gamma Wall",color:"#22d3ee",note:"Call concentration"},
     {level:"$"+spy200dma().toFixed(0),label:"200-DMA",color:below200?"#ef4444":"#f59e0b",note:below200?"BROKEN":"Key support"},
     {level:"$"+entryPrice,label:"NOW",color:"#22d3ee",note:"Current Price"},
@@ -9925,6 +9966,71 @@ function renderBottomChecklist(){
     <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:10px 0 0;line-height:1.5">Signs 1–4 = a bottom may be forming; sign 5 confirms a rally attempt, not that the low is in. Display only: in the 1990–2026 replay the follow-through day fired in 19 of 21 episodes, including failures, so it isn't scored — the Exhaustion cluster carries the depth signals.</p>`;
 }
 
+// ===== RATING HISTORY (History tab, local server) =====
+// Every server-engine run is stored in data/history.db; this panel shows the daily rating (last valid
+// reading of each trading day) with SPY overlaid. Browser-only (GitHub demo) has no history store.
+let _rhDays=90, _rhFetched=0, _rhData=null, _rhBusy=false;
+function setRatingHistoryRange(d){ _rhDays=d; _rhFetched=0; renderRatingHistory(); }
+async function _importBrowserHistory(){
+  try{
+    if(localStorage.getItem('btf-history-imported')) return;
+    const snaps=JSON.parse(localStorage.getItem('contrarianHistory')||'[]').map(s=>({ts:s.ts,score:s.score,spy:s.spy,vix:s.vix}));
+    if(snaps.length){ const r=await fetch('/api/history/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({snapshots:snaps})}); if(!r.ok) return; }
+    localStorage.setItem('btf-history-imported',new Date().toISOString());
+  }catch(e){}
+}
+async function renderRatingHistory(){
+  const el=document.getElementById('rating-history-panel'); if(!el) return;
+  if(!LOCAL_MODE){ el.innerHTML='<div class="panel-title">📈 Rating History</div><p style="font-size:11px;color:rgba(255,255,255,0.4);margin:4px 0 0">The rating history is recorded by the local server (every 5 minutes in market hours, 24/7). Run start-dashboard.bat and open http://localhost:8787 to see it.</p>'; return; }
+  if(window.BTF_LOCAL.headless||_rhBusy) return;
+  if(_rhData&&Date.now()-_rhFetched<60000){ _drawRatingHistory(el); return; }
+  _rhBusy=true;
+  try{ await _importBrowserHistory(); _rhData=await (await fetch('/api/history?days='+_rhDays)).json(); _rhFetched=Date.now(); }catch(e){ _rhData=null; }
+  _rhBusy=false;
+  _drawRatingHistory(el);
+}
+function _drawRatingHistory(el){
+  const j=_rhData, pts=(j&&j.points)||[];
+  const btn=(d,l)=>`<button onclick="setRatingHistoryRange(${d})" style="padding:3px 10px;border-radius:6px;border:1px solid ${_rhDays===d?'rgba(34,211,238,0.6)':'rgba(255,255,255,0.12)'};background:${_rhDays===d?'rgba(34,211,238,0.12)':'transparent'};color:${_rhDays===d?'#22d3ee':'rgba(255,255,255,0.5)'};font-size:10px;cursor:pointer">${l}</button>`;
+  const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="panel-title" style="margin:0">📈 Rating History</div>
+    <div style="display:flex;gap:6px;align-items:center">${btn(30,'30D')}${btn(90,'90D')}${btn(365,'1Y')}${btn(36500,'All')}
+      <a href="/api/history.csv?days=${_rhDays}" style="font-size:10px;color:#22d3ee;margin-left:6px">Download CSV</a></div></div>`;
+  if(!j){ el.innerHTML=head+'<p style="font-size:11px;color:#f97316;margin:8px 0 0">Couldn\'t load the history from the local server.</p>'; return; }
+  const st=j.stats||{};
+  if(pts.length<2){ el.innerHTML=head+`<p style="font-size:11px;color:rgba(255,255,255,0.4);margin:8px 0 0">${st.rows?st.rows+' rating'+(st.rows===1?'':'s')+' recorded so far':'No ratings recorded yet'} — the chart appears once there are two days. The server records a rating every 5 minutes in market hours and hourly otherwise.</p>`; return; }
+  const W=740,H=230,pL=34,pR=46,pT=14,pB=26,cW=W-pL-pR,cH=H-pT-pB, n=pts.length;
+  const x=i=>pL+(n===1?cW/2:i/(n-1)*cW), yS=v=>pT+cH-(Math.max(0,Math.min(10,v))/10)*cH;
+  const spys=pts.map(p=>p.spy).filter(v=>v!=null), sMin=Math.min(...spys), sMax=Math.max(...spys), sR=(sMax-sMin)||1;
+  const yP=v=>pT+cH-((v-sMin)/sR)*cH;
+  const scoreLine=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${yS(p.score).toFixed(1)}`).join(' ');
+  const spyLine=pts.map((p,i)=>p.spy==null?'':`${i&&pts[i-1].spy!=null?'L':'M'}${x(i).toFixed(1)},${yP(p.spy).toFixed(1)}`).join(' ');
+  const marks=pts.map((p,i)=>{ const lab=p.label||''; const c=/STARTER/.test(lab)?'#f59e0b':/STRONG/.test(lab)?'#22c55e':null;
+    return c?`<circle cx="${x(i).toFixed(1)}" cy="${yS(p.score).toFixed(1)}" r="3.5" fill="${c}"><title>${p.et_date}: ${p.score.toFixed(1)} — ${lab}</title></circle>`:''; }).join('');
+  const dots=n<=120?pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${yS(p.score).toFixed(1)}" r="1.6" fill="#22d3ee"><title>${p.et_date}: ${p.score.toFixed(1)}${p.label?' — '+p.label:''}${p.source==='browser'?' (imported)':''}</title></circle>`).join(''):'';
+  const tick=k=>{ const i=Math.round(k*(n-1)); return `<text x="${x(i).toFixed(1)}" y="${H-8}" font-size="9" fill="rgba(255,255,255,0.35)" text-anchor="middle">${pts[i].et_date.slice(5)}</text>`; };
+  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">
+    ${[0,2.5,5,7,10].map(v=>`<line x1="${pL}" x2="${W-pR}" y1="${yS(v)}" y2="${yS(v)}" stroke="${v===7?'rgba(34,197,94,0.45)':'rgba(255,255,255,0.06)'}" ${v===7?'stroke-dasharray="4 4"':''}/><text x="${pL-6}" y="${yS(v)+3}" font-size="9" fill="rgba(255,255,255,0.35)" text-anchor="end">${v}</text>`).join('')}
+    <text x="${W-pR+6}" y="${yP(sMax)+3}" font-size="9" fill="rgba(168,85,247,0.7)">$${sMax.toFixed(0)}</text><text x="${W-pR+6}" y="${yP(sMin)+3}" font-size="9" fill="rgba(168,85,247,0.7)">$${sMin.toFixed(0)}</text>
+    <path d="${spyLine}" fill="none" stroke="rgba(168,85,247,0.55)" stroke-width="1.3"/>
+    <path d="${scoreLine}" fill="none" stroke="#22d3ee" stroke-width="2"/>${dots}${marks}
+    ${[0,0.25,0.5,0.75,1].map(tick).join('')}
+  </svg>`;
+  const recent=pts.slice(-10).reverse().map(p=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px;font-family:var(--mono)">${p.et_date}${p.source==='browser'?' <span style="color:rgba(255,255,255,0.3)">(imported)</span>':''}</td>
+    <td style="padding:4px 6px;text-align:right;font-weight:700">${p.score.toFixed(1)}</td><td style="padding:4px 6px">${p.label||'—'}</td>
+    <td style="padding:4px 6px;text-align:right">${p.cl_e!=null?Math.round(p.cl_e*100)+'%':'—'}</td><td style="padding:4px 6px">${p.bear_regime?p.bear_regime+' ('+p.bear_warnings+'/5)':'—'}</td>
+    <td style="padding:4px 6px;text-align:right">${p.spy!=null?'$'+p.spy.toFixed(2):'—'}</td><td style="padding:4px 6px;text-align:right">${p.vix!=null?p.vix.toFixed(1):'—'}</td></tr>`).join('');
+  const kb=st.bytes?(st.bytes/1048576).toFixed(1)+' MB':'';
+  el.innerHTML=head+svg+`
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:rgba(255,255,255,0.4);margin:4px 0 10px">
+      <span><span style="color:#22d3ee">━</span> Score (daily, last reading)</span><span><span style="color:rgba(168,85,247,0.8)">━</span> SPY</span>
+      <span><span style="color:rgba(34,197,94,0.8)">╌</span> 7 = default buy line</span><span><span style="color:#22c55e">●</span> strong buy</span><span><span style="color:#f59e0b">●</span> ⅓ starter (bear risk)</span></div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7);white-space:nowrap">
+      <thead><tr style="color:rgba(255,255,255,0.35)"><th style="text-align:left;padding:4px 6px">Day</th><th style="text-align:right;padding:4px 6px">Score</th><th style="text-align:left;padding:4px 6px">Verdict</th><th style="text-align:right;padding:4px 6px">Exhaust.</th><th style="text-align:left;padding:4px 6px">Bear risk</th><th style="text-align:right;padding:4px 6px">SPY</th><th style="text-align:right;padding:4px 6px">VIX</th></tr></thead>
+      <tbody>${recent}</tbody></table></div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">${st.rows||0} ratings over ${st.days||0} day(s) since ${st.first?st.first.slice(0,10):'—'} · stored on this PC in data/history.${j.kind==='sqlite'?'db':'jsonl'}${kb?' ('+kb+')':''} · nothing is uploaded</div>`;
+}
+
 // ===== PAST LOWS REPLAY (History tab) =====
 // Major lows = lowest close within ±40 sessions and ≥10% below the 52-week high (S&P 500, since 1990).
 // Lows are picked with hindsight, so this is a description of past bottoms, not a forward test —
@@ -11216,13 +11322,20 @@ function recordScoreHistory(){
   const KEY='btf-score-history';
   let hist=[];
   try{ hist=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
-  hist.push({
+  const entry={
     timestamp:Date.now(),
     score:pulseState.score,
     vix:pulseState.vix,
     spyPrice:pulseState.spyPrice,
     fng:pulseState.cnnFG ?? pulseState.cryptoFG ?? null,
-  });
+  };
+  // One entry per trading day (the day's latest reading), so the velocity bonus compares the last
+  // 5 days rather than the last 5 refreshes — same meaning whether refreshes come every 5 min or hourly.
+  // Older per-refresh entries collapse to daily here.
+  const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  const daily=[];
+  for(const h of [...hist,entry]){ if(!h||!h.timestamp) continue; if(daily.length&&day(daily[daily.length-1].timestamp)===day(h.timestamp)) daily[daily.length-1]=h; else daily.push(h); }
+  hist=daily;
   if(hist.length>50) hist=hist.slice(-50);
   try{ localStorage.setItem(KEY,JSON.stringify(hist)); }catch(e){}
   return hist;

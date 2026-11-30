@@ -13,6 +13,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createEngine } from './engine.js';
+import { openHistory, toCsv } from './history.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -26,7 +27,7 @@ if (fs.existsSync(ENV_FILE)) {
 const env = k => (process.env[k] || '').trim();
 const PORT = parseInt(env('PORT') || '8787', 10);
 const HOST = env('HOST') || '127.0.0.1';          // localhost only; Tailscale serve proxies to this later
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const GROQ_MODEL = env('GROQ_MODEL') || 'llama-3.3-70b-versatile';
 
 // ---- relay allowlist: the data providers index.html talks to ----
@@ -214,7 +215,7 @@ function staticPath(urlPath) {
 const localFlag = () => `<script>window.BTF_LOCAL=${JSON.stringify({ relay: '/api/relay', groq: '/api/groq', version: VERSION, keys: keyStatus(), sentinel: SENTINEL })};</script>`;
 
 const startedAt = new Date();
-let engine = null;
+let engine = null, history = null;
 function send(res, status, type, body, extra = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
@@ -297,6 +298,35 @@ const server = http.createServer(async (req, res) => {
       const snap = await engine.runNow();
       return send(res, 200, 'application/json', JSON.stringify({ latest: snap, engine: engine.status() }));
     }
+    if (url.pathname === '/api/history' || url.pathname === '/api/history.csv') {
+      if (!history) return send(res, 503, 'application/json', '{"error":"history store not ready"}');
+      const days = Math.min(36500, Math.max(1, parseInt(url.searchParams.get('days') || '90', 10) || 90));
+      const fromDate = new Date(Date.now() - days * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      if (url.pathname.endsWith('.csv')) {
+        return send(res, 200, 'text/csv; charset=utf-8', toCsv(history.daily(fromDate)), { 'Content-Disposition': `attachment; filename="btf-rating-history-${fromDate}.csv"` });
+      }
+      const all = url.searchParams.get('res') === 'all';
+      const points = all ? history.range(new Date(Date.now() - days * 864e5).toISOString(), 5000) : history.daily(fromDate);
+      return send(res, 200, 'application/json', JSON.stringify({ stats: history.stats(), kind: history.kind, res: all ? 'all' : 'daily', points }));
+    }
+    if (url.pathname === '/api/history/import') {
+      // One-time import of the browser's own 30-day history (contrarianHistory), for days the engine hasn't covered
+      if (req.method !== 'POST') return send(res, 405, 'application/json', '{"error":"POST only"}');
+      if (!history) return send(res, 503, 'application/json', '{"error":"history store not ready"}');
+      let body; try { body = JSON.parse((await readBody(req, 1024 * 1024)).toString('utf8')); } catch { return send(res, 400, 'application/json', '{"error":"bad JSON"}'); }
+      let added = 0;
+      for (const b of (Array.isArray(body.snapshots) ? body.snapshots : []).slice(0, 400)) {
+        const ts = new Date(typeof b.ts === 'number' ? b.ts : Date.parse(b.ts));
+        if (isNaN(ts) || typeof b.score !== 'number' || !isFinite(b.score)) continue;
+        const iso = ts.toISOString(), day = ts.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        if (history.hasValidDay(day)) continue;
+        history.insert({ ts: iso, score: Math.round(b.score * 1000) / 1000, valid: true, label: null,
+          inputs: { spy: typeof b.spy === 'number' ? b.spy : null, vix: typeof b.vix === 'number' ? b.vix : null } }, 'browser');
+        added++;
+      }
+      log('history', `imported ${added} day(s) from browser history`);
+      return send(res, 200, 'application/json', JSON.stringify({ added }));
+    }
     if (url.pathname === '/api/relay') return handleRelay(req, res, url);
     if (url.pathname === '/api/groq') return handleGroq(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
@@ -360,11 +390,15 @@ if (process.argv.includes('--check')) {
   server.listen(PORT, HOST, () => {
     log(`BTF dashboard running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (Node ${process.version}, data dir ${DATA_DIR})`);
     // Headless engine: rates the market on a schedule even with no browser open (ENGINE=off to disable)
-    if (env('ENGINE').toLowerCase() !== 'off') {
-      engine = createEngine({ root: ROOT, port: PORT, dataDir: DATA_DIR, version: VERSION, keyStatus, sentinel: SENTINEL, log });
-      setTimeout(() => engine.start().catch(e => log('engine', 'start failed', e.message)), 5000);
-    }
+    openHistory(DATA_DIR, log).then(h => {
+      history = h;
+      if (env('ENGINE').toLowerCase() !== 'off') {
+        engine = createEngine({ root: ROOT, port: PORT, dataDir: DATA_DIR, version: VERSION, keyStatus, sentinel: SENTINEL, log });
+        engine.onSnapshot(snap => history.insert(snap, 'engine'));          // every run → rating history
+        setTimeout(() => engine.start().catch(e => log('engine', 'start failed', e.message)), 5000);
+      }
+    }).catch(e => log('history', 'failed to open', e.message));
   });
-  const shutdown = () => { try { engine && engine.stop(); } catch {} process.exit(0); };
+  const shutdown = () => { try { engine && engine.stop(); } catch {} try { history && history.close(); } catch {} process.exit(0); };
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 }
