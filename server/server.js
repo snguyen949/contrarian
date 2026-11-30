@@ -4,24 +4,29 @@
 //   node server/server.js --check    test every data source once and exit
 //
 // No dependencies: Node 22+ built-ins only. API keys and data never leave this machine:
-// the relay only forwards GET requests to the allowlisted data providers below.
+// the relay only forwards requests to the allowlisted data providers below, and API keys are
+// read from .env and added here — the browser only ever sees the placeholder "FROM_ENV".
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'data');
+const CACHE_DIR = path.join(DATA_DIR, 'cache');
 
 // ---- config (.env in the repo root, optional) ----
 const ENV_FILE = path.join(ROOT, '.env');
 if (fs.existsSync(ENV_FILE)) {
   try { process.loadEnvFile(ENV_FILE); } catch (e) { console.error('[env] could not read .env:', e.message); }
 }
-const PORT = parseInt(process.env.PORT || '8787', 10);
-const HOST = process.env.HOST || '127.0.0.1';          // localhost only; Tailscale serve proxies to this later
-const VERSION = '1.0.0';
+const env = k => (process.env[k] || '').trim();
+const PORT = parseInt(env('PORT') || '8787', 10);
+const HOST = env('HOST') || '127.0.0.1';          // localhost only; Tailscale serve proxies to this later
+const VERSION = '1.1.0';
+const GROQ_MODEL = env('GROQ_MODEL') || 'llama-3.3-70b-versatile';
 
 // ---- relay allowlist: the data providers index.html talks to ----
 const RELAY_HOSTS = new Set([
@@ -37,17 +42,48 @@ const RELAY_HOSTS = new Set([
   'www.reddit.com', 'reddit.com', 'feeds.reuters.com', 'news.google.com',
 ]);
 // Dev/testing only: extra host:port entries (plain http allowed for these), e.g. "127.0.0.1:9911"
-const EXTRA_HOSTS = new Set((process.env.RELAY_EXTRA_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean));
+const EXTRA_HOSTS = new Set(env('RELAY_EXTRA_HOSTS').split(',').map(s => s.trim()).filter(Boolean));
+
+// ---- API keys: the page sends "FROM_ENV"; the relay swaps in the key from .env ----
+const SENTINEL = 'FROM_ENV';
+const KEYED = {
+  'www.alphavantage.co': { param: 'apikey',    env: 'ALPHA_VANTAGE_KEY', id: 'alphavantage' },
+  'api.stlouisfed.org':  { param: 'api_key',   env: 'FRED_API_KEY',      id: 'fred' },
+  'finnhub.io':          { param: 'token',     env: 'FINNHUB_KEY',       id: 'finnhub' },
+  'api.twelvedata.com':  { param: 'apikey',    env: 'TWELVE_DATA_KEY',   id: 'twelvedata' },
+  'api.marketaux.com':   { param: 'api_token', env: 'MARKETAUX_KEY',     id: 'marketaux' },
+  'newsapi.org':         { param: 'apiKey',    env: 'NEWSAPI_KEY',       id: 'newsapi' },
+};
+// Which keys the page may use via FROM_ENV. FRED always works (keyless CSV fallback below).
+function keyStatus() {
+  const k = {};
+  for (const v of Object.values(KEYED)) k[v.id] = !!env(v.env);
+  k.fred = true;
+  k.groq = !!env('GROQ_API_KEY');
+  return k;
+}
+
+// ---- per-source freshness: how long a good response is reused before asking the provider again ----
+const MIN = 60 * 1000, HOUR = 60 * MIN;
+const TTL = {
+  'query1.finance.yahoo.com': 60e3, 'query2.finance.yahoo.com': 60e3, 'api.coingecko.com': 60e3, 'finnhub.io': 60e3,
+  'gamma-api.polymarket.com': 5 * MIN, 'api.stocktwits.com': 5 * MIN, 'production.dataviz.cnn.io': 10 * MIN,
+  'www.reddit.com': 15 * MIN, 'reddit.com': 15 * MIN, 'feeds.reuters.com': 15 * MIN, 'news.google.com': 15 * MIN,
+  'api.alternative.me': 30 * MIN, 'api.twelvedata.com': 30 * MIN, 'api.marketaux.com': 30 * MIN, 'newsapi.org': 30 * MIN,
+  'cdn.cboe.com': 6 * HOUR, 'fred.stlouisfed.org': 6 * HOUR, 'api.stlouisfed.org': 6 * HOUR,
+  'www.aaii.com': 6 * HOUR, 'www.naaim.org': 6 * HOUR,
+  'www.alphavantage.co': 6 * HOUR,           // free tier ≈ 25 calls/day
+};
+const TTL_SCALE = parseFloat(env('RELAY_TTL_SCALE') || '1') || 1;   // dev/testing only
+const ttlFor = host => (TTL[host] ?? 30e3) * TTL_SCALE;
+const STALE_MAX = 7 * 24 * HOUR;            // serve a last-good copy up to a week old when a source is down
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const RELAY_TIMEOUT_MS = 15000;
 const RELAY_MAX_BYTES = 15 * 1024 * 1024;
-const CACHE_MS = 30 * 1000;            // identical requests within 30s share one upstream call
-const cache = new Map();               // url -> {ts, status, type, body}
-const inflight = new Map();            // url -> Promise
 
 // ---- logging: never write query strings (they carry API keys) ----
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(CACHE_DIR, { recursive: true });
 const LOG_FILE = path.join(DATA_DIR, 'server.log');
 function log(...parts) {
   const line = `${new Date().toISOString()} ${parts.join(' ')}`;
@@ -58,6 +94,16 @@ function log(...parts) {
   } catch {}
 }
 const safeUrl = u => { try { const x = new URL(u); return x.host + x.pathname; } catch { return '(bad url)'; } };
+const redact = (s) => { let out = String(s); for (const v of Object.values(KEYED)) { const k = env(v.env); if (k) out = out.split(k).join('***'); } const g = env('GROQ_API_KEY'); if (g) out = out.split(g).join('***'); return out; };
+
+// ---- source health (for the dashboard's Data Sources panel) ----
+const health = new Map();   // host -> {okAt, errAt, status, error, staleServed, calls}
+function note(host, ok, status, error) {
+  const h = health.get(host) || { okAt: null, errAt: null, status: null, error: null, staleServed: 0, calls: 0 };
+  h.calls++; h.status = status;
+  if (ok) { h.okAt = Date.now(); h.error = null; } else { h.errAt = Date.now(); h.error = error || `HTTP ${status}`; }
+  health.set(host, h);
+}
 
 function relayAllowed(target) {
   let u;
@@ -67,37 +113,84 @@ function relayAllowed(target) {
   return RELAY_HOSTS.has(u.hostname) ? u : null;
 }
 
-async function upstream(target) {
-  const hit = cache.get(target);
-  if (hit && Date.now() - hit.ts < CACHE_MS) return { ...hit, cached: true };
-  if (inflight.has(target)) return inflight.get(target);
+// ---- cache: memory + disk (last good response per request, keyed without real API keys) ----
+const mem = new Map();      // cacheKey -> {ts, status, type, body}
+const inflight = new Map();
+const diskPath = key => path.join(CACHE_DIR, crypto.createHash('sha1').update(key).digest('hex') + '.json');
+function cacheGet(key) {
+  if (mem.has(key)) return mem.get(key);
+  try {
+    const j = JSON.parse(fs.readFileSync(diskPath(key), 'utf8'));
+    const e = { ts: j.ts, status: j.status, type: j.type, body: Buffer.from(j.body, 'base64') };
+    mem.set(key, e); return e;
+  } catch { return null; }
+}
+function cachePut(key, e) {
+  mem.set(key, e);
+  if (mem.size > 800) { const old = Date.now() - STALE_MAX; for (const [k, v] of mem) if (v.ts < old) mem.delete(k); }
+  try { fs.writeFileSync(diskPath(key), JSON.stringify({ ts: e.ts, status: e.status, type: e.type, body: e.body.toString('base64') })); } catch {}
+}
+
+async function fetchUpstream(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), RELAY_TIMEOUT_MS);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, redirect: 'follow',
+      headers: { 'User-Agent': UA, 'Accept': 'application/json,text/csv,text/html;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9' } });
+    const body = Buffer.from(await r.arrayBuffer());
+    if (body.length > RELAY_MAX_BYTES) throw new Error('response too large');
+    return { status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body };
+  } finally { clearTimeout(timer); }
+}
+
+// Fresh cache hit → serve. Otherwise fetch; on failure fall back to the last good copy (marked stale).
+// cacheKey never contains a real API key (it's built from the FROM_ENV request URL).
+async function relayGet(cacheKey, fetchUrl, host, transform) {
+  const hit = cacheGet(cacheKey);
+  if (hit && Date.now() - hit.ts < ttlFor(host)) return { ...hit, cache: 'hit' };
+  if (inflight.has(cacheKey)) return inflight.get(cacheKey);
   const p = (async () => {
     const t0 = Date.now();
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), RELAY_TIMEOUT_MS);
     try {
-      const r = await fetch(target, {
-        signal: ctrl.signal, redirect: 'follow',
-        headers: { 'User-Agent': UA, 'Accept': 'application/json,text/csv,text/html;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.9' },
-      });
-      const buf = Buffer.from(await r.arrayBuffer());
-      if (buf.length > RELAY_MAX_BYTES) throw new Error('response too large');
-      const res = { ts: Date.now(), status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body: buf };
-      if (r.ok) cache.set(target, res);
-      log('relay', r.status, `${Date.now() - t0}ms`, safeUrl(target));
-      return res;
+      let r = await fetchUpstream(fetchUrl);
+      if (r.status >= 200 && r.status < 300 && transform) r = transform(r);
+      const ok = r.status >= 200 && r.status < 300;
+      note(host, ok, r.status);
+      log('relay', r.status, `${Date.now() - t0}ms`, safeUrl(fetchUrl));
+      if (ok) { const e = { ts: Date.now(), ...r }; cachePut(cacheKey, e); return { ...e, cache: 'miss' }; }
+      if (hit && Date.now() - hit.ts < STALE_MAX) { health.get(host).staleServed++; return { ...hit, cache: 'stale' }; }
+      return { ...r, ts: Date.now() };
     } catch (e) {
-      log('relay', 'ERR', `${Date.now() - t0}ms`, safeUrl(target), e.name === 'AbortError' ? 'timeout' : e.message);
+      const why = e.name === 'AbortError' ? 'timeout' : redact(e.message);
+      note(host, false, 502, why);
+      log('relay', 'ERR', `${Date.now() - t0}ms`, safeUrl(fetchUrl), why);
+      if (hit && Date.now() - hit.ts < STALE_MAX) { health.get(host).staleServed++; return { ...hit, cache: 'stale' }; }
       // Plain text on purpose: the page treats it like a failed public proxy (r.json() throws → caught)
-      return { ts: Date.now(), status: 502, type: 'text/plain; charset=utf-8', body: Buffer.from('relay: upstream failed (' + (e.name === 'AbortError' ? 'timeout' : e.message) + ')') };
-    } finally {
-      clearTimeout(timer);
-      inflight.delete(target);
-    }
+      return { ts: Date.now(), status: 502, type: 'text/plain; charset=utf-8', body: Buffer.from('relay: upstream failed (' + why + ')') };
+    } finally { inflight.delete(cacheKey); }
   })();
-  inflight.set(target, p);
-  if (cache.size > 500) { const old = Date.now() - CACHE_MS; for (const [k, v] of cache) if (v.ts < old) cache.delete(k); }
+  inflight.set(cacheKey, p);
   return p;
+}
+
+// FRED without a key: answer api.stlouisfed.org/fred/series/observations requests from the free
+// fredgraph CSV, in the same JSON shape ({observations:[{date,value}]}, sort_order, limit).
+function fredShim(u) {
+  const id = (u.searchParams.get('series_id') || '').replace(/[^A-Z0-9_]/gi, '');
+  const desc = (u.searchParams.get('sort_order') || 'asc') === 'desc';
+  const limit = parseInt(u.searchParams.get('limit') || '0', 10);
+  const csvUrl = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`;
+  return {
+    cacheKey: csvUrl, fetchUrl: csvUrl, host: 'fred.stlouisfed.org',
+    finish: (r) => {
+      if (r.status < 200 || r.status >= 300) return r;
+      let obs = r.body.toString('utf8').split(/\r?\n/).slice(1).map(l => l.split(',')).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0] || ''))
+        .map(([date, value]) => ({ date, value: value === '' ? '.' : value }));
+      if (desc) obs.reverse();
+      if (limit > 0) obs = obs.slice(0, limit);
+      return { ...r, type: 'application/json', body: Buffer.from(JSON.stringify({ series_id: id, source: 'fredgraph.csv (keyless)', observations: obs })) };
+    },
+  };
 }
 
 // ---- static files: only the dashboard's own assets, never .env / data / server / .git ----
@@ -116,37 +209,93 @@ function staticPath(urlPath) {
   if (!TYPES[path.extname(full).toLowerCase()]) return null;
   return full;
 }
-// Marks the page as served locally; index.html then routes its requests through /api/relay.
-const LOCAL_FLAG = `<script>window.BTF_LOCAL={relay:'/api/relay',version:'${VERSION}'};</script>`;
+// Marks the page as served locally and tells it which keys .env provides (booleans only).
+const localFlag = () => `<script>window.BTF_LOCAL=${JSON.stringify({ relay: '/api/relay', groq: '/api/groq', version: VERSION, keys: keyStatus(), sentinel: SENTINEL })};</script>`;
 
 const startedAt = new Date();
 function send(res, status, type, body, extra = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
 }
+function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let n = 0;
+    req.on('data', c => { n += c.length; if (n > max) { reject(new Error('body too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+async function handleRelay(req, res, url) {
+  if (req.method !== 'GET') return send(res, 405, 'application/json', '{"error":"GET only"}');
+  const target = url.searchParams.get('url') || '';
+  const u = relayAllowed(target);
+  if (!u) {
+    log('relay', 'BLOCKED', safeUrl(target));
+    return send(res, 403, 'application/json', JSON.stringify({ error: 'host not allowed', host: (() => { try { return new URL(target).host; } catch { return null; } })() }));
+  }
+  let cacheKey = u.href, fetchUrl = u.href, host = u.hostname, transform = null;
+  const k = KEYED[u.hostname];
+  if (k && u.searchParams.get(k.param) === SENTINEL) {
+    const key = env(k.env);
+    if (!key && u.hostname === 'api.stlouisfed.org') {
+      const s = fredShim(u); ({ cacheKey, fetchUrl, host } = s);
+      const raw = await relayGet(cacheKey, fetchUrl, host);   // cache the raw CSV once per series
+      const r = s.finish(raw);
+      return send(res, r.status, r.type, r.body, { 'X-Relay-Cache': raw.cache || '', 'X-Relay-Age': String(Math.round((Date.now() - (raw.ts || Date.now())) / 1000)) });
+    }
+    if (!key) return send(res, 400, 'text/plain; charset=utf-8', `relay: ${k.env} is not set in .env`);
+    const real = new URL(u.href); real.searchParams.set(k.param, key); fetchUrl = real.href;
+  }
+  const r = await relayGet(cacheKey, fetchUrl, host, transform);
+  return send(res, r.status, r.type, r.body, { 'X-Relay-Cache': r.cache || '', 'X-Relay-Age': String(Math.round((Date.now() - (r.ts || Date.now())) / 1000)) });
+}
+
+// Groq chat completions with the key from .env. Only this one endpoint, POST, JSON, size-capped.
+async function handleGroq(req, res) {
+  if (req.method !== 'POST') return send(res, 405, 'application/json', '{"error":"POST only"}');
+  const key = env('GROQ_API_KEY');
+  if (!key) return send(res, 400, 'application/json', JSON.stringify({ error: { message: 'GROQ_API_KEY is not set in .env' } }));
+  let payload;
+  try { payload = JSON.parse((await readBody(req, 256 * 1024)).toString('utf8')); } catch { return send(res, 400, 'application/json', '{"error":{"message":"bad JSON"}}'); }
+  payload.model = GROQ_MODEL;
+  const t0 = Date.now();
+  try {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 30000);
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, body: JSON.stringify(payload) });
+    clearTimeout(timer);
+    const body = Buffer.from(await r.arrayBuffer());
+    note('api.groq.com', r.ok, r.status, r.ok ? null : redact(body.toString('utf8').slice(0, 200)));
+    log('groq', r.status, `${Date.now() - t0}ms`, GROQ_MODEL);
+    return send(res, r.status, r.headers.get('content-type') || 'application/json', body);
+  } catch (e) {
+    note('api.groq.com', false, 502, e.name === 'AbortError' ? 'timeout' : redact(e.message));
+    log('groq', 'ERR', `${Date.now() - t0}ms`, e.name === 'AbortError' ? 'timeout' : redact(e.message));
+    return send(res, 502, 'application/json', JSON.stringify({ error: { message: 'Groq request failed' } }));
+  }
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
     if (url.pathname === '/api/health') {
-      return send(res, 200, 'application/json', JSON.stringify({ ok: true, version: VERSION, node: process.version, startedAt, uptimeSec: Math.round(process.uptime()) }));
+      return send(res, 200, 'application/json', JSON.stringify({ ok: true, version: VERSION, node: process.version, startedAt, uptimeSec: Math.round(process.uptime()), keys: keyStatus(), groqModel: GROQ_MODEL }));
     }
-    if (url.pathname === '/api/relay') {
-      if (req.method !== 'GET') return send(res, 405, 'application/json', '{"error":"GET only"}');
-      const target = url.searchParams.get('url') || '';
-      const u = relayAllowed(target);
-      if (!u) { log('relay', 'BLOCKED', safeUrl(target)); return send(res, 403, 'application/json', JSON.stringify({ error: 'host not allowed', host: (() => { try { return new URL(target).host; } catch { return null; } })() })); }
-      const r = await upstream(u.href);
-      return send(res, r.status, r.type, r.body, r.cached ? { 'X-Relay-Cache': 'hit' } : {});
+    if (url.pathname === '/api/sources') {
+      const list = [...health.entries()].map(([host, h]) => ({ host, ...h, ttlSec: Math.round(ttlFor(host) / 1000) })).sort((a, b) => a.host.localeCompare(b.host));
+      return send(res, 200, 'application/json', JSON.stringify({ now: Date.now(), sources: list }));
     }
+    if (url.pathname === '/api/relay') return handleRelay(req, res, url);
+    if (url.pathname === '/api/groq') return handleGroq(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
     const file = staticPath(url.pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'text/plain', 'Not found');
     let body = fs.readFileSync(file);   // read on every request so `git pull` takes effect without a restart
-    if (path.basename(file) === 'index.html') body = Buffer.from(body.toString('utf8').replace(/<head>/i, m => m + LOCAL_FLAG));
+    if (path.basename(file) === 'index.html') body = Buffer.from(body.toString('utf8').replace(/<head>/i, m => m + localFlag()));
     return send(res, 200, TYPES[path.extname(file).toLowerCase()], body);
   } catch (e) {
-    log('error', req.method, url.pathname, e.message);
+    log('error', req.method, url.pathname, redact(e.message));
     return send(res, 500, 'text/plain', 'Server error');
   }
 });
@@ -170,12 +319,20 @@ async function runCheck() {
   let ok = 0;
   for (const [name, u] of CHECKS) {
     const t0 = Date.now();
-    const r = await upstream(u);
+    let r;
+    try { r = await fetchUpstream(u); } catch (e) { r = { status: 'ERR', body: Buffer.alloc(0) }; }
     const good = r.status >= 200 && r.status < 300;
     if (good) ok++;
     console.log(`${good ? 'OK  ' : 'FAIL'}  ${name.padEnd(28)} ${String(r.status).padEnd(4)} ${String(Date.now() - t0).padStart(5)}ms  ${(r.body.length / 1024).toFixed(0)} KB`);
   }
   console.log(`\n${ok}/${CHECKS.length} sources reachable.` + (ok < CHECKS.length ? ' Some sites block automated requests or change their pages; the dashboard flags those inputs instead of breaking.' : ''));
+  console.log('\nAPI keys in .env (values never shown):');
+  const ks = keyStatus();
+  const names = { alphavantage: 'ALPHA_VANTAGE_KEY', fred: 'FRED_API_KEY', finnhub: 'FINNHUB_KEY', twelvedata: 'TWELVE_DATA_KEY', marketaux: 'MARKETAUX_KEY', newsapi: 'NEWSAPI_KEY', groq: 'GROQ_API_KEY' };
+  for (const [id, name] of Object.entries(names)) {
+    const set = id === 'fred' ? !!env('FRED_API_KEY') : ks[id];
+    console.log(`  ${set ? 'set    ' : 'not set'}  ${name}${id === 'fred' && !set ? '  (optional — keyless FRED CSV is used instead)' : ''}${id === 'groq' ? `  (model: ${GROQ_MODEL})` : ''}`);
+  }
 }
 
 const major = parseInt(process.versions.node.split('.')[0], 10);

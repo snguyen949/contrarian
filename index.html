@@ -1831,6 +1831,7 @@
 
     <!-- Fetch log (appears after fetch) -->
     <div id="fetch-log" style="margin-bottom:16px"></div>
+    <div id="source-health"></div>
 
     <!-- What Changed (hidden until second fetch) -->
     <div id="what-changed-panel" style="display:none;margin-bottom:16px">
@@ -2523,6 +2524,10 @@ const LOCAL_MODE = !!(window.BTF_LOCAL && window.BTF_LOCAL.relay);
     try{
       const url=typeof input==='string'?input:(input&&input.url);
       const method=String((init&&init.method)||(typeof input==='object'&&input&&input.method)||'GET').toUpperCase();
+      if(url && method==='POST' && /^https:\/\/api\.groq\.com\/openai\/v1\/chat\/completions/i.test(url) && window.BTF_LOCAL.groq){
+        // AI headline scoring: the local server adds GROQ_API_KEY from .env and sets the model
+        return nativeFetch(window.BTF_LOCAL.groq,{method:'POST',headers:{'Content-Type':'application/json'},body:init&&init.body,signal:init&&init.signal});
+      }
       if(url && method==='GET' && /^https?:\/\//i.test(url) && !url.startsWith(location.origin)){
         let target=url;
         for(const re of PUBLIC_PROXIES){ const m=url.match(re); if(m){ target=/^https?:/i.test(m[1])?m[1]:decodeURIComponent(m[1]); break; } }
@@ -2532,6 +2537,14 @@ const LOCAL_MODE = !!(window.BTF_LOCAL && window.BTF_LOCAL.relay);
     return nativeFetch(input,init);
   };
   document.addEventListener('DOMContentLoaded',()=>{
+    // Keys stored in .env: show them as handled by the server and erase any copy saved in this browser
+    const ks=window.BTF_LOCAL.keys||{};
+    let saved={}; try{ saved=JSON.parse(localStorage.getItem('contrarianApiKeys')||'{}'); }catch(e){}
+    Object.keys(ks).forEach(id=>{ if(!ks[id]) return; const el=document.getElementById('key-'+id); if(!el) return;
+      el.value=''; el.disabled=true; el.style.opacity='0.6';
+      el.placeholder=id==='fred'?'✓ handled by local server (free FRED data)':'✓ stored in .env on this PC';
+      delete saved[id]; });
+    try{ localStorage.setItem('contrarianApiKeys',JSON.stringify(saved)); }catch(e){}
     const b=document.createElement('div');
     b.id='local-badge';
     b.title='Served by your local server — data requests stay on this machine';
@@ -2540,6 +2553,28 @@ const LOCAL_MODE = !!(window.BTF_LOCAL && window.BTF_LOCAL.relay);
     document.body.appendChild(b);
   });
 })();
+
+// API key for a provider. In local mode, keys set in .env are never sent to the browser: the page
+// uses a placeholder and the local server swaps in the real key. Otherwise the API Keys panel is used.
+function apiKey(id){
+  if(LOCAL_MODE && window.BTF_LOCAL.keys && window.BTF_LOCAL.keys[id]) return window.BTF_LOCAL.sentinel||'FROM_ENV';
+  return ((document.getElementById('key-'+id)||{}).value||'').trim();
+}
+// Local mode: per-source status from the server (fresh / stale / down)
+async function renderSourceHealth(){
+  if(!LOCAL_MODE) return;
+  const el=document.getElementById('source-health'); if(!el) return;
+  try{
+    const j=await (await fetch('/api/sources')).json();
+    if(!j.sources||!j.sources.length) return;
+    const now=j.now, ago=t=>{ if(!t) return 'never'; const m=Math.round((now-t)/60000); return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'; };
+    const rows=j.sources.map(x=>{ const failing=x.errAt&&(!x.okAt||x.errAt>x.okAt); const st=!failing?'ok':x.okAt?'stale':'down';
+      return {...x,st}; });
+    const n=k=>rows.filter(r=>r.st===k).length, col={ok:'#22c55e',stale:'#f59e0b',down:'#ef4444'};
+    el.innerHTML=`<details style="margin:-8px 0 14px"><summary style="cursor:pointer;font-size:10px;color:rgba(255,255,255,0.45)">Data sources (local server): <span style="color:#22c55e">${n('ok')} live</span>${n('stale')?` · <span style="color:#f59e0b">${n('stale')} using last good copy</span>`:''}${n('down')?` · <span style="color:#ef4444">${n('down')} down</span>`:''}</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 14px;margin-top:6px">${rows.map(r=>`<div style="font-size:10px;display:flex;gap:6px;align-items:baseline"><span style="color:${col[r.st]}">●</span><span style="color:rgba(255,255,255,0.7)">${r.host}</span><span style="color:rgba(255,255,255,0.35);margin-left:auto">${r.st==='ok'?'ok '+ago(r.okAt):r.st==='stale'?'failing — last good '+ago(r.okAt):'down: '+(r.error||'')}</span></div>`).join('')}</div></details>`;
+  }catch(e){}
+}
 
 // ===== THEME TOGGLE =====
 function toggleTheme() {
@@ -4513,6 +4548,7 @@ async function fetchLightData(){
 
   isFetching=false;
   updateHistoryLayer(false).catch(()=>{});
+  renderSourceHealth();
 }
 
 // Persist API keys to localStorage
@@ -4702,10 +4738,10 @@ async function fetchAllData(){
     </div>`).join('');
 
   // ===== KEYED API FETCHES =====
-  const avKey=(document.getElementById('key-alphavantage')||{}).value||'';
-  const fredKey=(document.getElementById('key-fred')||{}).value||'';
-  const fhKey=(document.getElementById('key-finnhub')||{}).value||'';
-  const newsKey=(document.getElementById('key-newsapi')||{}).value||'';
+  const avKey=apiKey('alphavantage');
+  const fredKey=apiKey('fred');
+  const fhKey=apiKey('finnhub');
+  const newsKey=apiKey('newsapi');
 
   // 10) Alpha Vantage — SPY RSI + SMA200
   if(avKey){
@@ -5100,7 +5136,7 @@ async function fetchAllData(){
   }
 
   // 20) Twelve Data — reliable quotes + built-in technicals (if key)
-  const tdKey=(document.getElementById('key-twelvedata')||{}).value||'';
+  const tdKey=apiKey('twelvedata');
   if(tdKey) {
     status.textContent='Fetching Twelve Data technicals...';
     try {
@@ -5134,7 +5170,7 @@ async function fetchAllData(){
   }
 
   // 21) Marketaux — AI-scored news sentiment (if key)
-  const mktauxKey=(document.getElementById('key-marketaux')||{}).value||'';
+  const mktauxKey=apiKey('marketaux');
   if(mktauxKey) {
     status.textContent='Fetching Marketaux AI sentiment...';
     try {
@@ -5222,6 +5258,7 @@ async function fetchAllData(){
   isFetching=false;
   // Daily history (hourly TTL) → Exhaustion cluster, dynamic ATH/200-DMA, Bottom Checklist
   updateHistoryLayer(false).catch(()=>{});
+  renderSourceHealth();
 }
 
 // ===== WHAT CHANGED =====
@@ -7243,7 +7280,7 @@ ${numbered}`;
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groqKey },
     body: JSON.stringify({
-      model: 'llama-3.1-70b-versatile',
+      model: 'llama-3.3-70b-versatile',   // local server overrides with GROQ_MODEL from .env
       temperature: 0,
       max_tokens: 2000,
       messages: [
@@ -7344,7 +7381,7 @@ async function fetchHeadlines(){
   }
 
   // Source 3: Finnhub general news (if key available, high quality)
-  const fhKey=(document.getElementById('key-finnhub')||{}).value||'';
+  const fhKey=apiKey('finnhub');
   if(fhKey) {
     try {
       const resp = await fetchWithTimeout(`https://finnhub.io/api/v1/news?category=general&token=${fhKey}`, 5000);
@@ -7361,7 +7398,7 @@ async function fetchHeadlines(){
   }
 
   // Source 4: NewsAPI (if key available)
-  const newsKey=(document.getElementById('key-newsapi')||{}).value||'';
+  const newsKey=apiKey('newsapi');
   if(newsKey) {
     try {
       let resp;
@@ -7410,7 +7447,7 @@ async function fetchHeadlines(){
 
   // ===== GROQ AI CLASSIFICATION =====
   groqClassifications = [];
-  const groqKey = (document.getElementById('key-groq')||{}).value?.trim()||'';
+  const groqKey = apiKey('groq');
   let groqUsed = false;
   // 15-minute throttle — respects Groq 30 RPM free tier; skip API call if within window
   let _groqThrottled = false;
@@ -11297,7 +11334,7 @@ function calcSentimentVelocity(history){
 
 function runKeywordFallbackMix(headlines){
   if(!headlines||!headlines.length) return;
-  const groqKey=(document.getElementById('key-groq')||{}).value?.trim()||'';
+  const groqKey=apiKey('groq');
   let groqHist=[];
   try{ groqHist=JSON.parse(localStorage.getItem('btf-groq-mix')||'[]'); }catch(e){}
   // Only render keyword fallback when no Groq key or no Groq history yet

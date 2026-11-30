@@ -50,6 +50,22 @@ node server\server.js --check
 This tries each data source once and prints OK or FAIL. Sites like AAII or NAAIM sometimes block
 automated requests or change their pages; the dashboard flags those inputs instead of breaking.
 
+## 4b. Add your API keys (optional)
+
+Open `.env` in Notepad (`notepad .env` from the dashboard folder) and paste keys after the `=`,
+no quotes, for example `GROQ_API_KEY=gsk_...`. Save, then restart the server (close and reopen
+`start-dashboard.bat`, or run `scripts\restart.ps1` if autostart is installed).
+
+- The server adds the keys to requests; the browser never sees them. Key fields that are covered by
+  `.env` show *stored in .env on this PC* and are locked, and any copy saved in the browser is erased.
+- **FRED needs no key** — the server uses FRED's free CSV files.
+- **Groq** powers the AI headline score. If Groq retires the model, set `GROQ_MODEL=` to a current
+  one from console.groq.com/docs/models.
+- `node server\server.js --check` lists which keys are set (never their values).
+
+The **Data sources** line under the refresh button shows each source as live, *using last good copy*
+(the source failed, so the server served its last successful response — kept up to a week), or down.
+
 ## 5. Run it in the background, always on (recommended)
 
 From an **Administrator** PowerShell (right-click PowerShell → *Run as administrator*):
@@ -93,7 +109,7 @@ powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
 
 ## What's local and what isn't
 
-- **On this PC only:** `.env` (API keys), `data\` (log now; rating history from phase 4).
+- **On this PC only:** `.env` (API keys), `data\` (server log, last-good copies of each data source; rating history from phase 4).
 - **Sent out:** only the data requests themselves, straight from your PC to each provider
   (Yahoo, Cboe, FRED, CNN and the others listed in `server\server.js`). Nothing else is uploaded.
 - **On GitHub:** only the code.
