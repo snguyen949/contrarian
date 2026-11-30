@@ -26,7 +26,7 @@ Work top to bottom in this order. Each layer adds context to the one before it.
 
 ```
 1. Score + Verdict (top of page)
-2. Cluster Status (4 badges below the score)
+2. Cluster Status (5 badges below the score)
 3. Bottom State Machine
 4. Signal Breakdown (the 15 individual signals)
 5. M2 Liquidity Section (is there fuel for a recovery?)
@@ -74,13 +74,13 @@ Below the score is a small chart showing the score over the past 30 days. This s
 
 ---
 
-## Section 2 — The 4 Clusters
+## Section 2 — The 5 Clusters
 
-**Location**: Just below the main score, four colored letter badges (A, B, C, D).
+**Location**: Just below the main score, five colored letter badges (A, B, C, D, E).
 
-Think of these as four separate judges, each watching a different part of the market. For a high-confidence buy signal, you need most of them to agree.
+Think of these as five separate judges, each watching a different part of the market. For a high-confidence buy signal, you need most of them to agree.
 
-### Cluster A — Fear Level (Red badge) — Weight: 20%
+### Cluster A — Fear Level (Red badge) — Weight: 17%
 
 **What it watches**: How scared are retail investors right now?
 
@@ -97,7 +97,7 @@ Think of these as four separate judges, each watching a different part of the ma
 
 ---
 
-### Cluster B — Vol Structure (Purple badge) — Weight: 35% ⭐ Most Important
+### Cluster B — Vol Structure (Purple badge) — Weight: 30% ⭐ Most Important
 
 **What it watches**: Is the options market showing signs of panic peak?
 
@@ -115,7 +115,7 @@ Think of these as four separate judges, each watching a different part of the ma
 
 ---
 
-### Cluster C — Flow & Positioning (Cyan badge) — Weight: 25%
+### Cluster C — Flow & Positioning (Cyan badge) — Weight: 21%
 
 **What it watches**: What are the smart money and institutions actually doing?
 
@@ -130,7 +130,7 @@ Think of these as four separate judges, each watching a different part of the ma
 
 ---
 
-### Cluster D — Credit & Macro (Amber badge) — Weight: 20%
+### Cluster D — Credit & Macro (Amber badge) — Weight: 17%
 
 **What it watches**: Is there systemic stress in the financial system?
 
@@ -145,12 +145,29 @@ Think of these as four separate judges, each watching a different part of the ma
 
 ---
 
+### Cluster E — Exhaustion (Green badge) — Weight: 15%
+
+**What it watches**: How stretched the selloff got, from two years of daily SPY and VIX history (refreshed hourly).
+
+| Signal | What It Measures | Strong Reading |
+|--------|-----------------|----------------|
+| SPY vs 200-DMA | Deepest close below the 200-day average, last 10 sessions | ≥ 8% below |
+| SPY daily RSI(14) | Lowest daily RSI, last 10 sessions | ≤ 25 |
+| VIX decay | Drop from a VIX close ≥ 28 within the last 10 sessions | −30% or more |
+| Capitulation volume | Biggest down-day volume vs 20-day average, plus fear / breadth / RSI / VIX confirmations | ≥ 2× with confirmations |
+
+**How it scores**: the average of its **two** strongest signals (A–D use the single strongest). One depth reading alone isn't enough.
+
+**Why it matters**: In the Past Lows Replay (History tab), every S&P 500 low with a VIX close above 30 since 1990 was scored with this cluster. Lows where it reached 60%+ were higher a year later 12 of 13 times (avg +21.6%); below 60%, 3 of 8 (avg −5.9%). Small sample, thresholds chosen in-sample — evidence, not proof.
+
+---
+
 ### The Buy Gate
 
 For a **STRONG BUY** verdict, all three of the following must be true simultaneously:
 - **Cluster A** (Fear) must be firing (fear is real and widespread)
 - **Cluster B** (Vol Structure) must be firing (panic has peaked)
-- **Cluster C** (Flow) OR **Cluster D** (Credit) must be firing (structural confirmation)
+- **Cluster C** (Flow) OR **Cluster D** (Credit) OR **Cluster E** (Exhaustion) must be firing (structural confirmation)
 
 This gate prevents false positives — you can have fear without panic peak, or panic peak without structural stress. All three together is historically reliable.
 
