@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createEngine } from './engine.js';
 import { openHistory, toCsv } from './history.js';
+import { createBreadth } from './breadth.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -27,7 +28,7 @@ if (fs.existsSync(ENV_FILE)) {
 const env = k => (process.env[k] || '').trim();
 const PORT = parseInt(env('PORT') || '8787', 10);
 const HOST = env('HOST') || '127.0.0.1';          // localhost only; Tailscale serve proxies to this later
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const GROQ_MODEL = env('GROQ_MODEL') || 'llama-3.3-70b-versatile';
 
 // ---- relay allowlist: the data providers index.html talks to ----
@@ -215,7 +216,7 @@ function staticPath(urlPath) {
 const localFlag = () => `<script>window.BTF_LOCAL=${JSON.stringify({ relay: '/api/relay', groq: '/api/groq', version: VERSION, keys: keyStatus(), sentinel: SENTINEL })};</script>`;
 
 const startedAt = new Date();
-let engine = null, history = null;
+let engine = null, history = null, breadth = null;
 function send(res, status, type, body, extra = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
@@ -327,6 +328,15 @@ const server = http.createServer(async (req, res) => {
       log('history', `imported ${added} day(s) from browser history`);
       return send(res, 200, 'application/json', JSON.stringify({ added }));
     }
+    if (url.pathname === '/api/breadth') {
+      return send(res, 200, 'application/json', JSON.stringify({ result: breadth ? breadth.result() : null, status: breadth ? breadth.status() : { off: true } }));
+    }
+    if (url.pathname === '/api/breadth/run') {
+      if (req.method !== 'POST') return send(res, 405, 'application/json', '{"error":"POST only"}');
+      if (!breadth) return send(res, 409, 'application/json', '{"error":"breadth is off"}');
+      breadth.runNow();   // runs in the background (~2 min); poll /api/breadth for status
+      return send(res, 202, 'application/json', JSON.stringify({ status: breadth.status() }));
+    }
     if (url.pathname === '/api/relay') return handleRelay(req, res, url);
     if (url.pathname === '/api/groq') return handleGroq(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
@@ -354,6 +364,7 @@ const CHECKS = [
   ['NAAIM — exposure index',     'https://www.naaim.org/programs/naaim-exposure-index/'],
   ['Polymarket',                 'https://gamma-api.polymarket.com/markets?limit=1'],
   ['StockTwits — SPY',           'https://api.stocktwits.com/api/2/streams/symbol/SPY.json'],
+  ['S&P 500 list (Wikipedia)',   'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'],
 ];
 async function runCheck() {
   console.log(`BTF data-source check — Node ${process.version}\n`);
@@ -364,7 +375,9 @@ async function runCheck() {
     try { r = await fetchUpstream(u); } catch (e) { r = { status: 'ERR', body: Buffer.alloc(0) }; }
     const good = r.status >= 200 && r.status < 300;
     if (good) ok++;
-    console.log(`${good ? 'OK  ' : 'FAIL'}  ${name.padEnd(28)} ${String(r.status).padEnd(4)} ${String(Date.now() - t0).padStart(5)}ms  ${(r.body.length / 1024).toFixed(0)} KB`);
+    let extra = '';
+    if (good && u.includes('wikipedia')) { const { parseWikipedia } = await import('./breadth.js'); extra = `  → ${parseWikipedia(r.body.toString('utf8')).length} constituents parsed`; }
+    console.log(`${good ? 'OK  ' : 'FAIL'}  ${name.padEnd(28)} ${String(r.status).padEnd(4)} ${String(Date.now() - t0).padStart(5)}ms  ${(r.body.length / 1024).toFixed(0)} KB${extra}`);
   }
   console.log(`\n${ok}/${CHECKS.length} sources reachable.` + (ok < CHECKS.length ? ' Some sites block automated requests or change their pages; the dashboard flags those inputs instead of breaking.' : ''));
   console.log('\nAPI keys in .env (values never shown):');
@@ -390,6 +403,11 @@ if (process.argv.includes('--check')) {
   server.listen(PORT, HOST, () => {
     log(`BTF dashboard running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (Node ${process.version}, data dir ${DATA_DIR})`);
     // Headless engine: rates the market on a schedule even with no browser open (ENGINE=off to disable)
+    // S&P 500 breadth from every constituent (BREADTH=off to disable)
+    if (env('BREADTH').toLowerCase() !== 'off') {
+      breadth = createBreadth({ dataDir: DATA_DIR, get: fetchUpstream, log });
+      breadth.start();
+    }
     openHistory(DATA_DIR, log).then(h => {
       history = h;
       if (env('ENGINE').toLowerCase() !== 'off') {
@@ -399,6 +417,6 @@ if (process.argv.includes('--check')) {
       }
     }).catch(e => log('history', 'failed to open', e.message));
   });
-  const shutdown = () => { try { engine && engine.stop(); } catch {} try { history && history.close(); } catch {} process.exit(0); };
+  const shutdown = () => { try { breadth && breadth.stop(); } catch {} try { engine && engine.stop(); } catch {} try { history && history.close(); } catch {} process.exit(0); };
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 }

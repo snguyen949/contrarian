@@ -1933,6 +1933,9 @@
     <!-- Bear-Market Risk — regime gauge + staged buying plan -->
     <div id="bear-risk-panel" class="panel" style="margin-top:12px;display:none"></div>
 
+    <!-- Market Breadth — all S&P 500 stocks, computed by the local server -->
+    <div id="breadth-panel" class="panel" style="margin-top:12px"></div>
+
     <!-- SCORE TRAJECTORY — tracks score over time, detects rollover -->
     <div id="score-trajectory" class="panel" style="display:none;border-color:rgba(168,85,247,0.15)"></div>
 
@@ -3896,8 +3899,24 @@ function detectBottomChecklist(ser,pre){
        volDry===null?'':volDry?'down-day volume drying up':'down-day volume still heavy'].filter(Boolean).join(' · ')};
   // 4. Leaders hold up — filled asynchronously by checkLeadersHoldUp()
   const lc=pulseState.leadersCheck;
-  const s4=lc&&lc.lowDate===ser.d[L]?{status:lc.pct>=60?'yes':lc.pct>=40?'partial':'no',detail:`${lc.holding}/${lc.total} refused a new low: ${lc.names.join(', ')||'none'}`}
+  let s4=lc&&lc.lowDate===ser.d[L]?{status:lc.pct>=60?'yes':lc.pct>=40?'partial':'no',detail:`${lc.holding}/${lc.total} refused a new low: ${lc.names.join(', ')||'none'}`}
     :{status:'pending',detail:'Checking leaders…'};
+  // Breadth divergence (local S&P 500 breadth): fewer stocks at new 52-week lows on this low than at the
+  // earlier low of the decline = selling is narrowing, the classic sign that leadership is holding up.
+  const bs=pulseState.breadth&&pulseState.breadth.series;
+  if(bs&&bs.d&&bs.nl){
+    const k=bs.d.indexOf(ser.d[L]);
+    if(k>=0){
+      const nlAt=Math.max(...bs.nl.slice(Math.max(0,k-2),k+1));
+      let pk=-1; for(let j=Math.max(0,k-40);j<=k-5;j++) if(pk<0||bs.nl[j]>bs.nl[pk]) pk=j;
+      if(pk>=0&&bs.nl[pk]>0){
+        const div=nlAt<bs.nl[pk]*0.7;
+        const txt=`New 52-wk lows: ${nlAt} at this low vs ${bs.nl[pk]} on ${etLabel(bs.d[pk])}${div?' — divergence (selling narrowing)':''}`;
+        if(div&&s4.status!=='yes') s4={status:'yes',detail:txt+(lc&&lc.lowDate===ser.d[L]?` · leaders ${lc.holding}/${lc.total}`:'')};
+        else s4={...s4,detail:s4.detail+' · '+txt};
+      }
+    }
+  }
   // 5. Follow-through day: day ≥4 of a rally attempt, close ≥+1.25%, volume above the prior day, low not undercut
   let s5={status:'no',detail:'No rally attempt yet'};
   if(!undercut && since>=1){
@@ -3912,6 +3931,13 @@ function detectBottomChecklist(ser,pre){
         s5={status:pend?'partial':'yes',detail:`Day ${ftd-day1+1} (${etLabel(ser.d[ftd])}): +${ret(ftd,ftd-1).toFixed(2)}% on higher volume${pend?' — pending the close':''}`};
       } else s5={status:dayNum>=4?'partial':'no',detail:`Rally attempt day ${dayNum} (began ${etLabel(ser.d[day1])}) — needs a +1.25% day on higher volume from day 4`};
     }
+  }
+  // Breadth confirmation after the low: Zweig breadth thrust or a 90% up-volume day (shown with sign 5)
+  const be=pulseState.breadth&&pulseState.breadth.events;
+  if(be&&!undercut){
+    const after=a=>(a||[]).filter(d=>d>ser.d[L]);
+    const zt=after(be.zweigThrust), u90=after(be.up90);
+    if(zt.length||u90.length) s5={...s5,detail:s5.detail+' · breadth: '+[zt.length?'Zweig breadth thrust '+etLabel(zt[zt.length-1]):'',u90.length?u90.length+'× 90% up-volume day':''].filter(Boolean).join(', ')};
   }
   const signs=[s1,s2,s3,s4,s5];
   const forming=signs.slice(0,4).filter(s=>s.status==='yes').length;
@@ -3957,8 +3983,70 @@ async function updateHistoryLayer(force){
   _hmMemo=''; refreshHistoryMetrics();
   try{ await checkLeadersHoldUp(false); }catch(e){}
   try{ await refreshMacro(false); }catch(e){}
+  try{ await loadBreadth(); }catch(e){}
   _hmMemo=''; refreshHistoryMetrics();
   try{ recalcScore(); propagateData(); }catch(e){ console.error('[history] re-render:',e); }
+}
+
+// ===== MARKET BREADTH (all S&P 500 stocks, computed by the local server) =====
+async function loadBreadth(){
+  if(!LOCAL_MODE) return;
+  try{
+    const j=await (await fetch('/api/breadth')).json();
+    pulseState.breadthStatus=j.status||null;
+    if(j.result&&j.result.latest){
+      pulseState.breadth=j.result;
+      pulseState.pctAbove200dma=j.result.latest.pct200;           // replaces the old ^SPXA200R feed
+      const el=document.getElementById('input-pctAbove200dma'); if(el) el.value=pulseState.pctAbove200dma;
+      _hmMemo='';
+    }
+  }catch(e){}
+}
+function renderBreadthPanel(){
+  const el=document.getElementById('breadth-panel'); if(!el) return;
+  const b=pulseState.breadth, st=pulseState.breadthStatus;
+  const title='<div class="panel-title">📊 Market Breadth — every S&amp;P 500 stock</div>';
+  if(!LOCAL_MODE){ el.innerHTML=title+'<p style="font-size:11px;color:rgba(255,255,255,0.4);margin:4px 0 0">Breadth is computed by the local server from all ~500 stocks. Run start-dashboard.bat and open http://localhost:8787.</p>'; return; }
+  if(!b){ el.innerHTML=title+`<p style="font-size:11px;color:rgba(255,255,255,0.45);margin:4px 0 0">${st&&st.running?'Downloading daily prices for all S&amp;P 500 stocks'+(st.progress?' ('+st.progress+')':'')+' — the first run takes a few minutes; later runs only fetch recent days.':st&&st.lastError?'<span style="color:#f97316">Breadth failed: '+st.lastError+'</span>':'Waiting for the first breadth run (starts ~15 s after the server).'}</p>`; return; }
+  const L=b.latest, S=b.series||{};
+  const col=(v,lo,hi)=>v==null?'rgba(255,255,255,0.4)':v<=lo?'#ef4444':v<=hi?'#f59e0b':'#22c55e';
+  const tile=(lab,val,sub,c)=>`<div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+    <div style="font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:.5px">${lab}</div>
+    <div style="font-size:17px;font-weight:800;font-family:var(--mono);color:${c||'rgba(255,255,255,0.85)'};margin-top:2px">${val}</div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px">${sub}</div></div>`;
+  const recent=a=>(a||[]).filter(d=>S.d&&S.d.indexOf(d)>=S.d.length-20);
+  const d90=recent(b.events.down90), u90=recent(b.events.up90), zt=(b.events.zweigThrust||[]).slice(-1)[0];
+  const narrow=L.ew1m!=null&&L.spy1m!=null?(L.ew1m-L.spy1m):null;
+  const tiles=[
+    tile('% ABOVE 200-DAY',L.pct200+'%',L.pct200<50?'<span style="color:#f97316">majority below the 200-day</span>':'majority above',col(L.pct200,30,50)),
+    tile('% ABOVE 50-DAY',L.pct50+'%','20-day: '+L.pct20+'%',col(L.pct50,25,50)),
+    tile('NEW 52-WK HIGHS / LOWS',`${L.newHighs} / ${L.newLows}`,L.newLows>L.newHighs?'more new lows':'more new highs',L.newLows>L.newHighs?'#f97316':'#22c55e'),
+    tile('ADVANCING / DECLINING',`${L.adv} / ${L.dec}`,'down-volume '+(L.downVolPct!=null?L.downVolPct+'%':'—')+(L.downVolPct>=90?' · 90% DOWN DAY':L.downVolPct<=10?' · 90% UP DAY':''),L.adv>=L.dec?'#22c55e':'#f97316'),
+    tile('McCLELLAN OSCILLATOR',(L.mcclellan>0?'+':'')+L.mcclellan,L.mcclellan<=-100?'deeply oversold':L.mcclellan<=-50?'oversold':L.mcclellan>=100?'overbought':'neutral',L.mcclellan<=-50?'#ef4444':L.mcclellan>=50?'#22c55e':'rgba(255,255,255,0.85)'),
+    tile('ZWEIG BREADTH EMA',L.zweig.toFixed(3),zt?'last thrust '+etLabel(zt):(L.zweig<0.4?'washed out — thrust needs >0.615 within 10 days':'thrust = <0.40 → >0.615 in 10 days'),L.zweig<0.4?'#ef4444':L.zweig>0.615?'#22c55e':'rgba(255,255,255,0.85)'),
+    tile('EQUAL-WEIGHT vs SPY (1 MO)',narrow==null?'—':(narrow>=0?'+':'')+narrow.toFixed(1)+' pts',`EW ${L.ew1m>=0?'+':''}${L.ew1m}% · SPY ${L.spy1m>=0?'+':''}${L.spy1m}%`+(narrow!=null?(narrow>=1?' · broad':narrow<=-1?' · narrow (mega-caps)':''):''),narrow==null?null:narrow>=0?'#22c55e':'#f97316'),
+  ].join('');
+  // 6-month chart: % above 200-day and 50-day
+  const n=Math.min(130,(S.d||[]).length), off=S.d.length-n, W=740,H=150,pL=30,pR=10,pT=8,pB=20,cW=W-pL-pR,cH=H-pT-pB;
+  const x=i=>pL+i/(n-1)*cW, y=v=>pT+cH-(v/100)*cH;
+  const line=(arr,c,w)=>`<path d="${arr.slice(off).map((v,i)=>v==null?'':`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const marks=(dates,c)=>(dates||[]).map(d=>{ const i=S.d.indexOf(d)-off; return i>=0?`<line x1="${x(i)}" x2="${x(i)}" y1="${pT}" y2="${pT+cH}" stroke="${c}" stroke-width="1" opacity="0.5"><title>${d}</title></line>`:''; }).join('');
+  const chart=n>2?`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:10px">
+    ${[20,50,80].map(v=>`<line x1="${pL}" x2="${W-pR}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,${v===50?0.15:0.06})" ${v===50?'stroke-dasharray="4 4"':''}/><text x="${pL-5}" y="${y(v)+3}" font-size="9" fill="rgba(255,255,255,0.35)" text-anchor="end">${v}%</text>`).join('')}
+    ${marks(b.events.down90,'#ef4444')}${marks(b.events.up90,'#22c55e')}
+    ${line(S.pct50,'rgba(34,211,238,0.6)',1.3)}${line(S.pct200,'#a855f7',2)}
+    <text x="${pL}" y="${H-5}" font-size="9" fill="rgba(255,255,255,0.35)">${S.d[off]}</text><text x="${W-pR}" y="${H-5}" font-size="9" fill="rgba(255,255,255,0.35)" text-anchor="end">${S.d[S.d.length-1]}</text>
+  </svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px"><span><span style="color:#a855f7">━</span> % above 200-day</span><span><span style="color:#22d3ee">━</span> % above 50-day</span><span><span style="color:#ef4444">│</span> 90% down day</span><span><span style="color:#22c55e">│</span> 90% up day</span></div>`:'';
+  const secRows=(b.sectors||[]).map(r=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)"><td style="padding:3px 6px">${r.sector}</td><td style="padding:3px 6px;text-align:right;color:rgba(255,255,255,0.4)">${r.n}</td>
+    <td style="padding:3px 6px;text-align:right;color:${col(r.pct50,25,50)}">${r.pct50==null?'—':r.pct50+'%'}</td><td style="padding:3px 6px;text-align:right;color:${col(r.pct200,30,50)}">${r.pct200==null?'—':r.pct200+'%'}</td></tr>`).join('');
+  const ev=[d90.length?`<span style="color:#ef4444">${d90.length}× 90% down day</span> in the last 20 sessions (${d90.map(etLabel).join(', ')})`:'',u90.length?`<span style="color:#22c55e">${u90.length}× 90% up day</span> (${u90.map(etLabel).join(', ')})`:''].filter(Boolean).join(' · ');
+  el.innerHTML=title+`<p style="font-size:10px;color:rgba(255,255,255,0.4);margin:2px 0 10px">As of ${b.asOf} close · ${b.covered}/${b.constituents} stocks · list from ${b.listSource==='wikipedia'?'Wikipedia':'GitHub datasets'} · computed ${new Date(b.computedAt).toLocaleString()}${st&&st.running?' · updating now '+(st.progress||''):''}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">${tiles}</div>
+    ${ev?`<p style="font-size:10px;margin:10px 0 0">${ev}</p>`:''}
+    ${chart}
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:11px;color:#22d3ee">Breadth by sector</summary>
+      <table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7);margin-top:6px"><thead><tr style="color:rgba(255,255,255,0.35)"><th style="text-align:left;padding:3px 6px">Sector</th><th style="text-align:right;padding:3px 6px">Stocks</th><th style="text-align:right;padding:3px 6px">&gt; 50-day</th><th style="text-align:right;padding:3px 6px">&gt; 200-day</th></tr></thead><tbody>${secRows}</tbody></table></details>
+    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:8px 0 0;line-height:1.5">Computed on this PC from Yahoo daily prices of every current S&amp;P 500 member. Older readings use today's member list (survivorship bias), so use this for the current read, not backtests. Zweig thrust: 10-day EMA of advancing share rising from below 0.40 to above 0.615 within 10 sessions — rare, historically a strong new-uptrend confirmation. 90% down days mark capitulation; a 90% up day after them is a classic bottom confirmation.</p>`;
 }
 
 // ===== BEAR-MARKET RISK GAUGE =====
@@ -4475,7 +4563,7 @@ async function fetchLightData(){
   }
   // Process ^SPXA200R
   const spxaD=_spxaR.status==='fulfilled'?_spxaR.value:{ok:false};
-  if(spxaD.ok){
+  if(spxaD.ok&&!pulseState.breadth){   // local server computes breadth from all 500 stocks instead
     pulseState.pctAbove200dma=Math.round(spxaD.price*10)/10;
     const el=document.getElementById('input-pctAbove200dma');
     if(el) el.value=pulseState.pctAbove200dma;
@@ -4722,7 +4810,8 @@ async function fetchAllData(){
 
   // Process ^SPXA200R — % of S&P 500 stocks above 200-DMA (auto-fills manual indicator)
   const spxaData=_spxaR.status==='fulfilled'?_spxaR.value:{ok:false};
-  if(spxaData.ok){
+  if(pulseState.breadth){ log.push({src:'% >200-DMA',val:pulseState.breadth.latest.pct200+'% (all S&P 500 stocks, local)',date:pulseState.breadth.asOf,ok:true}); }
+  else if(spxaData.ok){
     pulseState.pctAbove200dma=Math.round(spxaData.price*10)/10;
     const el=document.getElementById('input-pctAbove200dma');
     if(el) el.value=pulseState.pctAbove200dma;
@@ -5884,6 +5973,7 @@ function propagateData(){
   if(typeof renderCapitulationTimer==='function') renderCapitulationTimer();
   if(typeof renderBottomChecklist==='function') renderBottomChecklist();
   if(typeof renderBearRisk==='function') renderBearRisk();
+  if(typeof renderBreadthPanel==='function') renderBreadthPanel();
   if(typeof renderFtdStudy==='function') renderFtdStudy();
   if(typeof renderReplayPanel==='function') renderReplayPanel();
   if(typeof renderRatingHistory==='function') renderRatingHistory();
