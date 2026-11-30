@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buy the Fear — Contrarian Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0a0e17;
@@ -414,7 +414,7 @@
   .bar-section { margin-bottom: 20px; }
   .bar-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
   .bar-row { display: flex; align-items: center; margin-bottom: 5px; }
-  .bar-date { width: 82px; font-size: 10px; color: var(--muted); font-weight: 500; flex-shrink: 0; }
+  .bar-date { width: 82px; font-size: 10px; color: rgba(255,255,255,0.5); font-weight: 500; flex-shrink: 0; }
   .bar-date.highlight { color: var(--cyan); font-weight: 700; }
   .bar-track { flex: 1; height: 20px; background: var(--surface); border-radius: 4px; overflow: hidden; position: relative; }
   .bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s ease; }
@@ -483,7 +483,7 @@
   .tier-name { font-weight: 700; font-size: 14px; }
   .tier-range { font-size: 13px; font-family: var(--mono); font-weight: 700; }
   .tier-conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px; }
-  .tier-condition { font-size: 11px; color: var(--muted); padding: 3px 0 3px 14px; position: relative; }
+  .tier-condition { font-size: 11px; color: rgba(255,255,255,0.4); padding: 3px 0 3px 14px; position: relative; }
   .tier-dot { position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; opacity: 0.5; }
 
   /* Convergence */
@@ -540,6 +540,7 @@
   .cluster-B { background:rgba(168,85,247,0.18); color:#a855f7; }
   .cluster-C { background:rgba(34,211,238,0.18); color:#22d3ee; }
   .cluster-D { background:rgba(245,158,11,0.18); color:#f59e0b; }
+  .cluster-E { background:rgba(34,197,94,0.18); color:#22c55e; }
   @keyframes roll-pulse { 0%,100%{box-shadow:0 0 5px rgba(34,197,94,0.4);} 50%{box-shadow:0 0 14px rgba(34,197,94,0.9);} }
   @keyframes banner-glow { 0%,100%{border-color:rgba(34,197,94,0.3);} 50%{border-color:rgba(34,197,94,0.7);} }
   .badge-peak { display:inline-block; padding:1px 6px; border-radius:3px; font-size:8px; font-weight:800; letter-spacing:0.5px; background:rgba(239,68,68,0.2); color:#ef4444; margin-left:4px; }
@@ -1677,6 +1678,7 @@
 #guide-inner .cb { background:rgba(168,85,247,0.2); color:#a855f7; }
 #guide-inner .cc { background:rgba(34,211,238,0.2); color:#22d3ee; }
 #guide-inner .cd { background:rgba(245,158,11,0.2); color:#f59e0b; }
+#guide-inner .ce { background:rgba(34,197,94,0.2); color:#22c55e; }
 #guide-close { position:sticky; top:0; float:right; margin:-10px -10px 10px 10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:rgba(255,255,255,0.5); font-size:18px; width:36px; height:36px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
 #guide-close:hover { background:rgba(255,255,255,0.1); color:#fff; }
 #guide-btn { padding:10px 18px; border:1px solid rgba(255,255,255,0.15); border-radius:8px; background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.5); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; text-transform:uppercase; letter-spacing:1.5px; transition:all 0.2s; white-space:nowrap; }
@@ -1894,14 +1896,14 @@
         <div>
           <div class="panel-title" style="color:var(--cyan);margin-bottom:6px">Contrarian Buy Signal Score</div>
           <div style="font-size:11px;color:rgba(255,255,255,0.35);max-width:500px;line-height:1.5">
-            Cluster-weighted across 4 signal groups: <span class="cluster-badge cluster-A">A</span>Fear <span class="cluster-badge cluster-B">B</span>Vol <span class="cluster-badge cluster-C">C</span>Flow <span class="cluster-badge cluster-D">D</span>Credit. Score of 7+ with A+B+(C or D) firing = strong contrarian buy. Currently <span id="active-signals" style="color:var(--amber);font-weight:700">--</span> signals active.
+            Cluster-weighted across 5 signal groups: <span class="cluster-badge cluster-A">A</span>Fear <span class="cluster-badge cluster-B">B</span>Vol <span class="cluster-badge cluster-C">C</span>Flow <span class="cluster-badge cluster-D">D</span>Credit <span class="cluster-badge cluster-E">E</span>Exhaustion. Score of 7+ with A+B+(C, D or E) firing = strong contrarian buy. Currently <span id="active-signals" style="color:var(--amber);font-weight:700">--</span> signals active.
           </div>
         </div>
         <div style="text-align:center">
           <div id="contrarian-score" style="font-size:56px;font-weight:800;font-family:var(--mono);color:var(--amber);line-height:1">--</div>
           <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">/ 10</div>
           <div id="score-label" style="font-size:11px;font-weight:700;color:var(--amber);margin-top:4px">WAITING FOR DATA</div>
-          <div id="cluster-status" style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">-- / 4 clusters active</div>
+          <div id="cluster-status" style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">-- / 5 clusters active</div>
           <div id="regime-badge" style="display:none;margin-top:6px;font-size:10px;font-weight:700;letter-spacing:0.3px"></div>
         </div>
         <div style="width:200px">
@@ -1919,6 +1921,12 @@
 
     <!-- Conviction Meter — unified rating from all systems -->
     <div id="conviction-meter-panel" style="margin-top:12px"></div>
+
+    <!-- Capitulation Bottom Timer — volume-climax trigger + confirmation checklist -->
+    <div id="capitulation-timer-panel" class="panel" style="margin-top:12px;display:none"></div>
+
+    <!-- Five Signs of a Bottom — sequence checklist (display only) -->
+    <div id="bottom-checklist-panel" class="panel" style="margin-top:12px;display:none"></div>
 
     <!-- SCORE TRAJECTORY — tracks score over time, detects rollover -->
     <div id="score-trajectory" class="panel" style="display:none;border-color:rgba(168,85,247,0.15)"></div>
@@ -2482,6 +2490,8 @@
         No history yet — data is captured on each successful fetch.
       </div>
     </div>
+    <!-- Past Lows Replay — scores every VIX>30 episode since 1990 with the Exhaustion cluster -->
+    <div id="replay-panel" class="panel" style="margin-top:12px"></div>
   </div>
 
   <!-- Footer -->
@@ -2622,25 +2632,116 @@ function calcNearestSupport(price, levels) {
 }
 
 // Thresholds for contrarian scoring — cluster-based aggregation
-// A=Fear Level (0.20) | B=Vol Structure (0.35) | C=Flow/Positioning (0.25) | D=Credit/Macro (0.20)
+// A=Fear Level (0.17) | B=Vol Structure (0.30) | C=Flow/Positioning (0.21) | D=Credit/Macro (0.17) | E=Exhaustion (0.15, top-2 avg)
+// ===== CAPITULATION BOTTOM TIMER =====
+// Capitulation volume (a sharp volume surge that marks the exhaustion of a trend) is the
+// TRIGGER; Extreme Fear, breadth washout (majority of stocks < 200DMA), crushed RSI and a
+// VIX spike are the CONFIRMATIONS. Shared by the bonus signal and the render panel so the
+// score and the UI can never disagree.
+function capitulationState(){
+  // Best volume-vs-20d-average ratio across the major indices (whichever is most extreme)
+  const vols=[
+    ['SPY', pulseState.spyVol, pulseState.spy20dAvgVol],
+    ['QQQ', pulseState.qqqVol, pulseState.qqq20dAvgVol],
+    ['IWM', pulseState.iwmVol, pulseState.iwm20dAvgVol],
+    ['NQ',  pulseState.nqVol,  pulseState.nq20dAvgVol],
+  ];
+  let volRatio=null, volSrc=null;
+  vols.forEach(([nm,v,a])=>{ if(v&&a&&a>0){ const r=v/a; if(volRatio===null||r>volRatio){ volRatio=r; volSrc=nm; } } });
+  // 10-session memory from daily history: biggest down-day volume surge (SPY)
+  const ch=pulseState.capHist;
+  if(ch && ch.ratio && (volRatio===null || ch.ratio>volRatio)){ volRatio=ch.ratio; volSrc='SPY '+ch.date; }
+  const volFired = volRatio!==null && volRatio>=1.8;   // capitulation-grade surge
+  const volGen   = volRatio!==null && volRatio>=3.0;   // generational (April 2025 / COVID tier)
+
+  // Confirmations
+  const rsiVal = pulseState.spyRsiMin10!=null ? pulseState.spyRsiMin10
+               : (pulseState.rsiSPY!=null?pulseState.rsiSPY:(pulseState.rsi14!=null?pulseState.rsi14:null));
+  const vixPk = Math.max(pulseState.vix||0, pulseState.vixDecay?.peak||0) || null;
+  const conf = {
+    fear:    (pulseState.cnnFG!=null&&pulseState.cnnFG<=20)||(pulseState.cryptoFG!=null&&pulseState.cryptoFG<=15)||(pulseState.aaiiBear!=null&&pulseState.aaiiBear>=50),
+    breadth: pulseState.pctAbove200dma!=null && pulseState.pctAbove200dma<=40,
+    rsi:     rsiVal!=null && rsiVal<=32,
+    vix:     vixPk!=null && vixPk>=32,
+  };
+  const confirms=['fear','breadth','rsi','vix'].filter(k=>conf[k]).length;
+
+  // Bonus — gated on capitulation volume AND at least one confirmation. A volume surge with
+  // no fear/oversold context is likely distribution (e.g. a blow-off top or quad-witching),
+  // not a selling climax, so it scores 0. Max +1.5 keeps it meaningful but not dominant.
+  let score=0;
+  if(volFired && confirms>=1){
+    const base = volRatio>=3?0.9:volRatio>=2.5?0.7:volRatio>=2?0.5:0.35;
+    score = Math.min(1.5, base + confirms*0.28);
+  }
+  return { volRatio, volSrc, volFired, volGen, rsiVal, vixPk, conf, confirms, score };
+}
+
+// ===== CLUSTER AGGREGATION (shared by every scorer) =====
+// A–D take the strongest signal in the cluster. E (Exhaustion) takes the average of its two
+// strongest signals: in the 1990–2026 VIX>30 episodes, lows where two or more depth metrics
+// fired were higher a year later 8/9 times (avg +29%), vs 7/12 (avg +4%) when 0–1 fired.
+const CLUSTERS = ['A','B','C','D','E'];
+const CLUSTER_NAMES = {A:'Fear', B:'Vol', C:'Flow', D:'Credit', E:'Exhaustion'};
+const BASE_CLUSTER_WEIGHTS = { A:0.17, B:0.30, C:0.21, D:0.17, E:0.15 };
+function computeClusterMax(){
+  const cm = {A:0, B:0, C:0, D:0, E:0};
+  const eScores = [];
+  signals.forEach(s=>{
+    if(!s.cluster || cm[s.cluster]===undefined) return;
+    let sc = 0;
+    try { sc = Math.max(0, Math.min(1, s.score() || 0)); } catch(e) {}
+    if(s.cluster==='E') eScores.push(sc);
+    else if(sc > cm[s.cluster]) cm[s.cluster] = sc;
+  });
+  eScores.sort((a,b)=>b-a);
+  cm.E = ((eScores[0]||0) + (eScores[1]||0)) / 2;
+  return cm;
+}
+function rawClusterScore(cm){
+  const w = _clusterWeights();
+  return CLUSTERS.reduce((sum,k)=>sum + (cm[k]||0)*(w[k]||0), 0);
+}
+// BUY gate: Fear + Vol must fire, plus at least one of Flow / Credit / Exhaustion
+function buyGateOpen(cm){
+  return cm.A>0.5 && cm.B>0.5 && (cm.C>0.5 || cm.D>0.5 || cm.E>0.5);
+}
+
+// ===== DYNAMIC PRICE ANCHORS =====
+// Replaces the old hardcoded SPY ATH (698) and 200-DMA (658). Before daily history loads,
+// falls back to the last persisted high, then to 698.
+function spyATH(){
+  let a = 698;
+  try { const s = parseFloat(localStorage.getItem('btf-spy-ath')); if(s > a) a = s; } catch(e) {}
+  if(pulseState.spyHistHigh > a) a = pulseState.spyHistHigh;
+  if(pulseState.spyPrice > a) a = pulseState.spyPrice;
+  return a;
+}
+function spyPctFromATHFor(price){
+  if(!price) return null;
+  const a = spyATH();
+  return Math.max(0, (a - price) / a * 100);
+}
+function spy200dma(){ return pulseState.spy200dma || 658; }
+
 const signals = [
-  // ===== CLUSTER A — Fear Level (weight 0.20) =====
+  // ===== CLUSTER A — Fear Level (weight 0.17) =====
   {id:'cnnFG', cluster:'A', name:'CNN Fear & Greed', type:'manual', threshold:'≤ 14', score:()=> pulseState.cnnFG!==null && pulseState.cnnFG<=14 ? 1 : pulseState.cnnFG!==null && pulseState.cnnFG<=25 ? 0.5 : 0, reading:()=>pulseState.cnnFG, color:()=>pulseState.cnnFG<=14?'#ef4444':pulseState.cnnFG<=25?'#f97316':pulseState.cnnFG<=40?'#f59e0b':'#22c55e', interpret:()=>pulseState.cnnFG<=14?'EXTREME FEAR — contrarian buy zone':pulseState.cnnFG<=25?'FEAR — approaching buy zone':'NOT fearful enough yet'},
   {id:'cryptoFG', cluster:'A', name:'Crypto Fear & Greed', type:'auto', threshold:'≤ 15', score:()=>{ const v=pulseState.cryptoFG; return v!==null&&v<=10?1:v!==null&&v<=20?0.75:v!==null&&v<=30?0.25:0; }, reading:()=>pulseState.cryptoFG, color:()=>pulseState.cryptoFG<=15?'#ef4444':pulseState.cryptoFG<=25?'#f97316':pulseState.cryptoFG<=40?'#f59e0b':'#22c55e', interpret:()=>pulseState.cryptoFG<=15?'EXTREME FEAR — historically 80% positive 30d returns':pulseState.cryptoFG<=25?'FEAR — crypto sentiment very negative':'Not extreme enough'},
   {id:'aaii', cluster:'A', name:'AAII Bear %', type:'auto', threshold:'Bear ≥ 50%', score:()=>{ const v=pulseState.aaiiBear; return v!==null&&v>=55?1:v!==null&&v>=45?0.75:v!==null&&v>=38?0.25:0; }, reading:()=>pulseState.aaiiBear!==null?pulseState.aaiiBear+'%':null, color:()=>{ const v=pulseState.aaiiBear; return v>=50?'#ef4444':v>=40?'#f97316':v>=35?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.aaiiBear; return v>=50?'EXTREME bearish — historically strong contrarian buy':v>=40?'Very bearish — approaching signal':'Mildly bearish — not extreme'; }},
   {id:'stockTwits', cluster:'A', name:'StockTwits Bear %', type:'auto', threshold:'Bear ≥ 55%', score:()=>{ const b=pulseState.stwSpy?.bear; return b>=65?1:b>=55?0.75:b>=45?0.25:0; }, reading:()=>pulseState.stwSpy?pulseState.stwSpy.bear+'%':null, color:()=>{ const b=pulseState.stwSpy?.bear; return b>=60?'#ef4444':b>=45?'#f97316':'#22c55e'; }, interpret:()=>{ const b=pulseState.stwSpy?.bear; return b>=60?'Retail heavily bearish — crowded short, fuel for squeeze':b>=45?'Bearish lean — fear building':'Neutral or bullish retail sentiment'; }},
   {id:'polyRecession', cluster:'A', name:'Polymarket Recession Odds', type:'auto', threshold:'≥ 50%', score:()=>{ const v=pulseState.polyRecession?.pct; return v!=null&&v>=65?1:v!=null&&v>=50?0.75:v!=null&&v>=35?0.25:0; }, reading:()=>pulseState.polyRecession?pulseState.polyRecession.pct+'%':null, color:()=>{ const v=pulseState.polyRecession?.pct; return v==null?'#94a3b8':v>=50?'#ef4444':v>=35?'#f97316':'#22c55e'; }, interpret:()=>{ const v=pulseState.polyRecession?.pct; return v==null?'No market data':v>=65?'Crowd pricing recession as base case — peak macro fear, contrarian zone':v>=50?'Recession odds elevated — real-money fear in prediction markets':v>=35?'Moderate recession pricing — fear building':'Low recession odds — no macro panic priced'; }},
-  // ===== CLUSTER B — Vol Structure (weight 0.35) =====
+  // ===== CLUSTER B — Vol Structure (weight 0.30) =====
   {id:'vixTermStructure', cluster:'B', name:'VIX/VIX3M Ratio ★', type:'auto', threshold:'> 1.0 (backwardation)', score:()=>{ const r=pulseState.vixRatio; return r!==null&&r>1.05?1:r!==null&&r>1.0?0.75:r!==null&&r>0.95?0.5:0; }, reading:()=>pulseState.vixRatio!==null?pulseState.vixRatio.toFixed(3):null, color:()=>{ const r=pulseState.vixRatio; return r>1.0?'#ef4444':r>0.92?'#f97316':'#22c55e'; }, interpret:()=>{ const r=pulseState.vixRatio; return r>1.0?'⚡ BACKWARDATION — strongest contrarian buy signal. Only 4 times since 2005 (GFC, 2011, Vol, COVID). All preceded massive rallies.':r>0.92?'Flattening — approaching signal. Near-term fear rising faster than long-term.':'Contango — normal. No term structure signal.'; }},
   {id:'vix', cluster:'B', name:'VIX', type:'auto', threshold:'≥ 35', score:()=>{ const v=pulseState.vix; return v!==null&&v>=45?1:v!==null&&v>=35?0.75:v!==null&&v>=28?0.25:0; }, reading:()=>pulseState.vix, color:()=>pulseState.vix>=45?'#ef4444':pulseState.vix>=35?'#f97316':pulseState.vix>=25?'#f59e0b':'#22c55e', interpret:()=>pulseState.vix>=45?'PANIC — capitulation level VIX':pulseState.vix>=35?'HIGH FEAR — approaching capitulation':pulseState.vix>=25?'Elevated but not extreme':'Low vol — complacent market'},
   {id:'skew', cluster:'B', name:'SKEW Index', type:'auto', threshold:'< 120 (fear exhausting)', score:()=>{ const s=pulseState.skew; return s!==null&&s<115?0.75:s!==null&&s<120?0.5:0; }, reading:()=>pulseState.skew!==null?pulseState.skew.toFixed(0):null, color:()=>{ const s=pulseState.skew; return s<120?'#22c55e':s>145?'#ef4444':'#94a3b8'; }, interpret:()=>{ const s=pulseState.skew; return s<120?'Low SKEW = market NOT pricing further tail risk. Fear exhausting — contrarian bullish.':s>145?'High SKEW — significant tail risk priced. Market expects more downside.':'Normal tail risk pricing.'; }},
-  // ===== CLUSTER C — Flow / Positioning (weight 0.25) =====
+  // ===== CLUSTER C — Flow / Positioning (weight 0.21) =====
   {id:'spyVolSpike', cluster:'C', name:'SPY Volume vs 20d Avg', type:'auto', threshold:'≥ 2.0x', score:()=>{ if(!pulseState.spyVol||!pulseState.spy20dAvgVol)return 0; const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=3?1:r>=2?0.75:r>=1.5?0.25:0; }, reading:()=>pulseState.spyVol&&pulseState.spy20dAvgVol?(pulseState.spyVol/pulseState.spy20dAvgVol).toFixed(1)+'x':null, color:()=>{ const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=2.5?'#ef4444':r>=1.8?'#f97316':r>=1.3?'#f59e0b':'#22c55e'; }, interpret:()=>{ const r=pulseState.spyVol/pulseState.spy20dAvgVol; return r>=2.5?'CAPITULATION VOLUME — Coulling accumulation signal':r>=1.8?'High volume — watch for narrowing spread':r>=1.3?'Above average — some institutional activity':'Normal volume — no panic selling'; }},
   {id:'putcall', cluster:'C', name:'Put/Call Ratio', type:'manual', threshold:'≥ 1.2', score:()=>{ const v=pulseState.putCallRatio; return v!==null&&v>=1.3?1:v!==null&&v>=1.1?0.75:v!==null&&v>=0.95?0.25:0; }, reading:()=>pulseState.putCallRatio, color:()=>{ const v=pulseState.putCallRatio; return v>=1.2?'#ef4444':v>=1.0?'#f97316':v>=0.8?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.putCallRatio; return v>=1.2?'Heavy put buying — maximum fear hedging':v>=1.0?'Elevated hedging activity':'Normal or low hedging'; }},
   {id:'naaim', cluster:'C', name:'NAAIM Exposure Index', type:'auto', threshold:'≤ 40', score:()=>{ const v=pulseState.naaimExposure; return v!==null&&v<=25?1:v!==null&&v<=40?0.75:v!==null&&v<=60?0.25:0; }, reading:()=>pulseState.naaimExposure, color:()=>{ const v=pulseState.naaimExposure; return v<=30?'#ef4444':v<=50?'#f97316':v<=70?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.naaimExposure; return v<=30?'Fund managers fully de-risked — contrarian buy':v<=50?'Low exposure — approaching signal':'Managers still allocated — not washed out'; }},
   {id:'moneyMarket', cluster:'C', name:'Money Market Assets', type:'auto', threshold:'≥ $6.0T', score:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.5?1:v>=6.0?0.75:v>=5.5?0.25:0; }, reading:()=>pulseState.moneyMarket?'$'+parseFloat(pulseState.moneyMarket).toFixed(1)+'T':null, color:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.0?'#ef4444':v>=5.5?'#f97316':'#22c55e'; }, interpret:()=>{ const v=parseFloat(pulseState.moneyMarket); return v>=6.0?'Cash flood — retail hiding in money markets, dry powder for eventual return':v>=5.5?'Elevated cash on sidelines':'Normal cash levels — no panic hoarding'; }},
   {id:'breadth200', cluster:'C', name:'Breadth — % S&P > 200-DMA', type:'auto', threshold:'≤ 30%', score:()=>{ const v=pulseState.pctAbove200dma; return v!==null&&v<=20?1:v!==null&&v<=30?0.75:v!==null&&v<=40?0.25:0; }, reading:()=>pulseState.pctAbove200dma!==null?pulseState.pctAbove200dma+'%':null, color:()=>{ const v=pulseState.pctAbove200dma; return v===null?'#94a3b8':v<=20?'#ef4444':v<=30?'#f97316':v<=40?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.pctAbove200dma; return v===null?'No breadth data':v<=20?'WASHOUT — <20% above 200-DMA marked the 2011, 2020 and 2022 lows':v<=30?'Deep breadth damage — washout forming':v<=40?'Breadth weak — internals deteriorating':'Breadth healthy — no internal washout'; }},
-  // ===== CLUSTER D — Credit / Macro (weight 0.20) =====
+  // ===== CLUSTER D — Credit / Macro (weight 0.17) =====
   {id:'nfci', cluster:'D', name:'Chicago Fed NFCI', type:'auto', threshold:'> 0 (tightening)', score:()=>{ const v=pulseState.nfci; return v!==null&&v>=0.5?1:v!==null&&v>=0.1?0.75:v!==null&&v>=0?0.25:0; }, reading:()=>pulseState.nfci!==null?pulseState.nfci.toFixed(2):null, color:()=>{ const v=pulseState.nfci; return v>=0.5?'#ef4444':v>=0.1?'#f97316':v>=0?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.nfci; const d=pulseState.nfciPrev!==undefined?(v>pulseState.nfciPrev?' ↑ tightening':' ↓ loosening'):''; return v>=0.5?'TIGHT'+d+' — credit stress. Above 0.5 = recession proximity.':v>=0.1?'Slightly tight'+d+' — watch for further tightening.':v>=0?'Near neutral'+d:'Loose'+d+' — accommodative.'; }},
   {id:'hySpreads', cluster:'D', name:'HY Credit Spreads', type:'auto', threshold:'≥ 500 bps', score:()=>{ const v=pulseState.hySpreads; return v!==null&&v>=600?1:v!==null&&v>=500?0.75:v!==null&&v>=400?0.25:0; }, reading:()=>pulseState.hySpreads!==null?Math.round(pulseState.hySpreads)+' bps':null, color:()=>{ const v=pulseState.hySpreads; return v>=500?'#ef4444':v>=400?'#f97316':v>=350?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=pulseState.hySpreads; return v>=500?'CREDIT STRESS — real fear in bond markets':v>=400?'Widening — credit market worried':'Spreads contained — no panic in credit'; }},
   {id:'igSpreads', cluster:'D', name:'IG Credit Spreads', type:'auto', threshold:'≥ 150 bps', score:()=>{ const v=parseFloat(pulseState.igSpreads); return v>=200?1:v>=150?0.75:v>=120?0.25:0; }, reading:()=>pulseState.igSpreads?Math.round(parseFloat(pulseState.igSpreads))+' bps':null, color:()=>{ const v=parseFloat(pulseState.igSpreads); return v>=150?'#ef4444':v>=120?'#f97316':v>=100?'#f59e0b':'#22c55e'; }, interpret:()=>{ const v=parseFloat(pulseState.igSpreads); return v>=150?'IG widening — investment grade stress':v>=120?'IG spreads elevated — credit markets cautious':'IG spreads contained — no systemic stress'; }},
@@ -2661,12 +2762,36 @@ const signals = [
     color:()=>{ const c=pulseState.polyIranCeasefire?.pct, dd=pulseState.spyPctFromATH; if(c==null||dd==null) return '#94a3b8'; if(c>=60&&dd>=6) return '#22c55e'; if(c>=45&&dd>=8) return '#4ade80'; if(c>=35&&dd>=12) return '#f59e0b'; return '#94a3b8'; },
     interpret:()=>{ const c=pulseState.polyIranCeasefire?.pct, dd=pulseState.spyPctFromATH; if(c==null) return 'No active conflict-resolution market'; if(dd==null) return 'No drawdown data'; if(c>=60&&dd>=6) return '⚡ RESOLUTION IMMINENT — crowd prices ceasefire as likely while SPY still discounted. The gap IS the trade.'; if(c>=45&&dd>=8) return 'Resolution odds rising, price hasn\'t repriced — asymmetric geopolitical entry.'; if(c>=35&&dd>=12) return 'Deep discount with resolution becoming plausible — early-stage catalyst.'; return dd<6?'No meaningful discount — catalyst irrelevant at these prices':'Odds too low — resolution not yet priced as likely'; }
   },
+  // ===== CLUSTER E — Exhaustion (weight 0.15, top-2 average) =====
+  // Each reads a 10-session memory so the washout still counts during the bounce that confirms it.
+  {id:'spyBelow200', cluster:'E', name:'SPY vs 200-DMA (10d deepest)', type:'auto', threshold:'≥ 8% below',
+    score:()=>{ const d=pulseState.spyPct200Min10; if(d==null) return 0; return d<=-12?1:d<=-8?0.75:d<=-5?0.4:d<=-3?0.15:0; },
+    reading:()=>{ const d=pulseState.spyPct200Min10; if(d==null) return null; const n=pulseState.spyPct200; return (d>0?'+':'')+d.toFixed(1)+'%'+(n!=null?' (now '+(n>0?'+':'')+n.toFixed(1)+'%)':''); },
+    color:()=>{ const d=pulseState.spyPct200Min10; return d<=-8?'#ef4444':d<=-5?'#f97316':d<=-3?'#f59e0b':'#22c55e'; },
+    interpret:()=>{ const d=pulseState.spyPct200Min10; const m=pulseState.spy200dma?' (200-DMA $'+pulseState.spy200dma.toFixed(0)+')':''; return d<=-8?'DEEPLY STRETCHED below the 200-DMA'+m+' — historically the strongest depth signal':d<=-5?'Stretched below the 200-DMA'+m:d<=-3?'Modestly below the 200-DMA'+m:'Not stretched — price near or above the 200-DMA'+m; }},
+  {id:'spyRsiDepth', cluster:'E', name:'SPY Daily RSI(14) (10d low)', type:'auto', threshold:'≤ 25',
+    score:()=>{ const r=pulseState.spyRsiMin10; if(r==null) return 0; return r<=20?1:r<=25?0.75:r<=30?0.4:r<=35?0.15:0; },
+    reading:()=>{ const r=pulseState.spyRsiMin10; if(r==null) return null; const n=pulseState.spyRsi14; return r.toFixed(0)+(n!=null?' (now '+n.toFixed(0)+')':''); },
+    color:()=>{ const r=pulseState.spyRsiMin10; return r<=25?'#ef4444':r<=30?'#f97316':r<=35?'#f59e0b':'#22c55e'; },
+    interpret:()=>{ const r=pulseState.spyRsiMin10; return r<=20?'EXTREME WASHOUT — RSI ≤20 seen at Dec 2018, Aug 2011, Aug 2015 lows':r<=25?'Deep oversold washout':r<=30?'Oversold':r<=35?'Approaching oversold':'Not oversold'; }},
+  {id:'vixDecay', cluster:'E', name:'VIX Decay From Spike', type:'auto', threshold:'−30% from ≥28 peak',
+    score:()=>{ const v=pulseState.vixDecay; if(!v||v.peak<28) return 0; return v.pct>=30?1:v.pct>=20?0.6:v.pct>=10?0.25:0; },
+    reading:()=>{ const v=pulseState.vixDecay; return v&&v.peak>=28?'−'+v.pct.toFixed(0)+'% from '+v.peak.toFixed(1):null; },
+    color:()=>{ const v=pulseState.vixDecay; return v&&v.peak>=28&&v.pct>=30?'#22c55e':v&&v.peak>=28&&v.pct>=10?'#f59e0b':'#94a3b8'; },
+    interpret:()=>{ const v=pulseState.vixDecay; if(!v||v.peak<28) return 'No VIX spike ≥28 in the last 10 sessions'; return v.pct>=30?'FEAR EXHAUSTING — VIX down '+v.pct.toFixed(0)+'% from its '+v.peakDate+' peak':'VIX still near its '+v.peakDate+' spike — fear not yet unwinding'; }},
+  {id:'capitulationBottom', cluster:'E', name:'Capitulation Volume ★★', type:'auto', threshold:'Vol ≥2× + confirmations',
+    score:()=>{ try{ return capitulationState().score/1.5; }catch(e){ return 0; } },
+    reading:()=>{ try{ const c=capitulationState(); return c.volRatio!=null?(c.volRatio.toFixed(1)+'× · '+c.confirms+'/4'):null; }catch(e){ return null; } },
+    color:()=>{ try{ const c=capitulationState(); return c.score>=1.2?'#22c55e':c.score>=0.6?'#4ade80':c.volFired?'#f59e0b':'#94a3b8'; }catch(e){ return '#94a3b8'; } },
+    interpret:()=>{ try{ const c=capitulationState(); if(!c.volFired) return 'No capitulation volume — no selling climax yet'; if(c.confirms===0) return 'High volume but no fear/oversold confirmation — may be distribution, not a selling climax'; const lvl=c.volGen?'GENERATIONAL volume':'Capitulation volume'; return '🔊 '+lvl+' ('+c.volRatio.toFixed(1)+'× avg on '+c.volSrc+') + '+c.confirms+'/4 confirmations — selling-climax bottom, contrarian buy zone'; }catch(e){ return 'No data'; } }
+  },
 ];
 
 // Manual input fields config — only metrics that contribute to Buy rating and may need manual override
 const manualFields = [
   {id:'cnnFG',label:'CNN Fear & Greed (0-100)',placeholder:'e.g. 27',src:'Auto-fetched — manual override only'},
   {id:'putCallRatio',label:'Put/Call Ratio (CBOE)',placeholder:'e.g. 1.25',src:'cboe.com/data/market-statistics'},
+  {id:'pctAbove200dma',label:'% Stocks > 200-DMA (breadth)',placeholder:'e.g. 32',src:'Auto-fetched (often unavailable) — barchart.com $SPXA200R'},
 ];
 
 // Direction-aware detection — tracks last 5 values per indicator
@@ -2774,19 +2899,14 @@ function recalcScore(){
     if(el&&el.value)pulseState[f.id]=parseFloat(el.value);
   });
 
-  // Cluster-based aggregation: take max signal per cluster, then weight
-  const clusterMax={A:0, B:0, C:0, D:0};
+  // Cluster-based aggregation (shared helper): max per cluster A–D, top-2 average for E
+  if(typeof refreshHistoryMetrics==='function') refreshHistoryMetrics();
+  const clusterMax=computeClusterMax();
   let active=0;
-  signals.forEach(s=>{
-    const sc=Math.min(1, s.score()); // cap at 1.0
-    if(sc>0) active++;
-    const cl=s.cluster;
-    if(cl && clusterMax[cl]!==undefined && sc>clusterMax[cl]) clusterMax[cl]=sc;
-  });
+  signals.forEach(s=>{ try{ if(Math.min(1,s.score())>0) active++; }catch(e){} });
 
   // Weighted score — uses adaptive cluster weights when ≥3 resolved D+10 outcomes exist
-  const _cw=_clusterWeights();
-  const rawScore=clusterMax.A*_cw.A + clusterMax.B*_cw.B + clusterMax.C*_cw.C + clusterMax.D*_cw.D;
+  const rawScore=rawClusterScore(clusterMax);
   // Contrarian headline boost: +0.5 or +1.0 when Groq detects >40%/>60% contrarian headlines
   const boost=pulseState.contrarianBoost||0;
   // Triple Confluence bonus — uncapped signal, added directly (max +2.0)
@@ -2821,10 +2941,10 @@ function recalcScore(){
   pulseState.scoreVelBoost=velBoost;
   pulseState.scoreBoost=boost;
   pulseState.scoreFtMult=ftMult;
-  // BUY gate: A + B + (C or D) must all be > 0.5
-  const buyGate=clusterMax.A>0.5 && clusterMax.B>0.5 && (clusterMax.C>0.5||clusterMax.D>0.5);
+  // BUY gate: A + B + (C or D or E) must all be > 0.5
+  const buyGate=buyGateOpen(clusterMax);
   pulseState.scoreBuyGate=buyGate;
-  const activeClusters=['A','B','C','D'].filter(c=>clusterMax[c]>0.5).length;
+  const activeClusters=CLUSTERS.filter(c=>clusterMax[c]>0.5).length;
   const pct=Math.min(100,total*10);
 
   const scoreEl=document.getElementById('contrarian-score');
@@ -2839,12 +2959,12 @@ function recalcScore(){
 
   // Update cluster status row with colored badges (dimmed if inactive)
   if(clusterStatusEl){
-    const badges=['A','B','C','D'].map(c=>`<span class="cluster-badge cluster-${c}" style="opacity:${clusterMax[c]>0.5?1:0.25}">${c}</span>`).join('');
+    const badges=CLUSTERS.map(c=>`<span class="cluster-badge cluster-${c}" style="opacity:${clusterMax[c]>0.5?1:0.25}">${c}</span>`).join('');
     const boostNote=boost>0?` &nbsp;<span style="color:#a855f7;font-size:9px">+${boost.toFixed(1)} AI boost (${pulseState.contrarianPct}% contrarian)</span>`:'';
     const m2Note=pulseState.m2YoY!==null?` &nbsp;<span style="font-size:9px;color:${m2Mult>=1.2?'#22c55e':m2Mult>=1.0?'#94a3b8':m2Mult>=0.8?'#f59e0b':'#ef4444'}">M2 ×${m2Mult.toFixed(2)} (${pulseState.m2YoY>=0?'+':''}${pulseState.m2YoY?.toFixed(1)}% YoY)</span>`:'';
     const geoNote=geoBonus>0?` &nbsp;<span style="color:#22d3ee;font-size:9px">+${geoBonus.toFixed(1)} resolution catalyst</span>`:'';
     const bsNote=bsBonus>0?` &nbsp;<span style="color:#22c55e;font-size:9px">+${bsBonus.toFixed(1)} bottom-state</span>`:'';
-    clusterStatusEl.innerHTML=`${activeClusters}/4 clusters active &nbsp;${badges}${boostNote}${m2Note}${geoNote}${bsNote}`;
+    clusterStatusEl.innerHTML=`${activeClusters}/5 clusters active &nbsp;${badges}${boostNote}${m2Note}${geoNote}${bsNote}`;
   }
 
   // Regime-adjusted thresholds
@@ -3001,7 +3121,7 @@ function updateActionCard(){
 
   // Read from recalcScore() — single source of truth
   const total=pulseState.score||0;
-  const clusterMax=pulseState.scoreClusterMax||{A:0,B:0,C:0,D:0};
+  const clusterMax=pulseState.scoreClusterMax||{A:0,B:0,C:0,D:0,E:0};
   const buyGate=pulseState.scoreBuyGate||false;
   const boost=pulseState.scoreBoost||0;
   const regKey=classifyRegime();
@@ -3019,7 +3139,7 @@ function updateActionCard(){
   el.className='action-card '+(total>=7?'score-high':total>=4?'score-mid':'score-low');
 
   // CLUSTER BREAKDOWN
-  const clusterNames={A:'Fear',B:'Vol',C:'Flow',D:'Credit'};
+  const clusterNames=CLUSTER_NAMES;
   const pipHTML=Object.entries(clusterNames).map(([k,name])=>{
     const on=clusterMax[k]>0.5;
     return `<span class="ac-cluster-pip ${on?'ac-pip-on':'ac-pip-off'}">${on?'✓':'✗'} ${name} <span style="font-size:9px;opacity:0.7">${(clusterMax[k]*100).toFixed(0)}%</span></span>`;
@@ -3091,7 +3211,7 @@ function updateActionCard(){
   signals.forEach(s=>{
     const sc=Math.min(1,s.score());
     if(sc>=0.75) return;
-    const clusterWeight={A:0.20,B:0.35,C:0.25,D:0.20}[s.cluster]||0;
+    const clusterWeight=_clusterWeights()[s.cluster]||0;
     const marginalGain=(1.0-sc)*clusterWeight*10;
     candidates.push({id:s.id,name:s.name,cluster:s.cluster,sc,marginalGain,thresh:s.threshold});
   });
@@ -3139,7 +3259,7 @@ function updateActionCard(){
     const entry=pulseState.spyPrice;
     const stopPct=0.06;
     const stop=entry*(1-stopPct);
-    const ath=698; // SPY ATH used across the app
+    const ath=spyATH(); // dynamic SPY ATH (daily history)
     const target1=Math.max(ath,entry*1.10);
     const target2=entry*1.18;
     const rr1=((target1-entry)/(entry-stop)).toFixed(1);
@@ -3428,39 +3548,266 @@ async function yahooChart(ticker,range='1mo',interval='1d'){
   return {ok:false};
 }
 
-// Fetches full daily OHLCV time series from Yahoo Finance
-async function fetchYahooHistory(ticker, range){
+// Fetches a full daily OHLCV series from Yahoo Finance. query: 'range=2y' or 'period1=…&period2=…'
+async function fetchYahooDaily(ticker, query){
   const yHosts=['query1.finance.yahoo.com','query2.finance.yahoo.com'];
   const n=PROXIES.length;
   const allIdx=Array.from({length:n},(_,i)=>i);
   const order=workingProxy>=0?[workingProxy,...allIdx.filter(i=>i!==workingProxy)]:allIdx;
   for(const pi of order){
     for(const host of yHosts){
-      const baseUrl=`https://${host}/v8/finance/chart/${ticker}?range=${range}&interval=1d`;
+      const baseUrl=`https://${host}/v8/finance/chart/${ticker}?${query}&interval=1d`;
       try{
-        const r=await fetchWithTimeout(PROXIES[pi](baseUrl),12000);
+        const r=await fetchWithTimeout(PROXIES[pi](baseUrl),15000);
         if(!r.ok) continue;
         const d=await r.json();
         if(!d.chart||!d.chart.result) continue;
         const res=d.chart.result[0];
-        const ts=res.timestamp;
+        const ts=res.timestamp||[];
         const q=res.indicators.quote[0];
-        const closes=q.close, volumes=q.volume;
-        const dates=[],prices=[],vols=[];
+        const out={ok:true,t:[],o:[],h:[],l:[],c:[],v:[]};
         for(let i=0;i<ts.length;i++){
-          if(closes[i]!==null&&closes[i]!==undefined){
-            dates.push(ts[i]);
-            prices.push(closes[i]);
-            vols.push(volumes?volumes[i]:null);
-          }
+          if(q.close[i]==null) continue;
+          out.t.push(ts[i]); out.c.push(q.close[i]);
+          out.o.push(q.open?.[i]??q.close[i]); out.h.push(q.high?.[i]??q.close[i]);
+          out.l.push(q.low?.[i]??q.close[i]); out.v.push(q.volume?.[i]??null);
         }
-        if(!dates.length) continue;
+        if(!out.t.length) continue;
         workingProxy=pi;
-        return {ok:true, dates, prices, vols};
+        return out;
       }catch(e){ continue; }
     }
   }
-  return {ok:false, dates:[], prices:[], vols:[]};
+  return {ok:false,t:[],o:[],h:[],l:[],c:[],v:[]};
+}
+
+// Back-compat wrapper used by the History tab
+async function fetchYahooHistory(ticker, range){
+  const r=await fetchYahooDaily(ticker,'range='+range);
+  return r.ok?{ok:true,dates:r.t,prices:r.c,vols:r.v}:{ok:false,dates:[],prices:[],vols:[]};
+}
+
+// ===== DAILY HISTORY CACHE (2y SPY + VIX) =====
+// One fetch per hour feeds the Exhaustion cluster, the dynamic ATH / 200-DMA and the
+// Bottom Checklist — so they no longer depend on which days the page happened to be open.
+const DH_KEY='btf-daily-hist', DH_TTL=60*60*1000;
+let dailyHist=null, _dhLoading=null, _hmMemo='';
+const etDate=ts=>new Date(ts*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const etLabel=ds=>{ const [y,m,d]=ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
+function etNowParts(){
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const g=k=>p.find(x=>x.type===k)?.value;
+  return { date:`${g('year')}-${g('month')}-${g('day')}`, wd:g('weekday'), mins:(parseInt(g('hour'))%24)*60+parseInt(g('minute')) };
+}
+// True while today's daily bar is still forming (regular session, weekday)
+function sessionOpenNow(){ const n=etNowParts(); return !['Sat','Sun'].includes(n.wd) && n.mins>=570 && n.mins<960; }
+
+function loadDailyHistCache(){
+  if(dailyHist) return dailyHist;
+  try{ const s=JSON.parse(localStorage.getItem(DH_KEY)||'null'); if(s&&s.spy&&s.vix&&s.spy.c&&s.spy.c.length) dailyHist=s; }catch(e){}
+  return dailyHist;
+}
+async function refreshDailyHistory(force){
+  loadDailyHistCache();
+  if(!force && dailyHist && Date.now()-dailyHist.ts<DH_TTL) return dailyHist;
+  if(_dhLoading) return _dhLoading;
+  _dhLoading=(async()=>{
+    const [spy,vix]=await Promise.all([fetchYahooDaily('SPY','range=2y'),fetchYahooDaily('%5EVIX','range=2y')]);
+    if(spy.ok&&vix.ok&&spy.c.length>220){
+      const r2=a=>a.map(x=>x==null?null:Math.round(x*100)/100);
+      dailyHist={ts:Date.now(),
+        spy:{d:spy.t.map(etDate),c:r2(spy.c),h:r2(spy.h),l:r2(spy.l),v:spy.v},
+        vix:{d:vix.t.map(etDate),c:r2(vix.c)}};
+      try{ localStorage.setItem(DH_KEY,JSON.stringify(dailyHist)); }catch(e){}
+      _hmMemo='';
+    }
+    _dhLoading=null;
+    return dailyHist;
+  })();
+  return _dhLoading;
+}
+
+// ===== SHARED EXHAUSTION MATH (live signals + past-lows replay use the same code) =====
+function wilderRSI(c,n=14){
+  const out=Array(c.length).fill(null); if(c.length<=n) return out;
+  let ag=0,al=0;
+  for(let i=1;i<=n;i++){ const d=c[i]-c[i-1]; ag+=Math.max(d,0)/n; al+=Math.max(-d,0)/n; }
+  out[n]=al===0?100:100-100/(1+ag/al);
+  for(let i=n+1;i<c.length;i++){ const d=c[i]-c[i-1]; ag=(ag*(n-1)+Math.max(d,0))/n; al=(al*(n-1)+Math.max(-d,0))/n; out[i]=al===0?100:100-100/(1+ag/al); }
+  return out;
+}
+function rollingSMA(c,n){
+  const out=Array(c.length).fill(null); let s=0;
+  for(let i=0;i<c.length;i++){ s+=c[i]; if(i>=n) s-=c[i-n]; if(i>=n-1) out[i]=s/n; }
+  return out;
+}
+const scoreBelow200 = d => d==null?0 : d<=-12?1 : d<=-8?0.75 : d<=-5?0.4 : d<=-3?0.15 : 0;
+const scoreRsiDepth = r => r==null?0 : r<=20?1 : r<=25?0.75 : r<=30?0.4 : r<=35?0.15 : 0;
+const scoreVixDecay = (peak,pct) => (!peak||peak<28)?0 : pct>=30?1 : pct>=20?0.6 : pct>=10?0.25 : 0;
+// Per-bar exhaustion metrics with a 10-session memory. ser: {d,c,l,v,vix} aligned arrays.
+function exhaustionAt(ser,i,pre){
+  const lo=Math.max(0,i-9);
+  let pct200Min=null, rsiMin=null, vixPeak=0, vixPeakI=i, capRatio=null, capI=null;
+  for(let j=lo;j<=i;j++){
+    if(pre.sma200[j]){ const p=(ser.c[j]/pre.sma200[j]-1)*100; if(pct200Min==null||p<pct200Min) pct200Min=p; }
+    if(pre.rsi[j]!=null && (rsiMin==null||pre.rsi[j]<rsiMin)) rsiMin=pre.rsi[j];
+    if(ser.vix[j]!=null && ser.vix[j]>vixPeak){ vixPeak=ser.vix[j]; vixPeakI=j; }
+    if(j>0 && ser.c[j]<ser.c[j-1] && ser.v[j] && pre.avgVol20[j]){ const r=ser.v[j]/pre.avgVol20[j]; if(capRatio==null||r>capRatio){ capRatio=r; capI=j; } }
+  }
+  const vixNow=ser.vix[i];
+  const vixDecayPct=vixPeak&&vixNow!=null?Math.max(0,(vixPeak-vixNow)/vixPeak*100):0;
+  return { pct200Min, rsiMin, vixPeak, vixPeakI, vixDecayPct, capRatio, capI,
+           pct200Now: pre.sma200[i]?(ser.c[i]/pre.sma200[i]-1)*100:null, rsiNow: pre.rsi[i] };
+}
+function prepSeries(ser){
+  const avgVol20=ser.v.map((_,i)=>{ if(i<20) return null; let s=0,n=0; for(let j=i-20;j<i;j++) if(ser.v[j]){ s+=ser.v[j]; n++; } return n>=15?s/n:null; });
+  return { sma200: rollingSMA(ser.c,200), rsi: wilderRSI(ser.c,14), avgVol20 };
+}
+// Replay-side Exhaustion cluster score (live uses the signals; fear/breadth confirmations unknown historically)
+function exhaustionScoreFromMetrics(m){
+  let cap=0;
+  if(m.capRatio!=null && m.capRatio>=1.8){
+    const confirms=(m.rsiMin!=null&&m.rsiMin<=32?1:0)+(m.vixPeak>=32?1:0);
+    if(confirms){ const base=m.capRatio>=3?0.9:m.capRatio>=2.5?0.7:m.capRatio>=2?0.5:0.35; cap=Math.min(1.5,base+confirms*0.28)/1.5; }
+  }
+  const parts=[scoreBelow200(m.pct200Min),scoreRsiDepth(m.rsiMin),scoreVixDecay(m.vixPeak,m.vixDecayPct),cap].sort((a,b)=>b-a);
+  return (parts[0]+parts[1])/2;
+}
+
+// Merges the cached history with live quotes, then sets the pulseState fields the
+// Exhaustion signals, dynamic anchors and Bottom Checklist read. Cheap & memoized.
+function refreshHistoryMetrics(){
+  const h=loadDailyHistCache(); if(!h) return;
+  const key=h.ts+'|'+pulseState.spyPrice+'|'+pulseState.vix;
+  if(key===_hmMemo) return; _hmMemo=key;
+  // Align SPY and VIX by date
+  const vixBy={}; h.vix.d.forEach((d,i)=>vixBy[d]=h.vix.c[i]);
+  const ser={d:[],c:[],l:[],h:[],v:[],vix:[]};
+  h.spy.d.forEach((d,i)=>{ ser.d.push(d); ser.c.push(h.spy.c[i]); ser.l.push(h.spy.l[i]); ser.h.push(h.spy.h[i]); ser.v.push(h.spy.v[i]); ser.vix.push(vixBy[d]!=null?vixBy[d]:null); });
+  for(let i=1;i<ser.vix.length;i++) if(ser.vix[i]==null) ser.vix[i]=ser.vix[i-1];
+  // Splice live quotes into today's bar
+  const today=etNowParts().date, last=ser.d.length-1;
+  if(last>=0 && ser.d[last]===today){
+    if(pulseState.spyPrice){ ser.c[last]=pulseState.spyPrice; ser.l[last]=Math.min(ser.l[last],pulseState.spyPrice); }
+    if(pulseState.vix) ser.vix[last]=pulseState.vix;
+  }
+  const pre=prepSeries(ser), i=ser.d.length-1, m=exhaustionAt(ser,i,pre);
+  // Dynamic anchors
+  const hi=Math.max(...ser.c);
+  pulseState.spyHistHigh=hi;
+  try{ const prev=parseFloat(localStorage.getItem('btf-spy-ath'))||0; if(hi>prev) localStorage.setItem('btf-spy-ath',String(hi)); }catch(e){}
+  pulseState.spy200dma=pre.sma200[i];
+  pulseState.spyPct200=m.pct200Now;
+  pulseState.spyPct200Min10=m.pct200Min;
+  pulseState.spyRsi14=m.rsiNow;
+  pulseState.spyRsiMin10=m.rsiMin;
+  pulseState.vixDecay=m.vixPeak?{peak:m.vixPeak,pct:m.vixDecayPct,peakDate:etLabel(ser.d[m.vixPeakI])}:null;
+  pulseState.capHist=m.capRatio!=null?{ratio:m.capRatio,date:etLabel(ser.d[m.capI])}:null;
+  const px=pulseState.spyPrice||ser.c[i];
+  pulseState.spyPctFromATH=spyPctFromATHFor(px);
+  pulseState.bottomChecklist=detectBottomChecklist(ser,pre);
+}
+
+// ===== FIVE SIGNS OF A BOTTOM — detector (display only, does not add to the score) =====
+// 1 Capitulation volume · 2 Fear spike · 3 Selling slows · 4 Leaders hold up · 5 Follow-through day.
+// Signs 1–4 = a bottom may be forming; sign 5 = rally confirmation. An undercut of the low resets.
+function detectBottomChecklist(ser,pre){
+  const n=ser.c.length; if(n<60) return null;
+  const partial=sessionOpenNow() && ser.d[n-1]===etNowParts().date;
+  // The low: lowest close in the last 25 sessions
+  let L=n-25; for(let j=n-25;j<n;j++) if(ser.c[j]<ser.c[L]) L=j;
+  const lowLvl=ser.l[L], since=n-1-L;
+  const peak60=Math.max(...ser.c.slice(Math.max(0,L-60),L+1));
+  const dd=(ser.c[L]/peak60-1)*100;   // pullback depth into the low
+  const ret=(a,b)=>(ser.c[a]/ser.c[b]-1)*100;
+  // 1. Capitulation: down day ≥1.8× 20d volume in the 10 sessions up to the low
+  let cap=null;
+  for(let j=Math.max(1,L-10);j<=L;j++){ if(ser.c[j]<ser.c[j-1]&&ser.v[j]&&pre.avgVol20[j]){ const r=ser.v[j]/pre.avgVol20[j]; if(!cap||r>cap.ratio) cap={ratio:r,date:ser.d[j],chg:ret(j,j-1)}; } }
+  const s1={status:cap&&cap.ratio>=1.8?'yes':cap&&cap.ratio>=1.4?'partial':'no',
+    detail:cap?`${etLabel(cap.date)}: ${cap.chg.toFixed(1)}% on ${cap.ratio.toFixed(1)}× avg volume`:'No heavy down day near the low'};
+  // 2. Fear spike: VIX peak around the low, and its 1-day jump
+  let vpk=0,vpi=L,jump=0;
+  for(let j=Math.max(1,L-10);j<=Math.min(n-1,L+2);j++){ if(ser.vix[j]>vpk){vpk=ser.vix[j];vpi=j;} if(ser.vix[j]&&ser.vix[j-1]) jump=Math.max(jump,(ser.vix[j]/ser.vix[j-1]-1)*100); }
+  const s2={status:vpk>=30?'yes':vpk>=25?'partial':'no',detail:`VIX peak ${vpk.toFixed(1)} on ${etLabel(ser.d[vpi])}, biggest 1-day jump +${jump.toFixed(0)}%`};
+  // 3. Selling slows: no new closing low for ≥3 sessions + lighter down-day volume, or a higher-low retest
+  let retest=null, bh=ser.c[L], undercut=false;
+  for(let j=L+1;j<n;j++){
+    if(ser.l[j]<lowLvl*0.999){ undercut=true; break; }
+    bh=Math.max(bh,ser.c[j]);
+    if(!retest && bh>=ser.c[L]*1.03 && ser.l[j]<=bh*0.985) retest={date:ser.d[j],low:ser.l[j]};
+  }
+  const pre5=ser.v.slice(Math.max(0,L-4),L+1).filter(Boolean);
+  const downAfter=[]; for(let j=L+1;j<n;j++) if(ser.c[j]<ser.c[j-1]&&ser.v[j]) downAfter.push(ser.v[j]);
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const volDry=pre5.length&&downAfter.length?avg(downAfter)<avg(pre5)*0.8:null;
+  const s3={status:since>=3&&!undercut&&(retest||volDry)?'yes':since>=3&&!undercut?'partial':'no',
+    detail:undercut?'Low undercut — count restarts':since<3?`Low was ${since} session${since===1?'':'s'} ago — too early`:
+      [retest?`Higher-low retest ${etLabel(retest.date)} held above $${lowLvl.toFixed(0)}`:'No retest yet',
+       volDry===null?'':volDry?'down-day volume drying up':'down-day volume still heavy'].filter(Boolean).join(' · ')};
+  // 4. Leaders hold up — filled asynchronously by checkLeadersHoldUp()
+  const lc=pulseState.leadersCheck;
+  const s4=lc&&lc.lowDate===ser.d[L]?{status:lc.pct>=60?'yes':lc.pct>=40?'partial':'no',detail:`${lc.holding}/${lc.total} refused a new low: ${lc.names.join(', ')||'none'}`}
+    :{status:'pending',detail:'Checking leaders…'};
+  // 5. Follow-through day: day ≥4 of a rally attempt, close ≥+1.25%, volume above the prior day, low not undercut
+  let s5={status:'no',detail:'No rally attempt yet'};
+  if(!undercut && since>=1){
+    let day1=-1; for(let j=L+1;j<n;j++) if(ser.c[j]>ser.c[j-1]){ day1=j; break; }
+    if(day1<0) s5.detail='Waiting for the first up day';
+    else{
+      let ftd=null;
+      for(let j=day1+3;j<n;j++){ if(ret(j,j-1)>=1.25&&ser.v[j]>ser.v[j-1]){ ftd=j; break; } }
+      const dayNum=n-day1;
+      if(ftd!==null){
+        const pend=partial&&ftd===n-1;
+        s5={status:pend?'partial':'yes',detail:`Day ${ftd-day1+1} (${etLabel(ser.d[ftd])}): +${ret(ftd,ftd-1).toFixed(2)}% on higher volume${pend?' — pending the close':''}`};
+      } else s5={status:dayNum>=4?'partial':'no',detail:`Rally attempt day ${dayNum} (began ${etLabel(ser.d[day1])}) — needs a +1.25% day on higher volume from day 4`};
+    }
+  }
+  const signs=[s1,s2,s3,s4,s5];
+  const forming=signs.slice(0,4).filter(s=>s.status==='yes').length;
+  return {lowDate:ser.d[L],lowClose:ser.c[L],lowLvl,since,undercut,dd,active:dd<=-5,signs,forming,confirmed:s5.status==='yes',partial};
+}
+
+// Sign 4: did breadth / leader tickers refuse to make a new low when SPY did?
+const LEADERS_KEY='btf-leaders-list', LEADERS_CACHE='btf-leaders-check';
+function leadersList(){
+  try{ const l=JSON.parse(localStorage.getItem(LEADERS_KEY)||'null'); if(Array.isArray(l)&&l.length) return l; }catch(e){}
+  return ['RSP','IWM','XLF','XLV','XLI','XLY'];
+}
+async function checkLeadersHoldUp(force){
+  const bc=pulseState.bottomChecklist; if(!bc) return;
+  try{ const c=JSON.parse(localStorage.getItem(LEADERS_CACHE)||'null');
+    if(!force&&c&&c.lowDate===bc.lowDate&&Date.now()-c.ts<DH_TTL&&c.list===leadersList().join(',')){ pulseState.leadersCheck=c; return; } }catch(e){}
+  const list=leadersList(), names=[]; let holding=0,total=0;
+  const res=await Promise.all(list.map(t=>fetchYahooDaily(encodeURIComponent(t),'range=6mo')));
+  res.forEach((r,k)=>{
+    if(!r.ok) return;
+    const d=r.t.map(etDate), Li=d.indexOf(bc.lowDate); if(Li<30) return;
+    total++;
+    const around=Math.min(...r.c.slice(Math.max(0,Li-3),Math.min(r.c.length,Li+4)));
+    const prior=Math.min(...r.c.slice(Li-30,Li-3));
+    if(around>prior){ holding++; names.push(list[k]); }
+  });
+  if(!total) return;
+  pulseState.leadersCheck={lowDate:bc.lowDate,holding,total,pct:holding/total*100,names,ts:Date.now(),list:list.join(',')};
+  try{ localStorage.setItem(LEADERS_CACHE,JSON.stringify(pulseState.leadersCheck)); }catch(e){}
+  _hmMemo='';
+}
+function editLeadersList(){
+  const cur=leadersList().join(', ');
+  const v=prompt('Leaders / breadth tickers to check (comma-separated Yahoo symbols):',cur);
+  if(v===null) return;
+  const l=v.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean).slice(0,12);
+  try{ localStorage.setItem(LEADERS_KEY,JSON.stringify(l)); }catch(e){}
+  checkLeadersHoldUp(true).then(()=>{ recalcScore(); propagateData(); });
+}
+// Fetch history → recompute metrics → refresh leaders → re-render. Safe to call often.
+async function updateHistoryLayer(force){
+  await refreshDailyHistory(force);
+  _hmMemo=''; refreshHistoryMetrics();
+  try{ await checkLeadersHoldUp(false); }catch(e){}
+  _hmMemo=''; refreshHistoryMetrics();
+  try{ recalcScore(); propagateData(); }catch(e){ console.error('[history] re-render:',e); }
 }
 
 // Compute contrarian score for a historical data point (mirrors live signal set)
@@ -3510,7 +3857,7 @@ async function fetchAndRenderHistory(range){
     fngByDate[new Date(parseInt(d.timestamp)*1000).toISOString().split('T')[0]]=parseInt(d.value);
   });
 
-  const SPY_ATH=698; // SPY all-time high reference
+  let runHigh=0; // rolling high within the loaded window
   const timeSeries=[];
   for(let i=0;i<spyH.dates.length;i++){
     const dk=dateKey(spyH.dates[i]);
@@ -3520,7 +3867,8 @@ async function fetchAndRenderHistory(range){
     const slice20=spyH.vols.slice(Math.max(0,i-20),i).filter(v=>v);
     const avg20=slice20.length?slice20.reduce((a,b)=>a+b,0)/slice20.length:null;
     const spyVolRatio=avg20&&vol?vol/avg20:null;
-    const spyPctFromATH=spy?(SPY_ATH-spy)/SPY_ATH*100:null;
+    if(spy&&spy>runHigh) runHigh=spy;
+    const spyPctFromATH=spy?(runHigh-spy)/runHigh*100:null;
     const vix=vixByDate[dk]||null;
     const vix3m=vix3mByDate[dk]||null;
     const vixRatio=vix&&vix3m?vix/vix3m:null;
@@ -3721,7 +4069,6 @@ async function fetchLightData(){
   const status=document.getElementById('fetch-status');
   if(status) status.textContent='Auto-refreshing prices...';
   const _preSnap=prevFetchSnapshot;
-  const SPY_ATH=698;
 
   // Parallel: Crypto F&G, BTC, Yahoo tickers, Polymarket
   const [_cfR,_btcR,_spyR,_vixR,_qqqR,_iwmR,_oilR,_tnxR,_goldR,_spxaR,_vix3mR,_skewR,_pmCeaseR,_pmRecR,_spyWR,_esR,_nqR,_qqqWR,_iwmWR,_esWR,_nqWR]=
@@ -3766,7 +4113,7 @@ async function fetchLightData(){
   if(spyD.ok){
     pulseState.spyPrice=spyD.price; pulseState.spyPrevClose=spyD.prevClose;
     pulseState.spyVol=spyD.volume; pulseState.spy20dAvgVol=spyD.avg20Vol;
-    pulseState.spyPctFromATH=((SPY_ATH-spyD.price)/SPY_ATH)*100;
+    pulseState.spyPctFromATH=spyPctFromATHFor(spyD.price);
     pulseState.spyDate=spyD.dateStr;
     pulseState.spyChange=spyD.prevClose?((spyD.price-spyD.prevClose)/spyD.prevClose*100):null;
     pulseState.spySpark=spyD.allCloses.slice(-20);
@@ -3961,6 +4308,7 @@ async function fetchLightData(){
   snapshotPrevious(_postSnap);
 
   isFetching=false;
+  updateHistoryLayer(false).catch(()=>{});
 }
 
 // Persist API keys to localStorage
@@ -3983,7 +4331,6 @@ async function fetchAllData(){
   btn.style.opacity='0.5';btn.textContent='⟳ Fetching...';
   status.textContent='Connecting to free APIs...';
   const log=[];
-  const SPY_ATH=698;
   // Capture pre-fetch state so we can diff after
   const _preSnap=prevFetchSnapshot;
   // yahooChart is defined at outer scope — shared with fetchLightData
@@ -4043,7 +4390,7 @@ async function fetchAllData(){
     pulseState.spyPrevClose=spyData.prevClose;
     pulseState.spyVol=spyData.volume;
     pulseState.spy20dAvgVol=spyData.avg20Vol;
-    pulseState.spyPctFromATH=((SPY_ATH-spyData.price)/SPY_ATH)*100;
+    pulseState.spyPctFromATH=spyPctFromATHFor(spyData.price);
     pulseState.spyDate=spyData.dateStr;
     pulseState.spyChange=spyData.prevClose?((spyData.price-spyData.prevClose)/spyData.prevClose*100):null;
     pulseState.spySpark=spyData.allCloses.slice(-20);
@@ -4252,7 +4599,7 @@ async function fetchAllData(){
         // Override previous close with real-time during market hours
         if(Math.abs(qD.c-pulseState.spyPrice)>0.5){
           pulseState.spyPrice=qD.c;
-          pulseState.spyPctFromATH=((698-qD.c)/698)*100;
+          pulseState.spyPctFromATH=spyPctFromATHFor(qD.c);
         }
       }
       // Also get market sentiment
@@ -4669,6 +5016,8 @@ async function fetchAllData(){
   // Fetch headlines for conflict phase detection (async, non-blocking)
   fetchConflictHeadlines().catch(()=>{});
   isFetching=false;
+  // Daily history (hourly TTL) → Exhaustion cluster, dynamic ATH/200-DMA, Bottom Checklist
+  updateHistoryLayer(false).catch(()=>{});
 }
 
 // ===== WHAT CHANGED =====
@@ -5262,6 +5611,9 @@ function propagateData(){
   if(typeof renderBottomConfirmation==='function') renderBottomConfirmation();
   if(typeof renderBottomState==='function') renderBottomState();
   if(typeof renderConvictionMeter==='function') renderConvictionMeter();
+  if(typeof renderCapitulationTimer==='function') renderCapitulationTimer();
+  if(typeof renderBottomChecklist==='function') renderBottomChecklist();
+  if(typeof renderReplayPanel==='function') renderReplayPanel();
   if(typeof renderCrossInstrumentMatrix==='function') renderCrossInstrumentMatrix();
 }
 
@@ -5467,8 +5819,8 @@ function updateShortTermSignals() {
     const pctFromATH = p.spyPctFromATH;
 
     // 200-DMA break
-    if(spy && spy < 658) {
-      momSignals.push({icon:'⚠️',label:'Below 200-DMA ($658)',desc:'SPY broke below 200-DMA on 3/20 for first time in 214 sessions. Historic data: 70% of 200-DMA breaks are reclaimed within 30 days.',color:'#ef4444',active:true,type:'bear'});
+    if(spy && p.spy200dma && spy < p.spy200dma) {
+      momSignals.push({icon:'⚠️',label:'Below 200-DMA ($'+p.spy200dma.toFixed(0)+')',desc:'SPY is '+Math.abs(p.spyPct200||0).toFixed(1)+'% below its 200-day average. Historic data: 70% of 200-DMA breaks are reclaimed within 30 days.',color:'#ef4444',active:true,type:'bear'});
     }
 
     // Consecutive weekly streak — live calculated from weekly closes
@@ -6332,7 +6684,7 @@ function updateSqueezeTab() {
   const fg = p.cnnFG || 20;
   const cryptoFg = p.cryptoFG || 11;
   const pctFromATH = p.spyPctFromATH || 6.0;
-  const ath = 698;
+  const ath = spyATH();
 
   // Dynamic probability calculation
   let sqzProb = 55; // base
@@ -6346,7 +6698,7 @@ function updateSqueezeTab() {
   if(vix > 40) { sqzProb -= 10; capProb += 10; }
   if(fg !== null && fg <= 14) { sqzProb -= 5; capProb += 5; }
   if(fg !== null && fg <= 25 && fg > 14) { sqzProb -= 3; slideProb += 3; }
-  if(spy < 658) { sqzProb -= 8; slideProb += 5; capProb += 3; } // below 200-DMA
+  if(spy < spy200dma()) { sqzProb -= 8; slideProb += 5; capProb += 3; } // below 200-DMA
   // Clamp
   sqzProb = Math.max(10, Math.min(70, sqzProb));
   capProb = Math.max(5, Math.min(50, capProb));
@@ -6357,7 +6709,7 @@ function updateSqueezeTab() {
   const sldLo = slideProb - 2, sldHi = slideProb + 3;
   const capLo = capProb - 2, capHi = capProb + 3;
 
-  const below200 = spy < 658;
+  const below200 = spy < spy200dma();
   const entryPrice = Math.round(spy);
   const stopPrice = below200 ? Math.round(spy * 0.96) : Math.round(spy * 0.975);
   const targetHi = 720;
@@ -6447,7 +6799,7 @@ function updateSqueezeTab() {
       <div class="panel-title" style="color:var(--orange)">Scenario B: Slide to $620–650, Then Recover (${sldLo}–${sldHi}%)</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${renderTriggers(scB,'rgba(249,115,22,0.08)')}</div>
       <div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,0.35);line-height:1.6;text-align:center">
-        ${below200?'<strong style="color:var(--orange)">200-DMA ($658) already broken.</strong> Next support: former breakout zone $590–610 → Tier 1 &amp; Tier 2 accumulation zones.':'200-DMA at ~$658 gets tested → if it breaks, former breakout ~$590–610 becomes the target. Tier 1 &amp; Tier 2 accumulation zones.'}
+        ${below200?'<strong style="color:var(--orange)">200-DMA ($'+spy200dma().toFixed(0)+') already broken.</strong> Next support: former breakout zone $590–610 → Tier 1 &amp; Tier 2 accumulation zones.':'200-DMA at ~$658 gets tested → if it breaks, former breakout ~$590–610 becomes the target. Tier 1 &amp; Tier 2 accumulation zones.'}
       </div>
     </div>
     <div class="panel" style="background:linear-gradient(135deg,rgba(239,68,68,0.04),rgba(239,68,68,0.02));border-color:rgba(239,68,68,0.1)">
@@ -6514,7 +6866,7 @@ function updateSqueezeTab() {
   const keyLevels=[
     {level:"$698",label:"ATH / Target",color:"#22c55e",note:"Jan 28 high"},
     {level:"$690",label:"Gamma Wall",color:"#22d3ee",note:"Call concentration"},
-    {level:"$658",label:"200-DMA",color:below200?"#ef4444":"#f59e0b",note:below200?"BROKEN 3/20":"Key support"},
+    {level:"$"+spy200dma().toFixed(0),label:"200-DMA",color:below200?"#ef4444":"#f59e0b",note:below200?"BROKEN":"Key support"},
     {level:"$"+entryPrice,label:"NOW",color:"#22d3ee",note:"Current Price"},
     {level:"$640",label:"Tier 1 Zone",color:"#f97316",note:"$640–660"},
     {level:"$610",label:"Former Breakout",color:"#f97316",note:"Tier 2 zone"},
@@ -6546,7 +6898,7 @@ const conflictSteps=[
   {step:10,name:"Violent Repricing & Victory Lap",desc:"Positions unwind abruptly. Markets reprice not on improving fundamentals, but on collapsing worst-case probabilities.",marker:"Oil crashes, VIX implodes, equities gap up violently. Record single-day gains.",market:"SPY gaps +3–5%. Oil drops 15–20%. VIX crashes to teens. New ATH within weeks.",smartMoney:"Taking profits on the rip. Rotating into next opportunity.",timing:"Days after deal announcement",iranStatus:"",iranDate:""},
 ];
 
-let currentConflictStep=9; // Active — 2-week ceasefire Apr 8, Islamabad talks Apr 11
+var currentConflictStep=9; // var (hoisted): read via typeof before this line runs; // Active — 2-week ceasefire Apr 8, Islamabad talks Apr 11
 let headlineSignals = []; // Populated by news scan
 let allFetchedHeadlines = []; // Raw headline objects for display
 
@@ -7040,7 +7392,7 @@ const tariffSteps=[
   {step:13,name:"Repeat From Step 1",desc:"Cycle starts again with the next target. Section 301 probes on EU, India, Bangladesh, Cambodia + 9 others — public hearing Apr 28. Watch for new tariff announcements after hearing.",marker:"New country/sector targeted. USTR Section 301 public hearing April 28. 'Looking at EU very strongly.'",market:"Markets initially ignore, then the cycle restarts. Watch Friday sessions in late April–May.",timing:"April–May 2026 for new targets",buy:"Reload cash. Wait for Step 5–7 on new targets."},
 ];
 
-let currentTariffStep=12; // US-China truce through Nov 2026; new Section 301 probes starting
+var currentTariffStep=12; // var (hoisted): read via typeof before this line runs; // US-China truce through Nov 2026; new Section 301 probes starting
 
 function renderTariffSteps(){
   currentTariffStep=detectTariffPhase();
@@ -8663,7 +9015,8 @@ function ftBadgeHTML(grade, score) {
 const BS_KEY = 'btf-bottom-state';
 const BS_STATES = { SCANNING: 0, POTENTIAL: 1, CONFIRMING: 2, CONFIRMED: 3 };
 const BS_LABELS = ['SCANNING', 'POTENTIAL', 'CONFIRMING', '✅ CONFIRMED'];
-const SPY_ATH_REF = 698; // matches SPY_ATH in fetchAllData
+// SPY ATH reference — dynamic (see spyATH()); kept as a getter for existing call sites
+const SPY_ATH_REF_FALLBACK = 698;
 
 const bottomStateManager = {
   load() {
@@ -8752,7 +9105,7 @@ const bottomStateManager = {
     }
     // State 3 → 0: SPY makes new ATH → reset
     else if (s.state === BS_STATES.CONFIRMED) {
-      const ath = current.spyATH || SPY_ATH_REF;
+      const ath = current.spyATH || spyATH();
       if (current.spyPrice >= ath) { s.state = 0; s.day0 = null; s.days = []; s.confirmedDate = null; s.confirmedPrice = null; }
     }
 
@@ -8884,7 +9237,7 @@ function renderBottomState() {
     minRsi: rsiList.length ? Math.min.apply(null, rsiList) : null,
     fng: p.cnnFG,
     drawdown: p.spyPctFromATH,
-    spyATH: SPY_ATH_REF,
+    spyATH: spyATH(),
     esPrice: p.esPrice || null,
     nqPrice: p.nqPrice || null
   };
@@ -9152,7 +9505,6 @@ const CONVICTION_THRESHOLDS = {
   fundamental_bear: {buy:8.0, strongBuy:9.0, avgReturn:26, confidence:'LOW',  n:1},
   credit_contagion: {buy:6.0, strongBuy:7.0, avgReturn:27, confidence:'LOW',  n:1},
 };
-const CLUSTER_WEIGHTS = {A:0.20, B:0.35, C:0.25, D:0.20};
 
 function calcBuyRating() {
   // Single source of truth — reads from recalcScore() intermediates stored on pulseState
@@ -9166,7 +9518,7 @@ function calcBuyRating() {
   const bsState = pulseState.scoreBsState || 0;
   const bsDays = pulseState.scoreBsDays || 0;
   const ftMult = pulseState.scoreFtMult || 1.0;
-  const clusterMax = pulseState.scoreClusterMax || {A:0,B:0,C:0,D:0};
+  const clusterMax = pulseState.scoreClusterMax || {A:0,B:0,C:0,D:0,E:0};
 
   const conviction = Math.min(100, Math.round(finalRating / 10 * 60 + tcScore / 2.0 * 40));
 
@@ -9179,6 +9531,200 @@ function calcBuyRating() {
   const thr = CONVICTION_THRESHOLDS[detectedType] || {buy:7.0, strongBuy:8.5, confidence:'—', n:0, avgReturn:null};
 
   return { finalRating, conviction, sentimentRaw, tcScore, ftMult, geoBonus, velBoost, bsBonus, bsState, bsDays, boost, detectedType, thr, clusterMax };
+}
+
+// ===== CAPITULATION BOTTOM TIMER PANEL =====
+function renderCapitulationTimer() {
+  const el = document.getElementById('capitulation-timer-panel');
+  if (!el) return;
+  let c;
+  try { c = capitulationState(); } catch(e) { el.style.display='none'; return; }
+
+  // Hide entirely until we have volume data to judge
+  if (c.volRatio === null) { el.style.display='none'; return; }
+  el.style.display='block';
+
+  const fmtRatio = c.volRatio.toFixed(1) + '×';
+  // Headline verdict
+  let verdict, vColor, vSub;
+  if (!c.volFired) {
+    verdict = 'NO CAPITULATION'; vColor = '#94a3b8';
+    vSub = 'Volume ' + fmtRatio + ' of 20d avg — no selling climax. Wait for a ≥2× surge.';
+  } else if (c.confirms === 0) {
+    verdict = 'VOLUME, NO CONTEXT'; vColor = '#f59e0b';
+    vSub = fmtRatio + ' surge on ' + c.volSrc + ', but 0/4 fear confirmations — could be distribution, not a bottom.';
+  } else if (c.confirms >= 3 && c.volGen) {
+    verdict = 'GENERATIONAL CAPITULATION'; vColor = '#22c55e';
+    vSub = fmtRatio + ' on ' + c.volSrc + ' + ' + c.confirms + '/4 confirmations. This is where fortunes are made.';
+  } else if (c.confirms >= 2) {
+    verdict = 'CAPITULATION CONFIRMED'; vColor = '#22c55e';
+    vSub = fmtRatio + ' on ' + c.volSrc + ' + ' + c.confirms + '/4 confirmations — selling climax, contrarian buy zone.';
+  } else {
+    verdict = 'CAPITULATION FORMING'; vColor = '#4ade80';
+    vSub = fmtRatio + ' on ' + c.volSrc + ' + ' + c.confirms + '/4 confirmations — watch for more to stack.';
+  }
+
+  // Volume gauge (1× … 3×+)
+  const volPct = Math.max(0, Math.min(100, ((c.volRatio - 1) / 2) * 100));
+  const volBarColor = c.volGen ? '#22c55e' : c.volFired ? '#f59e0b' : '#94a3b8';
+
+  // Confirmation rows
+  const rsiTxt = c.rsiVal!=null ? c.rsiVal.toFixed(0) : '—';
+  const breadthTxt = pulseState.pctAbove200dma!=null ? pulseState.pctAbove200dma.toFixed(0)+'% >200DMA' : 'no data';
+  const fearTxt = (()=>{ const parts=[]; if(pulseState.cnnFG!=null)parts.push('CNN '+pulseState.cnnFG); if(pulseState.cryptoFG!=null)parts.push('Crypto '+pulseState.cryptoFG); if(pulseState.aaiiBear!=null)parts.push('AAII '+pulseState.aaiiBear+'%'); return parts.length?parts.join(' · '):'no data'; })();
+  const vixTxt = c.vixPk!=null ? 'VIX '+c.vixPk.toFixed(1)+(pulseState.vixDecay&&pulseState.vixDecay.peak>(pulseState.vix||0)?' peak':'') : 'no data';
+
+  const rows = [
+    { on:c.conf.fear,    label:'Extreme Fear',            need:'CNN ≤20 · Crypto ≤15 · AAII ≥50%', val:fearTxt },
+    { on:c.conf.breadth, label:'Majority < 200-DMA',       need:'≤40% of stocks above 200DMA',       val:breadthTxt },
+    { on:c.conf.rsi,     label:'RSI Crushed',              need:'SPY RSI(14) ≤32, last 10 sessions', val:'RSI '+rsiTxt },
+    { on:c.conf.vix,     label:'VIX Spiking',              need:'VIX close ≥32, last 10 sessions',   val:vixTxt },
+  ];
+  const rowsHTML = rows.map(r=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,0.05)">
+      <span style="font-size:14px;width:18px;text-align:center;color:${r.on?'#22c55e':'rgba(255,255,255,0.25)'}">${r.on?'✓':'○'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;color:${r.on?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.4)'}">${r.label}</div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.3)">${r.need}</div>
+      </div>
+      <span style="font-size:10px;font-family:var(--mono);color:${r.on?'#4ade80':'rgba(255,255,255,0.4)'};white-space:nowrap">${r.val}</span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="panel-title" style="color:${vColor}">🔊 Capitulation Bottom Timer ${c.score>0?`<span style="font-size:9px;color:#22c55e;font-family:var(--mono)">${Math.round(c.score/1.5*100)}% — feeds Exhaustion cluster</span>`:''}</div>
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 10px">
+      <span style="font-size:17px;font-weight:800;color:${vColor}">${verdict}</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.45)">${c.confirms}/4 confirmations</span>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.5;margin:0 0 12px">${vSub}</p>
+
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.3)">
+      <span>CAPITULATION VOLUME (${c.volSrc||'—'})</span>
+      <span style="font-family:var(--mono);color:${volBarColor};font-weight:700">${fmtRatio} of 20d avg</span>
+    </div>
+    <div style="height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;position:relative">
+      <div style="width:${volPct}%;height:100%;border-radius:5px;background:${volBarColor};transition:width 0.6s ease"></div>
+      <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.25)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:8px;color:rgba(255,255,255,0.2);margin-top:3px">
+      <span>1×</span><span>2× capitulation</span><span>3×+ generational</span>
+    </div>
+
+    <div style="margin-top:12px">${rowsHTML}</div>
+    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:10px 0 0;line-height:1.5">Volume climax is the trigger (trend exhaustion); fear, breadth, RSI and VIX are the confirmations. A surge with no confirmation is treated as distribution, not a bottom, and adds nothing to the score.</p>`;
+}
+
+// ===== FIVE SIGNS OF A BOTTOM PANEL =====
+function renderBottomChecklist(){
+  const el=document.getElementById('bottom-checklist-panel'); if(!el) return;
+  const bc=pulseState.bottomChecklist;
+  if(!bc){ el.style.display='none'; return; }
+  el.style.display='block';
+  const icon={yes:'✅',partial:'🟡',no:'⬜',pending:'⏳'};
+  const col={yes:'#22c55e',partial:'#f59e0b',no:'rgba(255,255,255,0.4)',pending:'rgba(255,255,255,0.4)'};
+  const names=['Capitulation volume','Fear spike','Selling slows','Leaders hold up','Follow-through day'];
+  const eVal=pulseState.scoreClusterMax?.E;
+  const eLine=eVal!=null?`<span style="font-size:9px;font-family:var(--mono);color:${eVal>0.5?'#22c55e':'rgba(255,255,255,0.35)'}">Exhaustion cluster ${(eVal*100).toFixed(0)}%</span>`:'';
+  if(!bc.active){
+    el.innerHTML=`<div class="panel-title">🧭 Five Signs of a Bottom ${eLine}</div>
+      <p style="font-size:11px;color:rgba(255,255,255,0.4);margin:4px 0 0">No pullback in progress — SPY's lowest close of the last 25 sessions ($${bc.lowClose.toFixed(2)}, ${etLabel(bc.lowDate)}) is only ${Math.abs(bc.dd).toFixed(1)}% below its prior high. The checklist arms at a 5% pullback.</p>`;
+    return;
+  }
+  let verdict,vCol;
+  if(bc.undercut){ verdict='LOW UNDERCUT — START OVER'; vCol='#ef4444'; }
+  else if(bc.confirmed){ verdict='RALLY ATTEMPT CONFIRMED'; vCol='#22c55e'; }
+  else if(bc.forming>=3){ verdict='BOTTOM MAY BE FORMING'; vCol='#4ade80'; }
+  else if(bc.forming>=1){ verdict='EARLY — SIGNS BUILDING'; vCol='#f59e0b'; }
+  else { verdict='NO BOTTOM SIGNS YET'; vCol='#94a3b8'; }
+  const rows=bc.signs.map((sg,k)=>`
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,0.05)">
+      <span style="font-size:14px;width:20px;text-align:center">${icon[sg.status]||'⬜'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;color:${col[sg.status]}">${k+1}. ${names[k]}${k===3?` <a href="#" onclick="editLeadersList();return false" style="font-size:9px;font-weight:400;color:#22d3ee;margin-left:6px">edit list</a>`:''}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.4);line-height:1.5">${sg.detail}</div>
+      </div>
+    </div>`).join('');
+  el.innerHTML=`
+    <div class="panel-title">🧭 Five Signs of a Bottom ${eLine}</div>
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 6px">
+      <span style="font-size:17px;font-weight:800;color:${vCol}">${verdict}</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.45)">${bc.forming}/4 forming signs${bc.confirmed?' + follow-through':''}</span>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.4);margin:0 0 8px;line-height:1.5">Low: <strong style="color:rgba(255,255,255,0.7)">$${bc.lowClose.toFixed(2)}</strong> close on ${etLabel(bc.lowDate)} (intraday $${bc.lowLvl.toFixed(2)}), ${Math.abs(bc.dd).toFixed(1)}% pullback, ${bc.since} session${bc.since===1?'':'s'} ago. A break below $${bc.lowLvl.toFixed(2)} restarts the count.${bc.partial?' Today\'s bar is still forming.':''}</p>
+    ${rows}
+    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:10px 0 0;line-height:1.5">Signs 1–4 = a bottom may be forming; sign 5 confirms a rally attempt, not that the low is in. Display only: in the 1990–2026 replay the follow-through day fired in 19 of 21 episodes, including failures, so it isn't scored — the Exhaustion cluster carries the depth signals.</p>`;
+}
+
+// ===== PAST LOWS REPLAY (History tab) =====
+const REPLAY_KEY='btf-replay';
+let _replayRunning=false;
+function renderReplayPanel(){
+  const el=document.getElementById('replay-panel'); if(!el||_replayRunning) return;
+  let cached=null; try{ cached=JSON.parse(localStorage.getItem(REPLAY_KEY)||'null'); }catch(e){}
+  const head=`<div class="panel-title">🔁 Past Lows Replay — Exhaustion Cluster vs Outcomes</div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;margin:4px 0 10px">Scores every S&amp;P 500 low that came with a VIX close above 30 since 1990, using the same Exhaustion math as the live rating (200-DMA stretch, RSI depth, VIX decay, capitulation volume). The score shown is the highest the cluster reached in the 10 sessions after the low; returns are measured from that day. Fear-gauge and breadth confirmations aren't available historically, so capitulation is slightly understated.</p>`;
+  if(!cached){
+    el.innerHTML=head+`<button onclick="runPastLowsReplay()" style="padding:8px 18px;border:1px solid var(--amber);border-radius:6px;background:rgba(245,158,11,0.1);color:var(--amber);font-size:11px;font-weight:700;cursor:pointer">Run replay (downloads S&amp;P 500 + VIX since 1990)</button>`;
+    return;
+  }
+  const fmt=x=>x==null?'—':(x>0?'+':'')+x.toFixed(1)+'%';
+  const rc=x=>x==null?'rgba(255,255,255,0.3)':x>0?'#22c55e':'#ef4444';
+  const rows=cached.rows.map(r=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)">
+    <td style="padding:5px 6px;font-family:var(--mono)">${r.low}</td>
+    <td style="padding:5px 6px;text-align:right">${r.spx.toFixed(0)}</td>
+    <td style="padding:5px 6px;text-align:right">${r.pct200==null?'—':r.pct200.toFixed(1)+'%'}</td>
+    <td style="padding:5px 6px;text-align:right">${r.rsi==null?'—':r.rsi.toFixed(0)}</td>
+    <td style="padding:5px 6px;text-align:right">${r.vixPeak.toFixed(1)}</td>
+    <td style="padding:5px 6px;text-align:right">${r.decay.toFixed(0)}%</td>
+    <td style="padding:5px 6px;text-align:right;font-weight:800;color:${r.e>=0.6?'#22c55e':r.e>=0.4?'#f59e0b':'rgba(255,255,255,0.45)'}">${(r.e*100).toFixed(0)}%</td>
+    <td style="padding:5px 6px;text-align:right;color:${rc(r.r60)}">${fmt(r.r60)}</td>
+    <td style="padding:5px 6px;text-align:right;color:${rc(r.r250)}">${fmt(r.r250)}</td></tr>`).join('');
+  const grp=(f)=>{ const a=cached.rows.filter(r=>r.r250!=null&&f(r)); if(!a.length) return 'n=0';
+    return `${a.filter(r=>r.r250>0).length}/${a.length} higher after 1 yr · avg ${fmt(a.reduce((s,r)=>s+r.r250,0)/a.length)}`; };
+  el.innerHTML=head+`
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:10px">
+      <div style="padding:10px;border-radius:8px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2)"><div style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1px">EXHAUSTION ≥ 60% (2+ DEPTH SIGNS)</div><div style="font-size:12px;margin-top:4px">${grp(r=>r.e>=0.6)}</div></div>
+      <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)"><div style="font-size:9px;color:rgba(255,255,255,0.45);font-weight:700;letter-spacing:1px">EXHAUSTION &lt; 60%</div><div style="font-size:12px;margin-top:4px">${grp(r=>r.e<0.6)}</div></div>
+    </div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7)">
+      <thead><tr style="color:rgba(255,255,255,0.35);text-align:right">
+        <th style="text-align:left;padding:5px 6px">Low</th><th style="padding:5px 6px">S&amp;P</th><th style="padding:5px 6px">vs 200d</th><th style="padding:5px 6px">RSI</th><th style="padding:5px 6px">VIX pk</th><th style="padding:5px 6px">VIX decay</th><th style="padding:5px 6px">Exhaustion</th><th style="padding:5px 6px">+60d</th><th style="padding:5px 6px">+1 yr</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">${cached.rows.length} episodes · data through ${cached.through} · run ${new Date(cached.ts).toLocaleDateString()} · small sample, thresholds chosen in-sample — treat as evidence, not proof. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Re-run</a></div>`;
+}
+async function runPastLowsReplay(){
+  const el=document.getElementById('replay-panel'); if(!el||_replayRunning) return;
+  _replayRunning=true;
+  let ok=false;
+  try{ ok=await _runReplay(el); } catch(e){ console.error('[replay]',e); } finally { _replayRunning=false; }
+  if(ok) renderReplayPanel();
+}
+async function _runReplay(el){
+  el.innerHTML='<div class="panel-title">🔁 Past Lows Replay</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Downloading S&amp;P 500 and VIX history since 1990…</div>';
+  const now=Math.floor(Date.now()/1000), q='period1=631152000&period2='+now;
+  const [spx,vix]=await Promise.all([fetchYahooDaily('%5EGSPC',q),fetchYahooDaily('%5EVIX',q)]);
+  if(!spx.ok||!vix.ok||spx.c.length<1000){
+    el.innerHTML='<div class="panel-title">🔁 Past Lows Replay</div><div style="font-size:11px;color:#ef4444">Couldn\'t download the history — the CORS proxies may be down. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Try again</a></div>';
+    return false;
+  }
+  const vixBy={}; vix.t.forEach((t,i)=>vixBy[etDate(t)]=vix.c[i]);
+  const ser={d:[],c:[],l:[],v:[],vix:[]};
+  spx.t.forEach((t,i)=>{ const d=etDate(t); if(vixBy[d]==null) return; ser.d.push(d); ser.c.push(spx.c[i]); ser.l.push(spx.l[i]); ser.v.push(spx.v[i]); ser.vix.push(vixBy[d]); });
+  const pre=prepSeries(ser), N=ser.c.length, rows=[];
+  let last=-999;
+  for(let s=0;s<N;s++){
+    if(ser.vix[s]>30 && s-last>60){
+      let b=Math.max(0,s-15); for(let j=b;j<=Math.min(N-1,s+25);j++) if(ser.c[j]<ser.c[b]) b=j;
+      let best=-1,bi=b,bm=null;
+      for(let j=b;j<=Math.min(N-1,b+10);j++){ const m=exhaustionAt(ser,j,pre), e=exhaustionScoreFromMetrics(m); if(e>best){ best=e; bi=j; bm=m; } }
+      const f=k=>bi+k<N?(ser.c[bi+k]/ser.c[bi]-1)*100:null;
+      rows.push({low:ser.d[b],spx:ser.c[b],pct200:bm.pct200Min,rsi:bm.rsiMin,vixPeak:bm.vixPeak,decay:bm.vixDecayPct,e:best,r60:f(60),r250:f(250)});
+    }
+    if(ser.vix[s]>30) last=s;
+  }
+  const out={ts:Date.now(),through:ser.d[N-1],rows};
+  try{ localStorage.setItem(REPLAY_KEY,JSON.stringify(out)); }catch(e){}
+  return true;
 }
 
 function renderConvictionMeter() {
@@ -9228,7 +9774,7 @@ function renderConvictionMeter() {
   const firingS = signals.filter(s => s.id !== 'tripleConfluence' && s.score() >= 0.5);
   const missingS = signals
     .filter(s => s.id !== 'tripleConfluence' && s.cluster && s.score() < 0.5)
-    .sort((a, b) => (CLUSTER_WEIGHTS[b.cluster] || 0) - (CLUSTER_WEIGHTS[a.cluster] || 0));
+    .sort((a, b) => (_clusterWeights()[b.cluster] || 0) - (_clusterWeights()[a.cluster] || 0));
 
   // Historical success for this type
   let histPos = 0, histTotal = 0;
@@ -9263,8 +9809,8 @@ function renderConvictionMeter() {
     try { const spyR = tcResults.find(x => x.inst.ticker === 'SPY'); if (spyR && spyR.nearest) nearestSup = spyR.nearest.price; } catch(e) {}
     const entry = pulseState.spyPrice;
     const stop = nearestSup ? +(nearestSup * 0.97).toFixed(2) : null;
-    const t1 = SPY_ATH_REF;
-    const t2 = +(SPY_ATH_REF * 1.03).toFixed(2);
+    const t1 = spyATH();
+    const t2 = +(spyATH() * 1.03).toFixed(2);
     const risk = stop ? +(entry - stop).toFixed(2) : null;
     const rr1 = risk && risk > 0 ? ((t1 - entry) / risk).toFixed(1) : null;
     const rr2 = risk && risk > 0 ? ((t2 - entry) / risk).toFixed(1) : null;
@@ -9347,7 +9893,6 @@ propagateData=function(){_origPropagate();checkAlerts();if(typeof updateZoneSumm
 // per instrument with scale-in schedule from bottom-type classifier.
 
 const PS_SUPPORTS=[480, 565, 590, 610, 630, 650];
-const PS_ATH=698;
 
 const PS_SCALE_TABLE={
   capitulation:     { initial:1.00, schedule:['100% now'] },
@@ -9379,8 +9924,8 @@ function calcPosition(){
   const stopPrice=nearestSupport*0.97;
   const riskPerShare=spyPrice-stopPrice;
 
-  const target1=PS_ATH;
-  const target2=Math.round(PS_ATH*1.03*100)/100;
+  const target1=spyATH();
+  const target2=Math.round(spyATH()*1.03*100)/100;
   const rewardToT1=target1-spyPrice;
   const rrRatio=riskPerShare>0.01 ? rewardToT1/riskPerShare : 0;
 
@@ -9596,23 +10141,19 @@ function calcSimulatedScore(overrides){
   // Derive spyPctFromATH if SPY price is overridden
   const savedPct = pulseState.spyPctFromATH;
   if(overrides && overrides.spyPrice != null){
-    pulseState.spyPctFromATH = ((698 - overrides.spyPrice) / 698) * 100;
+    pulseState.spyPctFromATH = spyPctFromATHFor(overrides.spyPrice);
   }
 
   let result;
   try {
-    const clusterMax = {A:0, B:0, C:0, D:0};
     const contribs = [];
     signals.forEach(s => {
       let sc = 0;
       try { sc = Math.min(1, s.score() || 0); } catch(e) {}
       contribs.push({ id:s.id, name:s.name, cluster:s.cluster, score:sc });
-      if(s.cluster && clusterMax[s.cluster] !== undefined && sc > clusterMax[s.cluster]){
-        clusterMax[s.cluster] = sc;
-      }
     });
-    const _cw4=_clusterWeights();
-    const rawScore = clusterMax.A*_cw4.A + clusterMax.B*_cw4.B + clusterMax.C*_cw4.C + clusterMax.D*_cw4.D;
+    const clusterMax = computeClusterMax();
+    const rawScore = rawClusterScore(clusterMax);
     const boost = pulseState.contrarianBoost || 0;
     let tcBonus = 0;
     try { tcBonus = (signals.find(s=>s.id==='tripleConfluence')?.score()) || 0; } catch(e) {}
@@ -9935,8 +10476,7 @@ function detectRegime(){
   const drawdown=pulseState.spyPctFromATH||0;
   const vix=pulseState.vix||15;
   const spyPrice=pulseState.spyPrice||0;
-  const SPY_ATH_VAL=698;
-  const distFromATH=spyPrice>0?((SPY_ATH_VAL-spyPrice)/SPY_ATH_VAL*100):drawdown;
+  const distFromATH=spyPrice>0?spyPctFromATHFor(spyPrice):drawdown;
   const velocity=(typeof calcScoreVelocity==='function')
     ? calcScoreVelocity(JSON.parse(localStorage.getItem('btf-score-history')||'[]'))
     : null;
@@ -10034,16 +10574,18 @@ const _SOL_LOSS_THR = -3; // % SPY loss to count as LOSS
 // based on which clusters were active on winning vs losing signal fires.
 // Needs ≥3 resolved D+10 entries to activate; falls back to base otherwise.
 
-const BASE_CLUSTER_WEIGHTS = { A:0.20, B:0.35, C:0.25, D:0.20 };
+// BASE_CLUSTER_WEIGHTS / CLUSTERS are defined next to computeClusterMax() above the signals array.
 
-// Returns current adaptive weights (or base if insufficient data)
+// Returns current adaptive weights (or base if insufficient data).
+// Weights saved before the Exhaustion cluster existed lack an E key and are ignored.
 function _clusterWeights(){
+  const valid = w => w && w._adaptive && CLUSTERS.every(k => typeof w[k] === 'number');
   const aw = pulseState.adaptiveWeights;
-  if(aw && aw._adaptive) return aw;
+  if(valid(aw)) return aw;
   // Try loading from localStorage (survives page reload)
   try{
     const s = localStorage.getItem('btf-adaptive-weights');
-    if(s){ const p=JSON.parse(s); if(p && p._adaptive) return p; }
+    if(s){ const p=JSON.parse(s); if(valid(p)) return p; }
   }catch(e){}
   return BASE_CLUSTER_WEIGHTS;
 }
@@ -10066,7 +10608,7 @@ function calcAdaptiveWeights(){
   }
 
   // Per-cluster win rates: only count entries where that cluster was active
-  const cs = { A:{w:0,t:0}, B:{w:0,t:0}, C:{w:0,t:0}, D:{w:0,t:0} };
+  const cs = { A:{w:0,t:0}, B:{w:0,t:0}, C:{w:0,t:0}, D:{w:0,t:0}, E:{w:0,t:0} };
   useEntries.forEach(entry => {
     const isWin = entry.outcomes.d10.result === 'WIN';
     const activeClusters = new Set();
@@ -10082,7 +10624,7 @@ function calcAdaptiveWeights(){
   // Multiplier: 1.0 at 50% win rate, ±0.25 at 0%/100%
   const MAX_ADJ = 0.25;
   const raw = {};
-  ['A','B','C','D'].forEach(cl => {
+  CLUSTERS.forEach(cl => {
     const { w, t } = cs[cl];
     const base = BASE_CLUSTER_WEIGHTS[cl];
     if(t < 2){ raw[cl] = base; return; }
@@ -10093,7 +10635,7 @@ function calcAdaptiveWeights(){
   // Normalize so weights sum to 1.0
   const sum = Object.values(raw).reduce((a,b)=>a+b, 0);
   const weights = {};
-  ['A','B','C','D'].forEach(cl => weights[cl] = Math.round(raw[cl]/sum*1000)/1000);
+  CLUSTERS.forEach(cl => weights[cl] = Math.round(raw[cl]/sum*1000)/1000);
 
   const result = {
     ...weights,
@@ -10310,7 +10852,7 @@ function renderSignalScorecard(){
       const isAdaptive = aw._adaptive;
       const clusterNames = {A:'Sentiment',B:'Fear/Vol',C:'Technicals',D:'Macro'};
       const clusterColors = {A:'#22d3ee',B:'#ef4444',C:'#a855f7',D:'#f59e0b'};
-      const weightBars = ['A','B','C','D'].map(cl => {
+      const weightBars = CLUSTERS.map(cl => {
         const cur = aw[cl] ?? BASE_CLUSTER_WEIGHTS[cl];
         const base = BASE_CLUSTER_WEIGHTS[cl];
         const delta = cur - base;
@@ -10526,7 +11068,7 @@ function runKeywordFallbackMix(headlines){
 // builds pulseState.deltas so renderPulseCards() can show arrows + glow.
 
 // Map pulse card label → pulseState key (for delta lookup)
-const _DELTA_LABEL_MAP = {
+var _DELTA_LABEL_MAP = { // var (hoisted): read via typeof by renderPulseCards before this line runs
   'SPY':'spyPrice', 'VIX':'vix', 'QQQ':'qqqPrice', 'IWM':'iwmPrice',
   'BTC':'btcPrice', 'Oil (WTI)':'oilPrice', '10Y Yield':'tnx',
   'Gold':'goldPrice', 'Crypto F&G':'cryptoFG', 'CNN F&G':'cnnFG',
@@ -10775,6 +11317,9 @@ try{
     if(el) el.checked = !!_np[k];
   });
 }catch(e){}
+// Render from cached daily history immediately, then refresh it in the background
+try{ refreshHistoryMetrics(); recalcScore(); propagateData(); }catch(e){ console.error('[init] history cache:', e); }
+updateHistoryLayer(false).catch(()=>{});
 // Then immediately fetch fresh live data — no button click needed
 fetchAllData();
 // Restore auto-refresh preference from localStorage (default: 5 min)
@@ -10991,7 +11536,7 @@ fetchAllData();
       <a href="#g-concept">The Core Concept</a>
       <a href="#g-order">Preferred Reading Order</a>
       <a href="#g-score">1 — The Score (0–10)</a>
-      <a href="#g-clusters">2 — The 4 Clusters</a>
+      <a href="#g-clusters">2 — The 5 Clusters</a>
       <a href="#g-state">3 — Bottom State Machine</a>
       <a href="#g-signals">4 — The 15 Signals</a>
       <a href="#g-m2">5 — M2 Liquidity</a>
@@ -11087,12 +11632,22 @@ fetchAllData();
       <tr><td>Yield Curve (10Y–2Y)</td><td>≤ −0.5%</td><td>Recession priced in — bottom often near re-steepening</td></tr>
     </table>
 
+    <h3><span class="cluster-badge ce">E</span> Cluster E — Exhaustion &nbsp;<small style="color:rgba(255,255,255,0.3);font-size:10px">Weight 15%</small></h3>
+    <p>Measures how stretched the selloff got, from daily price history. Unlike A–D it averages its <strong>two</strong> strongest signals, because one depth reading alone isn't enough. Each signal remembers the last 10 sessions, so the washout still counts during the bounce that confirms it. In the 1990–2026 replay (History tab), lows with Exhaustion ≥ 60% were higher a year later 12 of 13 times; below 60%, 3 of 8.</p>
+    <table>
+      <tr><th>Signal</th><th>Strong Buy Zone</th><th>Why It Matters</th></tr>
+      <tr><td>SPY vs 200-DMA</td><td>≥ 8% below</td><td>How far price is stretched below its long-term trend</td></tr>
+      <tr><td>SPY daily RSI(14)</td><td>≤ 25</td><td>Momentum washout — seen at the Dec 2018, Aug 2015 and Apr 2025 lows</td></tr>
+      <tr><td>VIX decay</td><td>−30% from a ≥ 28 peak</td><td>Fear is unwinding after the spike</td></tr>
+      <tr><td>Capitulation volume</td><td>≥ 2× avg on a down day + confirmations</td><td>Selling climax — forced sellers exhausted</td></tr>
+    </table>
+
     <h3>The Buy Gate</h3>
     <p>For <strong>STRONG BUY</strong>, all three must fire simultaneously:</p>
     <ul>
       <li><span class="cluster-badge ca">A</span> Fear is real and widespread</li>
       <li><span class="cluster-badge cb">B</span> Panic has peaked (vol structure confirming)</li>
-      <li><span class="cluster-badge cc">C</span> OR <span class="cluster-badge cd">D</span> Structural flow or credit confirmation</li>
+      <li><span class="cluster-badge cc">C</span> OR <span class="cluster-badge cd">D</span> OR <span class="cluster-badge ce">E</span> Structural flow, credit or exhaustion confirmation</li>
     </ul>
 
     <h2 id="g-state">3 — Bottom State Machine</h2>
