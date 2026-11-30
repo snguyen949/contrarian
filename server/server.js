@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createEngine } from './engine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -25,7 +26,7 @@ if (fs.existsSync(ENV_FILE)) {
 const env = k => (process.env[k] || '').trim();
 const PORT = parseInt(env('PORT') || '8787', 10);
 const HOST = env('HOST') || '127.0.0.1';          // localhost only; Tailscale serve proxies to this later
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const GROQ_MODEL = env('GROQ_MODEL') || 'llama-3.3-70b-versatile';
 
 // ---- relay allowlist: the data providers index.html talks to ----
@@ -213,6 +214,7 @@ function staticPath(urlPath) {
 const localFlag = () => `<script>window.BTF_LOCAL=${JSON.stringify({ relay: '/api/relay', groq: '/api/groq', version: VERSION, keys: keyStatus(), sentinel: SENTINEL })};</script>`;
 
 const startedAt = new Date();
+let engine = null;
 function send(res, status, type, body, extra = {}) {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
@@ -286,6 +288,15 @@ const server = http.createServer(async (req, res) => {
       const list = [...health.entries()].map(([host, h]) => ({ host, ...h, ttlSec: Math.round(ttlFor(host) / 1000) })).sort((a, b) => a.host.localeCompare(b.host));
       return send(res, 200, 'application/json', JSON.stringify({ now: Date.now(), sources: list }));
     }
+    if (url.pathname === '/api/latest') {
+      return send(res, 200, 'application/json', JSON.stringify({ latest: engine ? engine.latest() : null, engine: engine ? engine.status() : { enabled: false } }));
+    }
+    if (url.pathname === '/api/engine/run') {
+      if (req.method !== 'POST') return send(res, 405, 'application/json', '{"error":"POST only"}');
+      if (!engine) return send(res, 409, 'application/json', '{"error":"engine is off"}');
+      const snap = await engine.runNow();
+      return send(res, 200, 'application/json', JSON.stringify({ latest: snap, engine: engine.status() }));
+    }
     if (url.pathname === '/api/relay') return handleRelay(req, res, url);
     if (url.pathname === '/api/groq') return handleGroq(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
@@ -346,5 +357,14 @@ if (process.argv.includes('--check')) {
     else console.error(e);
     process.exit(1);
   });
-  server.listen(PORT, HOST, () => log(`BTF dashboard running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (Node ${process.version}, data dir ${DATA_DIR})`));
+  server.listen(PORT, HOST, () => {
+    log(`BTF dashboard running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (Node ${process.version}, data dir ${DATA_DIR})`);
+    // Headless engine: rates the market on a schedule even with no browser open (ENGINE=off to disable)
+    if (env('ENGINE').toLowerCase() !== 'off') {
+      engine = createEngine({ root: ROOT, port: PORT, dataDir: DATA_DIR, version: VERSION, keyStatus, sentinel: SENTINEL, log });
+      setTimeout(() => engine.start().catch(e => log('engine', 'start failed', e.message)), 5000);
+    }
+  });
+  const shutdown = () => { try { engine && engine.stop(); } catch {} process.exit(0); };
+  process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 }

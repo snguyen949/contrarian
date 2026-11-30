@@ -1906,6 +1906,7 @@
           <div id="score-label" style="font-size:11px;font-weight:700;color:var(--amber);margin-top:4px">WAITING FOR DATA</div>
           <div id="cluster-status" style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">-- / 5 clusters active</div>
           <div id="regime-badge" style="display:none;margin-top:6px;font-size:10px;font-weight:700;letter-spacing:0.3px"></div>
+          <div id="engine-status" style="display:none;margin-top:6px;font-size:10px;color:rgba(255,255,255,0.35)"></div>
         </div>
         <div style="width:200px">
           <div style="height:12px;background:rgba(255,255,255,0.06);border-radius:6px;overflow:hidden">
@@ -2561,8 +2562,23 @@ function apiKey(id){
   return ((document.getElementById('key-'+id)||{}).value||'').trim();
 }
 // Local mode: per-source status from the server (fresh / stale / down)
+async function renderEngineStatus(){
+  if(!LOCAL_MODE||window.BTF_LOCAL.headless) return;
+  const el=document.getElementById('engine-status'); if(!el) return;
+  try{
+    const j=await (await fetch('/api/latest')).json(), e=j.engine||{}, l=j.latest;
+    if(!e.enabled&&e.enabled!==undefined){ el.style.display='none'; return; }
+    el.style.display='block';
+    if(!l){ el.textContent=e.running?'Server engine: first run in progress…':'Server engine: starting…'; return; }
+    if(l.valid===false){ el.innerHTML='Server engine (24/7): <span style="color:#f97316">no SPY/VIX data on the last run — score not meaningful</span>'; return; }
+    const mins=Math.round((Date.now()-Date.parse(l.ts))/60000), next=e.nextRunAt?Math.max(0,Math.round((Date.parse(e.nextRunAt)-Date.now())/60000)):null;
+    const same=pulseState.score!=null&&l.score!=null&&Math.abs(pulseState.score-l.score)<0.05;
+    el.innerHTML=`Server engine (24/7): <strong style="color:rgba(255,255,255,0.65)">${l.score!=null?l.score.toFixed(1):'--'}</strong> · ${mins<1?'just now':mins+' min ago'}${next!=null?' · next in '+next+' min':''}${e.lastError?' · <span style="color:#f97316">last run failed</span>':''}${same||l.score==null?'':' <span title="The page and the server fetched at different times, or the page has its own saved history (velocity, bottom tracker).">· differs from page</span>'}`;
+  }catch(err){}
+}
 async function renderSourceHealth(){
   if(!LOCAL_MODE) return;
+  renderEngineStatus();
   const el=document.getElementById('source-health'); if(!el) return;
   try{
     const j=await (await fetch('/api/sources')).json();

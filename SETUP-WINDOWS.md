@@ -66,6 +66,13 @@ no quotes, for example `GROQ_API_KEY=gsk_...`. Save, then restart the server (cl
 The **Data sources** line under the refresh button shows each source as live, *using last good copy*
 (the source failed, so the server served its last successful response — kept up to a week), or down.
 
+## 4c. The server engine (runs 24/7)
+
+The server rates the market by itself every 5 minutes during market hours (hourly otherwise), even
+with no browser open. It runs the dashboard's own code, so it computes the same rating the page does.
+Under the score you'll see *Server engine (24/7): 4.3 · 2 min ago*. Its state lives in
+`data\engine-state.json` and its latest rating in `data\latest.json`. Set `ENGINE=off` in `.env` to disable it.
+
 ## 5. Run it in the background, always on (recommended)
 
 From an **Administrator** PowerShell (right-click PowerShell → *Run as administrator*):
