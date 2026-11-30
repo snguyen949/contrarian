@@ -1713,7 +1713,7 @@
     <div class="btfd-hero-photo" role="img" aria-label="J. Powell tossing dollar bills"></div>
     <div class="btfd-hero-text">
       <div class="btfd-hero-tag">
-        <span class="btfd-tag-dot"></span><span class="tag-light">BUY &middot; THE &middot; FEAR</span><span class="tag-dark">FEAR DETECTED &#9660; &minus;12.4%</span>
+        <span class="btfd-tag-dot"></span><span class="tag-light">BUY &middot; THE &middot; FEAR</span><span class="tag-dark" id="hero-fear-tag">BUY &middot; THE &middot; FEAR</span>
       </div>
       <div class="btfd-hero-wordmark"><span class="btfd-w-main">BTF</span><span class="btfd-w-ai">.AI</span></div>
       <div class="btfd-hero-sub"><span class="sub-light">AI Trading Dashboard</span><span class="sub-dark">Autopilot &middot; Since 2026</span></div>
@@ -1747,7 +1747,7 @@
     <div class="hero-center">
       <div class="hero-metric">
         <div id="hero-conflict" class="hero-metric-val" style="color:var(--cyan)">--</div>
-        <div class="hero-metric-lbl">Conflict</div>
+        <div class="hero-metric-lbl">From ATH</div>
       </div>
       <div class="hero-metric">
         <div id="hero-vix-ratio" class="hero-metric-val" style="color:var(--amber)">--</div>
@@ -2080,7 +2080,7 @@
       <div class="panel-title">Capitulation Gauges</div>
       <div class="gauges-row" id="gauges-row"></div>
       <div class="insight-box" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15)">
-        <strong style="color:var(--red)">Key:</strong> Every buyable bottom had F&amp;G ≤ 14. Current <strong style="color:var(--amber)">27</strong> = no capitulation.
+        <strong style="color:var(--red)">Key:</strong> Every buyable bottom had F&amp;G ≤ 14. <span id="cnn-key-current">Current: —</span>
       </div>
     </div>
 
@@ -2101,7 +2101,7 @@
     <div class="panel" style="background:linear-gradient(135deg,rgba(168,85,247,0.05),rgba(34,211,238,0.03));border-color:rgba(168,85,247,0.12)">
       <div class="panel-title" style="color:var(--purple)">Volume at Capitulation — Anna Coulling's Smart Money Footprint</div>
       <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:16px;line-height:1.7">
-        Per <em>A Complete Guide to Volume Price Analysis</em>: institutions accumulate at the bottom during retail panic. <strong style="color:var(--cyan)">Record volume at the lows = smart money absorbing supply while headlines scream doom.</strong> Ultra-high volume on down bars followed by narrowing range = accumulation. No extreme volume now = no institutional capitulation bottom being formed yet.
+        Per <em>A Complete Guide to Volume Price Analysis</em>: institutions accumulate at the bottom during retail panic. <strong style="color:var(--cyan)">Record volume at the lows = smart money absorbing supply while headlines scream doom.</strong> Ultra-high volume on down bars followed by narrowing range = accumulation. <span id="vol-now-note"></span> yet.
       </p>
       <div id="volume-bars"></div>
       <div style="margin-top:14px;padding:10px 14px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.15);border-radius:8px;font-size:12px;color:rgba(255,255,255,0.55);text-align:center">
@@ -2119,7 +2119,7 @@
       <div style="margin-top:16px;padding:12px 16px;background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.12);border-radius:8px;text-align:center">
         <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px">The Signal You're Waiting For</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7">
-          When CNN runs "Is this 2008 all over again?", WSJ says "Worst since the Great Depression", and retail forums are posting "I sold everything" — THAT is when you buy. Right now headlines are measured ("stocks shrug off Iran", "buy the dip") — the fear hasn't peaked. Wait for unanimous doom.
+          When CNN runs "Is this 2008 all over again?", WSJ says "Worst since the Great Depression", and retail forums are posting "I sold everything" — THAT is when you buy. <span id="headline-mood"></span>
         </div>
       </div>
     </div>
@@ -2956,7 +2956,7 @@ function renderPulseCards(){
     {label:'Crypto F&G',val:pulseState.cryptoFG!==null?pulseState.cryptoFG:'--',sub:pulseState.cryptoFGLabel||'',color:pulseState.cryptoFG!==null?fearColor(pulseState.cryptoFG):'#94a3b8',type:'auto',date:pulseState.cryptoFGDate||''},
     {label:'CNN F&G',val:pulseState.cnnFG!==null?pulseState.cnnFG:'--',sub:pulseState.cnnFGRating||pulseState.cnnFG!==null?(pulseState.cnnFG<=14?'EXTREME FEAR':pulseState.cnnFG<=25?'FEAR':pulseState.cnnFG<=40?'FEAR':'NEUTRAL'):'',color:pulseState.cnnFG!==null?fearColor(pulseState.cnnFG):'#94a3b8',type:pulseState.cnnFGDate?'auto':'manual',date:pulseState.cnnFGDate||''},
     {label:'StockTwits',val:pulseState.stwSpy?'Bear '+pulseState.stwSpy.bear+'%':'--',sub:pulseState.stwSpy?pulseState.stwSpy.total+' posts':'',color:pulseState.stwSpy?(pulseState.stwSpy.bear>=60?'#ef4444':pulseState.stwSpy.bear>=45?'#f97316':'#22c55e'):'#94a3b8',type:'auto',date:'Live'},
-    {label:'Ceasefire Odds',val:pulseState.polyIranCeasefire?pulseState.polyIranCeasefire.pct+'%':'--',sub:pulseState.polyIranCeasefire?'Polymarket':'',color:pulseState.polyIranCeasefire?(pulseState.polyIranCeasefire.pct>=60?'#22c55e':pulseState.polyIranCeasefire.pct>=40?'#f59e0b':'#ef4444'):'#94a3b8',type:'auto',date:'Live'},
+    ...(pulseState.polyIranCeasefire?[{label:'Ceasefire Odds',val:pulseState.polyIranCeasefire?pulseState.polyIranCeasefire.pct+'%':'--',sub:pulseState.polyIranCeasefire?'Polymarket':'',color:pulseState.polyIranCeasefire?(pulseState.polyIranCeasefire.pct>=60?'#22c55e':pulseState.polyIranCeasefire.pct>=40?'#f59e0b':'#ef4444'):'#94a3b8',type:'auto',date:'Live'}]:[]),
     {label:'Recession Odds',val:pulseState.polyRecession?pulseState.polyRecession.pct+'%':'--',sub:pulseState.polyRecession?'Polymarket':'',color:pulseState.polyRecession?(pulseState.polyRecession.pct>=50?'#ef4444':pulseState.polyRecession.pct>=30?'#f97316':'#22c55e'):'#94a3b8',type:'auto',date:'Live'},
     {label:'30Y Yield',val:pulseState.yield30y?pulseState.yield30y.toFixed(2)+'%':'--',sub:pulseState.yieldCurveInverted?'⚠️ INVERTED':'Normal',color:pulseState.yieldCurveInverted?'#ef4444':pulseState.yield30y?'#22c55e':'#94a3b8',type:'auto',date:''},
     // === LEADING INDICATORS ===
@@ -3495,10 +3495,17 @@ function updateHeroBanner(){
   heroLabel.textContent=shortLabel;
   heroLabel.style.color=scoreColor;
 
-  // Center: Conflict step
+  // Center: drawdown from the all-time high (live)
   const conflictEl=document.getElementById('hero-conflict');
-  const cStep=typeof currentConflictStep!=='undefined'?currentConflictStep:null;
-  conflictEl.textContent=cStep?'STEP '+cStep:'--';
+  const ddv=pulseState.spyPctFromATH;
+  conflictEl.textContent=ddv!=null?(ddv<0.5?'AT ATH':'−'+ddv.toFixed(1)+'%'):'--';
+  conflictEl.style.color=ddv==null?'#94a3b8':ddv>=10?'#ef4444':ddv>=5?'#f97316':ddv>=2?'#f59e0b':'#22c55e';
+  // Logo tag: "FEAR DETECTED" only when fear is actually present
+  const tagEl=document.getElementById('hero-fear-tag');
+  if(tagEl){
+    const fear=(pulseState.cnnFG!=null&&pulseState.cnnFG<=25)||(pulseState.vix!=null&&pulseState.vix>=25)||(pulseState.score!=null&&pulseState.score>=5);
+    tagEl.innerHTML=ddv==null?'BUY &middot; THE &middot; FEAR':(fear?'FEAR DETECTED':'NO EXTREME FEAR')+' &#9660; &minus;'+ddv.toFixed(1)+'%';
+  }
 
   // Center: VIX/VIX3M ratio with direction arrow
   const ratioEl=document.getElementById('hero-vix-ratio');
@@ -3864,6 +3871,16 @@ function refreshHistoryMetrics(){
   pulseState.spyPctFromATH=spyPctFromATHFor(px);
   pulseState.bottomChecklist=detectBottomChecklist(ser,pre);
   pulseState.bearRisk=computeBearRisk(ser,pre);
+}
+
+// ===== LIVE NOTES (Sentiment tab sentences that used to be typed in) =====
+function renderLiveNotes(){
+  const p=pulseState, set=(id,html)=>{ const e=document.getElementById(id); if(e) e.innerHTML=html; };
+  set('cnn-key-current', p.cnnFG!=null?`Current <strong style="color:${p.cnnFG<=14?'#ef4444':'var(--amber)'}">${p.cnnFG}</strong> = ${p.cnnFG<=14?'<strong style="color:#ef4444">capitulation zone</strong>':p.cnnFG<=25?'fear, not capitulation':'no capitulation'}.`:'Current: —');
+  let c=null; try{ c=capitulationState(); }catch(e){}
+  set('vol-now-note', c&&c.volRatio!=null?(c.volFired?`<strong style="color:#f59e0b">Now: ${c.volRatio.toFixed(1)}× normal volume (${c.volSrc}) — capitulation-grade, ${c.confirms}/4 confirmations.</strong>`:`Now: ${c.volRatio.toFixed(1)}× normal volume — no capitulation volume yet.`):'');
+  const doom=p.doomPct, cp=p.contrarianPct;
+  set('headline-mood', doom!=null||cp!=null?`Right now: ${doom!=null?`headline Doom Score <strong>${doom}/10</strong>`:''}${doom!=null&&cp!=null?', ':''}${cp!=null?`AI reads <strong>${cp}%</strong> of headlines as contrarian-bullish fear`:''} — ${(doom!=null&&doom>=7)||(cp!=null&&cp>=60)?'<strong style="color:#22c55e">close to unanimous doom</strong>':'the fear hasn\'t peaked. Wait for unanimous doom.'}`:'Headline tone appears here once news is fetched (NewsAPI / Groq keys).');
 }
 
 // ===== LIVE MARKET STRUCTURE =====
@@ -5904,6 +5921,7 @@ function renderNewsPanel(articles){
   const totalTone=doomScore-bullScore;
   const doomPct=Math.min(Math.round((doomScore/(doomScore+bullScore+1))*10),10);
   const doomCol=doomPct>=7?'#ef4444':doomPct>=5?'#f97316':doomPct>=3?'#f59e0b':'#22c55e';
+  pulseState.doomPct=doomPct;
 
   document.getElementById('news-panel').innerHTML=`
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;border:1px solid ${doomCol}20">
@@ -5956,6 +5974,7 @@ function propagateData(){
 
   // Refresh Sentiment tab cards
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
+  if(typeof renderSentimentComparisons==='function') renderSentimentComparisons();
 
   // Re-render crisis detail if Iran is selected
   if(typeof renderCrisisDetail==='function') renderCrisisDetail();
@@ -5969,7 +5988,7 @@ function propagateData(){
   if(typeof renderTariffSteps==='function') renderTariffSteps();
 
   // Update Coulling matrix Iran column with live data
-  if(typeof updateCoullingIran==='function') updateCoullingIran();
+  if(typeof updateCoullingNow==='function') updateCoullingNow();
 
   // Update Squeeze tab probabilities and narrative with live data
   if(typeof updateSqueezeTab==='function') updateSqueezeTab();
@@ -5992,6 +6011,7 @@ function propagateData(){
   if(typeof renderCapitulationTimer==='function') renderCapitulationTimer();
   if(typeof renderBottomChecklist==='function') renderBottomChecklist();
   if(typeof renderBearRisk==='function') renderBearRisk();
+  if(typeof renderLiveNotes==='function') renderLiveNotes();
   if(typeof renderBreadthPanel==='function') renderBreadthPanel();
   if(typeof renderFtdStudy==='function') renderFtdStudy();
   if(typeof renderReplayPanel==='function') renderReplayPanel();
@@ -6291,21 +6311,21 @@ try { updateShortTermSignals(); } catch(e) { console.error('[init] updateShortTe
 
 // ===== DATA =====
 const crisisData = [
-  { id:"bm87", name:"Black Monday", date:"Oct 1987", fearGreed:'N/A', vixPeak:150, spyBottom:224, drawdown:34, aaiiBearish:'N/A', catalyst:"Program trading cascade, portfolio insurance selling, overvalued market", resolution:"Fed slashed rates aggressively, promised to stabilize", timeToATH:"~19 months", contrariansRight:true, oilContext:"Oil stable ~$18/barrel", fedResponse:"Greenspan emergency rate cuts", laborMarket:"Strong — 5.9% unemployment", formerATH:null, retestLevel:null },
+  { id:"bm87", name:"Black Monday", date:"Oct 1987", fearGreed:'N/A', vixPeak:150, spyBottom:224, drawdown:34, aaiiBearish:'N/A', catalyst:"Program trading cascade, portfolio insurance selling, overvalued market", resolution:"Fed slashed rates aggressively, promised to stabilize", timeToATH:"~21 months (Jul 1989)", contrariansRight:true, oilContext:"Oil stable ~$18/barrel", fedResponse:"Greenspan emergency rate cuts", laborMarket:"Strong — 5.9% unemployment", formerATH:null, retestLevel:null },
   { id:"ltcm", name:"LTCM / Russia Crisis", date:"Oct 1998", fearGreed:8, vixPeak:45.74, spyBottom:957, drawdown:19, aaiiBearish:48, catalyst:"Russian ruble collapse + LTCM hedge fund blowup, contagion fears", resolution:"Fed-orchestrated LTCM bailout by consortium of banks, rate cuts", timeToATH:"~3 months", contrariansRight:true, oilContext:"Oil fell to ~$11 (Asian crisis demand collapse)", fedResponse:"3 rate cuts in 7 weeks", laborMarket:"Strong — 4.5% unemployment", formerATH:null, retestLevel:null },
   { id:"dotcom", name:"Dot-com Bust", date:"Oct 2002", fearGreed:5, vixPeak:45.08, spyBottom:768, drawdown:49, aaiiBearish:55, catalyst:"Tech bubble burst, Enron/WorldCom fraud, 9/11 aftermath", resolution:"Fed cut rates to 1%, accounting reforms (Sarbanes-Oxley)", timeToATH:"~5 years (Oct 2007)", contrariansRight:true, oilContext:"Oil $25–30 range, stable", fedResponse:"Rates cut to 1% — lowest since 1958", laborMarket:"Weak — unemployment hit 6.3%", formerATH:null, retestLevel:null },
   { id:"sept11", name:"9/11 Attacks", date:"Sep 2001", fearGreed:3, vixPeak:49.35, spyBottom:944, drawdown:12, aaiiBearish:50, catalyst:"Terrorist attacks, market closed 4 days, reopened to panic selling", resolution:"Massive fiscal + monetary response, patriotic buying", timeToATH:"~1 month (then dot-com resumed)", contrariansRight:true, oilContext:"Oil spiked briefly then fell on recession fears", fedResponse:"Emergency rate cuts, liquidity injection", laborMarket:"Weakening — 5.0% and rising", formerATH:null, retestLevel:null },
-  { id:"gfc", name:"Global Financial Crisis", date:"Mar 2009", fearGreed:2, vixPeak:80.86, spyBottom:67, drawdown:57, aaiiBearish:70, catalyst:"Lehman collapse, subprime mortgage crisis, bank runs, credit freeze", resolution:"TARP bailout, Fed QE1, rates to zero, FDIC backstop", timeToATH:"~4 years (Mar 2013)", contrariansRight:true, oilContext:"Oil crashed from $147 to $32", fedResponse:"Rates to 0%, QE1 ($1.7T), TARP ($700B)", laborMarket:"Devastated — unemployment hit 10%", formerATH:null, retestLevel:null },
-  { id:"flash", name:"Flash Crash", date:"May 2010", fearGreed:10, vixPeak:45.79, spyBottom:1066, drawdown:16, aaiiBearish:45, catalyst:"Algo-driven crash, Dow -1000 pts in minutes, fat finger theory", resolution:"SEC circuit breakers implemented, market self-corrected", timeToATH:"~3 months", contrariansRight:true, oilContext:"Oil ~$75, Deepwater Horizon spill", fedResponse:"QE2 announced later that year", laborMarket:"Weak — 9.6% unemployment, slow recovery", formerATH:null, retestLevel:null },
-  { id:"eudebt", name:"EU Debt / US Downgrade", date:"Aug 2011", fearGreed:6, vixPeak:48.00, spyBottom:1099, drawdown:19, aaiiBearish:50, catalyst:"S&P downgraded US debt from AAA, Greek/Euro debt crisis escalation", resolution:"ECB 'whatever it takes', Fed Operation Twist", timeToATH:"~6 months (Feb 2012)", contrariansRight:true, oilContext:"Oil fell from $115 to $75 on recession fears", fedResponse:"Operation Twist, extended ZIRP", laborMarket:"Weak — 9.0% unemployment", formerATH:null, retestLevel:null },
-  { id:"china15", name:"China Devaluation", date:"Aug 2015", fearGreed:5, vixPeak:53.29, spyBottom:1867, drawdown:12, aaiiBearish:40, catalyst:"China yuan devaluation shock, emerging market contagion, growth fears", resolution:"China stabilized yuan, Fed delayed rate hike", timeToATH:"~5 months (Feb 2016)", contrariansRight:true, oilContext:"Oil cratering — $50 to $26 by early 2016", fedResponse:"Delayed rate hike due to global volatility", laborMarket:"Solid — 5.1% unemployment", formerATH:null, retestLevel:null },
+  { id:"gfc", name:"Global Financial Crisis", date:"Mar 2009", fearGreed:2, vixPeak:80.86, spyBottom:667, drawdown:57, aaiiBearish:70, catalyst:"Lehman collapse, subprime mortgage crisis, bank runs, credit freeze", resolution:"TARP bailout, Fed QE1, rates to zero, FDIC backstop", timeToATH:"~4 years (Mar 2013)", contrariansRight:true, oilContext:"Oil crashed from $147 to $32", fedResponse:"Rates to 0%, QE1 ($1.7T), TARP ($700B)", laborMarket:"Devastated — unemployment hit 10%", formerATH:null, retestLevel:null },
+  { id:"flash", name:"Flash Crash", date:"May 2010", fearGreed:10, vixPeak:45.79, spyBottom:1066, drawdown:16, aaiiBearish:45, catalyst:"Algo-driven crash, Dow -1000 pts in minutes, fat finger theory", resolution:"SEC circuit breakers implemented, market self-corrected", timeToATH:"~7 months (Dec 2010)", contrariansRight:true, oilContext:"Oil ~$75, Deepwater Horizon spill", fedResponse:"QE2 announced later that year", laborMarket:"Weak — 9.6% unemployment, slow recovery", formerATH:null, retestLevel:null },
+  { id:"eudebt", name:"EU Debt / US Downgrade", date:"Aug 2011", fearGreed:6, vixPeak:48.00, spyBottom:1099, drawdown:19, aaiiBearish:50, catalyst:"S&P downgraded US debt from AAA, Greek/Euro debt crisis escalation", resolution:"ECB 'whatever it takes', Fed Operation Twist", timeToATH:"~7 months (Mar 2012)", contrariansRight:true, oilContext:"Oil fell from $115 to $75 on recession fears", fedResponse:"Operation Twist, extended ZIRP", laborMarket:"Weak — 9.0% unemployment", formerATH:null, retestLevel:null },
+  { id:"china15", name:"China Devaluation", date:"Aug 2015", fearGreed:5, vixPeak:53.29, spyBottom:1867, drawdown:12, aaiiBearish:40, catalyst:"China yuan devaluation shock, emerging market contagion, growth fears", resolution:"China stabilized yuan, Fed delayed rate hike", timeToATH:"~11 months (Jul 2016)", contrariansRight:true, oilContext:"Oil cratering — $50 to $26 by early 2016", fedResponse:"Delayed rate hike due to global volatility", laborMarket:"Solid — 5.1% unemployment", formerATH:null, retestLevel:null },
   { id:"volmag", name:"Volmageddon", date:"Feb 2018", fearGreed:8, vixPeak:37.32, spyBottom:2581, drawdown:10, aaiiBearish:35, catalyst:"XIV VIX product collapse, VIX doubled in 1 day (17→37), forced liquidation", resolution:"Self-correcting — mechanical, not fundamental", timeToATH:"~6 months (Aug 2018)", contrariansRight:true, oilContext:"Oil $65, stable", fedResponse:"Continued gradual hiking (no change)", laborMarket:"Strong — 4.1% unemployment", formerATH:null, retestLevel:null },
   { id:"q418", name:"Q4 2018 Fed Tightening", date:"Dec 2018", fearGreed:2, vixPeak:36.07, spyBottom:2351, drawdown:20, aaiiBearish:50, catalyst:"Christmas Eve massacre, Fed 'autopilot' rate hikes, trade war fears", resolution:"Fed 'Powell Pivot' — paused hikes, turned dovish", timeToATH:"~4 months (Apr 2019)", contrariansRight:true, oilContext:"Oil crashed from $75 to $42", fedResponse:"Full pivot — paused hikes, eventually cut in 2019", laborMarket:"Strong — 3.9% unemployment", formerATH:null, retestLevel:null },
-  { id:"covid", name:"COVID Crash", date:"Mar 2020", fearGreed:3, vixPeak:82.69, spyBottom:218, drawdown:34, aaiiBearish:52, catalyst:"Pandemic shutdown, zero earnings visibility, global lockdowns", resolution:"Unlimited QE, rates to zero, $2.2T CARES Act", timeToATH:"~6 months (Aug 2020)", contrariansRight:true, oilContext:"Oil crashed to negative $37", fedResponse:"Emergency cuts + unlimited QE", laborMarket:"Unemployment spiked to 14.7%", formerATH:null, retestLevel:null },
-  { id:"inflation", name:"Inflation Bear Market", date:"Oct 2022", fearGreed:13, vixPeak:36, spyBottom:348, drawdown:27, aaiiBearish:61, catalyst:"9% CPI, fastest rate hikes in 40yr, growth fears", resolution:"Inflation peaked, Fed pivot expectations", timeToATH:"~24 months (Jan 2025)", contrariansRight:true, oilContext:"Oil elevated $80–90 (Russia/Ukraine)", fedResponse:"Aggressive hiking cycle near end", laborMarket:"Strong — 3.5% unemployment", formerATH:340, retestLevel:348 },
-  { id:"yen", name:"Yen Carry Trade Unwind", date:"Aug 2024", fearGreed:14, vixPeak:65.73, spyBottom:510, drawdown:10, aaiiBearish:37, catalyst:"BOJ surprise hike, yen carry trade unwind, mechanical flush", resolution:"BOJ walked back hawkish stance, self-correcting positioning", timeToATH:"~3 weeks", contrariansRight:true, oilContext:"Oil stable ~$75", fedResponse:"Dovish tilt, cuts coming", laborMarket:"Solid — 4.2% unemployment", formerATH:480, retestLevel:510 },
-  { id:"tariff", name:"Tariff Crisis", date:"Apr 2025", fearGreed:3, vixPeak:60.13, spyBottom:482, drawdown:18, aaiiBearish:62, catalyst:"Liberation Day tariffs, trade war panic, 29B share record volume", resolution:"Tariff rollbacks, 90-day pause after bond market stress", timeToATH:"~8 months (Jan 2026)", contrariansRight:true, oilContext:"Oil fell to ~$58 on recession fears", fedResponse:"On hold, market priced cuts", laborMarket:"Weakening — 4.2% unemployment", formerATH:480, retestLevel:482 },
-  { id:"iran", name:"Iran War", date:"Mar 2026", fearGreed:20, vixPeak:27.7, spyBottom:656, drawdown:6.0, aaiiBearish:45, catalyst:"US-Israel strikes on Iran, oil shock, Strait of Hormuz closure", resolution:"No resolution — Strait of Hormuz closed, oil $98+", timeToATH:"TBD", contrariansRight:null, oilContext:"Oil surging $98+ (Brent $112), Strait of Hormuz closed", fedResponse:"Trapped — stagflation risk, rates on hold", laborMarket:"Cracking — payrolls -92K, UE 4.4%", formerATH:590, retestLevel:null }
+  { id:"covid", name:"COVID Crash", date:"Mar 2020", fearGreed:3, vixPeak:82.69, spyBottom:2192, drawdown:34, aaiiBearish:52, catalyst:"Pandemic shutdown, zero earnings visibility, global lockdowns", resolution:"Unlimited QE, rates to zero, $2.2T CARES Act", timeToATH:"~6 months (Aug 2020)", contrariansRight:true, oilContext:"Oil crashed to negative $37", fedResponse:"Emergency cuts + unlimited QE", laborMarket:"Unemployment spiked to 14.7%", formerATH:null, retestLevel:null },
+  { id:"inflation", name:"Inflation Bear Market", date:"Oct 2022", fearGreed:13, vixPeak:36, spyBottom:3492, drawdown:27, aaiiBearish:61, catalyst:"9% CPI, fastest rate hikes in 40yr, growth fears", resolution:"Inflation peaked, Fed pivot expectations", timeToATH:"~15 months (Jan 2024)", contrariansRight:true, oilContext:"Oil elevated $80–90 (Russia/Ukraine)", fedResponse:"Aggressive hiking cycle near end", laborMarket:"Strong — 3.5% unemployment", formerATH:340, retestLevel:348 },
+  { id:"yen", name:"Yen Carry Trade Unwind", date:"Aug 2024", fearGreed:14, vixPeak:65.73, spyBottom:5119, drawdown:10, aaiiBearish:37, catalyst:"BOJ surprise hike, yen carry trade unwind, mechanical flush", resolution:"BOJ walked back hawkish stance, self-correcting positioning", timeToATH:"~6 weeks (Sep 2024)", contrariansRight:true, oilContext:"Oil stable ~$75", fedResponse:"Dovish tilt, cuts coming", laborMarket:"Solid — 4.2% unemployment", formerATH:480, retestLevel:510 },
+  { id:"tariff", name:"Tariff Crisis", date:"Apr 2025", fearGreed:3, vixPeak:60.13, spyBottom:4835, drawdown:18, aaiiBearish:62, catalyst:"Liberation Day tariffs, trade war panic, 29B share record volume", resolution:"Tariff rollbacks, 90-day pause after bond market stress", timeToATH:"~2.5 months (Jun 2025)", contrariansRight:true, oilContext:"Oil fell to ~$58 on recession fears", fedResponse:"On hold, market priced cuts", laborMarket:"Weakening — 4.2% unemployment", formerATH:480, retestLevel:482 },
+  { id:"iran", name:"Iran War", date:"Mar 2026", fearGreed:20, vixPeak:31.1, spyBottom:6317, drawdown:9.1, aaiiBearish:45, catalyst:"US-Israel strikes on Iran, oil shock, Strait of Hormuz closure", resolution:"Two-week ceasefire agreed Apr 8, 2026 (Pakistan-brokered talks); oil and VIX collapsed", timeToATH:"~2.5 weeks (SPY above its Jan 2026 ATH by Apr 15, 2026)", contrariansRight:true, oilContext:"Oil spiked to $98+ (Brent $112) while the Strait of Hormuz was closed, then collapsed on the ceasefire", fedResponse:"On hold — stagflation risk kept rates unchanged", laborMarket:"Softening — payrolls -92K, unemployment 4.4% at the time", formerATH:698, retestLevel:null }
 ];
 
 // ===== TABS =====
@@ -6371,18 +6391,25 @@ function renderSentimentSnapshots(){
 renderSentimentSnapshots();
 
 // ===== BAR CHARTS =====
+// Live row compared against the historical crises (drawdown/VIX from live data, never typed in)
+function liveCrisisRow(){
+  const p=pulseState;
+  return {id:'now',name:'Now',date:'Now (live)',fearGreed:p.cnnFG??'N/A',vixPeak:p.vixDecay&&p.vixDecay.peak?Math.round(p.vixDecay.peak*10)/10:(p.vix!=null?Math.round(p.vix*10)/10:'N/A'),
+    drawdown:p.spyPctFromATH!=null?Math.round(p.spyPctFromATH*10)/10:'N/A',aaiiBearish:p.aaiiBear??'N/A'};
+}
 function renderBars(containerId, label, field, max, colorFn, unit='') {
   const el = document.getElementById(containerId);
+  if(!el) return;
   el.innerHTML = `
     <div class="bar-section">
       <div class="bar-label">${label}</div>
-      ${crisisData.map(d => {
+      ${[...crisisData,liveCrisisRow()].map(d => {
         const raw = d[field];
         const isNum = typeof raw==='number';
         const val = isNum?raw:0;
         const pct = isNum?(val/max)*100:0;
         const col = isNum?colorFn(val):'#333';
-        const isIran = d.id==='iran';
+        const isIran = d.id==='now';
         return `<div class="bar-row" style="opacity:${isIran?1:0.75}">
           <div class="bar-date ${isIran?'highlight':''}" style="width:110px;font-size:9px">${d.date}</div>
           <div class="bar-track">
@@ -6393,10 +6420,13 @@ function renderBars(containerId, label, field, max, colorFn, unit='') {
       }).join('')}
     </div>`;
 }
-renderBars('bars-fg', 'Fear & Greed (lower = more fear)', 'fearGreed', 100, fearColor);
-renderBars('bars-vix', 'VIX Peak (VXO* for pre-1993)', 'vixPeak', 160, vixColor);
-renderBars('bars-dd', 'Max Drawdown %', 'drawdown', 60, ddColor, '%');
-renderBars('bars-aaii', 'AAII Bearish %', 'aaiiBearish', 70, aaiiColor, '%');
+function renderSentimentComparisons(){
+  renderBars('bars-fg', 'Fear & Greed (lower = more fear)', 'fearGreed', 100, fearColor);
+  renderBars('bars-vix', 'VIX Peak (VXO* for pre-1993; Now = highest close of the last 10 sessions)', 'vixPeak', 160, vixColor);
+  renderBars('bars-dd', 'Max Drawdown % (Now = from the current ATH)', 'drawdown', 60, ddColor, '%');
+  renderBars('bars-aaii', 'AAII Bearish %', 'aaiiBearish', 70, aaiiColor, '%');
+  renderGauges(); renderWhyGrid(); renderVolumeBars();
+}
 
 // ===== GAUGES =====
 function makeGauge(value, max, size, color) {
@@ -6406,8 +6436,10 @@ function makeGauge(value, max, size, color) {
     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${circ*0.75} ${circ*0.25}" stroke-dashoffset="${offset}" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${color}80);transition:stroke-dashoffset 1s ease"/>
   </svg>`;
 }
-document.getElementById('gauges-row').innerHTML = crisisData.map(d => {
-  const col = fearColor(d.fearGreed), isIran = d.id==='iran';
+function renderGauges(){
+const gr=document.getElementById('gauges-row'); if(!gr) return;
+gr.innerHTML = [...crisisData,liveCrisisRow()].filter(d=>typeof d.fearGreed==='number').map(d => {
+  const col = fearColor(d.fearGreed), isIran = d.id==='now';
   return `<div class="gauge-item ${isIran?'':'dim'}">
     <div class="gauge-label" style="color:${isIran?'#22d3ee':'rgba(255,255,255,0.45)'}">${d.name}</div>
     <div class="gauge-wrapper">
@@ -6419,19 +6451,25 @@ document.getElementById('gauges-row').innerHTML = crisisData.map(d => {
     </div>
   </div>`;
 }).join('');
+}
 
 // ===== WHY DIFFERENT =====
-const whyItems = [
-  { icon:"📉", title:"Fear Not Extreme", desc:"F&G at ~20 vs single digits at every buyable bottom. Getting closer but not there." },
-  { icon:"🛢️", title:"Oil = Inflation Tax", desc:"Oil $98+ (Brent $112) from Strait closure. Prior crises lacked this sustained energy shock." },
-  { icon:"📊", title:"Shallow Drawdown", desc:"Only -3.8% from ATH. Prior setups were -10% to -34%." },
-  { icon:"🏭", title:"Labor Cracking", desc:"Payrolls -92K, UE 4.4%. Stagflation risk traps the Fed." },
-  { icon:"🏛️", title:"No Resolution Path", desc:"War ongoing, no ceasefire. Prior crises had endpoints." },
-  { icon:"⚖️", title:"Bonds Falling Too", desc:"Treasuries selling off with stocks. Hedges not working." },
-];
-document.getElementById('why-grid').innerHTML = whyItems.map(w => `
-  <div class="why-card"><div class="icon">${w.icon}</div><div class="title">${w.title}</div><div class="desc">${w.desc}</div></div>
-`).join('');
+// "How today compares" — each card is computed from live data against the historical bottoms
+function renderWhyGrid(){
+  const el=document.getElementById('why-grid'); if(!el) return;
+  const p=pulseState, hist=crisisData.filter(c=>typeof c.drawdown==='number');
+  const medDD=(()=>{ const v=hist.map(c=>c.drawdown).sort((a,b)=>a-b); return v[Math.floor(v.length/2)]; })();
+  const hy=p.bearRisk?.warns?.find(w=>w.id==='hy'), sahm=p.bearRisk?.warns?.find(w=>w.id==='sahm'), fed=p.bearRisk?.warns?.find(w=>w.id==='fed');
+  const items=[
+    {icon:'📉',title:p.cnnFG!=null&&p.cnnFG<=14?'Fear Is Extreme':'Fear Not Extreme',desc:p.cnnFG!=null?`CNN Fear &amp; Greed ${p.cnnFG} vs ≤ 14 at buyable bottoms (median of past crises: ${(()=>{const v=crisisData.map(c=>c.fearGreed).filter(x=>typeof x==='number').sort((a,b)=>a-b);return v[Math.floor(v.length/2)];})()}).`:'Fear &amp; Greed not loaded.'},
+    {icon:'📊',title:p.spyPctFromATH!=null&&p.spyPctFromATH>=medDD?'Deep Drawdown':'Shallow Drawdown',desc:p.spyPctFromATH!=null?`SPY ${p.spyPctFromATH.toFixed(1)}% below its ATH vs a median ${medDD}% at past crisis lows.`:'Drawdown not loaded.'},
+    {icon:'🛢️',title:'Inflation &amp; Oil',desc:`${p.cpiYoY!=null?'CPI '+p.cpiYoY.toFixed(1)+'% YoY':'CPI —'}${p.oilPrice?' · WTI $'+p.oilPrice.toFixed(0):''}. ${p.cpiYoY!=null&&p.cpiYoY>=3.5?'Sticky inflation limits how fast the Fed can help.':'Inflation is not a binding constraint.'}`},
+    {icon:'🏭',title:sahm&&sahm.on?'Labor Weakening':'Labor Holding',desc:sahm&&sahm.known?sahm.detail+'.':'Unemployment data needs the local server (FRED).'},
+    {icon:'🏦',title:hy&&hy.on?'Credit Widening':'Credit Calm',desc:hy&&hy.known?hy.detail+'.':'Credit spreads need the local server (FRED).'},
+    {icon:'🏛️',title:'Fed Stance',desc:fed&&fed.known?fed.detail+'.':'Fed funds need the local server (FRED).'},
+  ];
+  el.innerHTML=items.map(w=>`<div class="why-card"><div class="icon">${w.icon}</div><div class="title">${w.title}</div><div class="desc">${w.desc}</div></div>`).join('');
+}
 
 // ===== COULLING CHECKLIST MATRIX =====
 const coullingData=[
@@ -6464,7 +6502,9 @@ const coullingData=[
   // Tariff
   {id:'tariff',name:'Tariff Crisis',date:'Apr 2025',vol:{val:'3.4x',pass:true,detail:'29B shares, 18-year record'},vix:{val:'60.13',pass:true,detail:'Intraday 60+, record Dow swing'},fg:{val:'3',pass:true,detail:'Lowest since COVID'},dd:{val:'-18%',pass:true,detail:'$585 → $482'},crypto:{val:'~10',pass:true,detail:'Risk-off extreme'},score:5,result:'SPY +45% in 8 months',resultCol:'#22c55e'},
   // Iran NOW
-  {id:'iran',name:'Iran War',date:'NOW',vol:{val:'1.5x',pass:false,detail:'Elevated but not capitulation volume'},vix:{val:'27.7',pass:false,detail:'Elevated, not panic — VIX surged 15% on 3/20'},fg:{val:'20',pass:false,detail:'Fear zone, not extreme fear'},dd:{val:'-6.0%',pass:false,detail:'$698 → $656, broke 200-DMA'},crypto:{val:'11',pass:true,detail:'Extreme fear — 46 consecutive days'},score:1,result:'Waiting — setup incomplete',resultCol:'#f59e0b'},
+  {id:'iran',name:'Iran War',date:'Mar 2026',vol:{val:'1.5x',pass:false,detail:'Elevated but not capitulation volume'},vix:{val:'31.1',pass:false,detail:'Peaked ~31 (Mar 30 close) — fear, not panic'},fg:{val:'20',pass:false,detail:'Fear zone, not extreme fear'},dd:{val:'-9.1%',pass:false,detail:'$698 → $634 (Mar 30 close)'},crypto:{val:'11',pass:true,detail:'Extreme crypto fear at the time'},score:1,result:'Ceasefire Apr 8 → back above the ATH by Apr 15',resultCol:'#22c55e'},
+  // Live column — filled from pulseState on every refresh by updateCoullingNow()
+  {id:'now',name:'Now (live)',date:'Live',vol:{val:'N/A',pass:false,detail:'waiting for data'},vix:{val:'N/A',pass:false,detail:'waiting for data'},fg:{val:'N/A',pass:false,detail:'waiting for data'},dd:{val:'N/A',pass:false,detail:'waiting for data'},crypto:{val:'N/A',pass:false,detail:'waiting for data'},score:0,result:'Live reading',resultCol:'#22d3ee'},
 ];
 // Recalc scores as ratio of passing / available (exclude N/A)
 coullingData.forEach(c=>{
@@ -6477,7 +6517,7 @@ coullingData.forEach(c=>{
   c.scoreLabel=c.passing+'/'+c.avail;
   c.pct=Math.round(c.ratio*100);
   c.resultCol=c.ratio>=0.8?'#22c55e':c.ratio>=0.6?'#f59e0b':'#f97316';
-  if(c.id==='iran'&&c.ratio<0.6) c.resultCol='#f97316';
+  if(c.id==='now'&&c.ratio<0.6) c.resultCol='#f97316';
 });
 const checks=[
   {key:'vol',label:'Volume ≥ 2x avg',threshold:'Forced selling / margin calls'},
@@ -6489,12 +6529,12 @@ const checks=[
 
 // Initial render handled by renderCoullingMatrix() below
 
-function updateCoullingIran(){
+function updateCoullingNow(){
   const p=pulseState;
   if(!p.spyPrice&&!p.vix) return;
-  const iran=coullingData.find(c=>c.id==='iran');
+  const iran=coullingData.find(c=>c.id==='now');
   if(!iran) return;
-  // Update Iran column with live data
+  // Update the live column
   if(p.spyVol&&p.spy20dAvgVol){
     const ratio=(p.spyVol/p.spy20dAvgVol).toFixed(1);
     iran.vol={val:ratio+'x',pass:parseFloat(ratio)>=2.0,detail:p.spyVol?(Math.round(p.spyVol/1e6)/1e3).toFixed(1)+'B shares':'--'};
@@ -6506,7 +6546,7 @@ function updateCoullingIran(){
     iran.fg={val:String(p.cnnFG),pass:p.cnnFG<=14,detail:p.cnnFG<=14?'Extreme fear':p.cnnFG<=25?'Fear, not extreme':'Not fearful enough'};
   }
   if(p.spyPctFromATH!==null&&p.spyPctFromATH!==undefined){
-    iran.dd={val:'-'+p.spyPctFromATH.toFixed(1)+'%',pass:p.spyPctFromATH>=10,detail:'$'+Math.round(spyATH())+' → $'+Math.round(p.spyPrice)};
+    iran.dd={val:'-'+p.spyPctFromATH.toFixed(1)+'%',pass:p.spyPctFromATH>=10,detail:(spyATH()?'$'+Math.round(spyATH())+' → ':'')+'$'+Math.round(p.spyPrice)};
   }
   if(p.cryptoFG!==null){
     iran.crypto={val:String(p.cryptoFG),pass:p.cryptoFG<=15,detail:p.cryptoFGLabel||''};
@@ -6534,7 +6574,7 @@ function renderCoullingMatrix(){
       <thead>
         <tr>
           <th style="text-align:left;padding:8px 10px;border-bottom:2px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);font-size:10px;min-width:140px">CHECKLIST ITEM</th>
-          ${coullingData.map(c=>`<th style="text-align:center;padding:8px 6px;border-bottom:2px solid rgba(255,255,255,0.08);color:${c.id==='iran'?'#22d3ee':'rgba(255,255,255,0.5)'};font-size:10px;min-width:90px;${c.id==='iran'?'background:rgba(34,211,238,0.04)':''}">${c.name}<br><span style="font-size:8px;color:rgba(255,255,255,0.2)">${c.date}</span></th>`).join('')}
+          ${coullingData.map(c=>`<th style="text-align:center;padding:8px 6px;border-bottom:2px solid rgba(255,255,255,0.08);color:${c.id==='now'?'#22d3ee':'rgba(255,255,255,0.5)'};font-size:10px;min-width:90px;${c.id==='now'?'background:rgba(34,211,238,0.04)':''}">${c.name}<br><span style="font-size:8px;color:rgba(255,255,255,0.2)">${c.date}</span></th>`).join('')}
         </tr>
       </thead>
       <tbody>
@@ -6546,7 +6586,7 @@ function renderCoullingMatrix(){
             </td>
             ${coullingData.map(c=>{
               const d=c[ch.key];
-              return `<td style="text-align:center;padding:8px 6px;vertical-align:top;${c.id==='iran'?'background:rgba(34,211,238,0.04)':''}">
+              return `<td style="text-align:center;padding:8px 6px;vertical-align:top;${c.id==='now'?'background:rgba(34,211,238,0.04)':''}">
                 <div style="font-size:18px;margin-bottom:4px">${d.pass?'✅':'❌'}</div>
                 <div style="font-size:12px;font-weight:800;font-family:var(--mono);color:${d.pass?'#22c55e':'rgba(255,255,255,0.3)'}">${d.val}</div>
                 <div style="font-size:8px;color:rgba(255,255,255,0.2);margin-top:2px;line-height:1.3">${d.detail}</div>
@@ -6562,7 +6602,7 @@ function renderCoullingMatrix(){
           ${coullingData.map(c=>{
             const col=c.ratio>=1?'#22c55e':c.ratio>=0.75?'#22c55e':c.ratio>=0.6?'#f59e0b':'#ef4444';
             const label=c.ratio>=1?'ALL CLEAR':c.ratio>=0.75?'BUY SIGNAL':c.ratio>=0.6?'DEVELOPING':'NO SIGNAL';
-            return `<td style="text-align:center;padding:10px;${c.id==='iran'?'background:rgba(34,211,238,0.04)':''}">
+            return `<td style="text-align:center;padding:10px;${c.id==='now'?'background:rgba(34,211,238,0.04)':''}">
               <div style="font-size:22px;font-weight:800;font-family:var(--mono);color:${col}">${c.scoreLabel}</div>
               <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px">${c.pct}%</div>
               <div style="margin-top:4px;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden"><div style="width:${c.pct}%;height:100%;background:${col};border-radius:3px"></div></div>
@@ -6572,20 +6612,20 @@ function renderCoullingMatrix(){
         </tr>
         <tr>
           <td style="padding:10px;font-weight:700;color:rgba(255,255,255,0.5);font-size:10px">RESULT</td>
-          ${coullingData.map(c=>`<td style="text-align:center;padding:10px;font-size:10px;color:${c.resultCol};font-weight:600;${c.id==='iran'?'background:rgba(34,211,238,0.04)':''}">${c.result}</td>`).join('')}
+          ${coullingData.map(c=>`<td style="text-align:center;padding:10px;font-size:10px;color:${c.resultCol};font-weight:600;${c.id==='now'?'background:rgba(34,211,238,0.04)':''}">${c.result}</td>`).join('')}
         </tr>
       </tbody>
     </table>
   </div>
   ${(()=>{
-    const fullSignal=coullingData.filter(c=>c.ratio>=0.75&&c.id!=='iran');
-    const partial=coullingData.filter(c=>c.ratio>=0.6&&c.ratio<0.75&&c.id!=='iran');
-    const iran=coullingData.find(c=>c.id==='iran');
+    const fullSignal=coullingData.filter(c=>c.ratio>=0.75&&c.id!=='now');
+    const partial=coullingData.filter(c=>c.ratio>=0.6&&c.ratio<0.75&&c.id!=='now');
+    const iran=coullingData.find(c=>c.id==='now');
     return `<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
     <div style="flex:1;min-width:200px;padding:12px 14px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.12);border-radius:8px">
       <div style="font-size:11px;font-weight:700;color:#22c55e;margin-bottom:4px">≥75% Buy Signal (${fullSignal.length}/${coullingData.length-1} events)</div>
       <div style="font-size:9px;color:rgba(255,255,255,0.45);margin-bottom:4px">${fullSignal.map(c=>c.name+' ('+c.scoreLabel+')').join(' · ')}</div>
-      <div style="font-size:10px;color:rgba(255,255,255,0.35);line-height:1.5">When ≥75% of available indicators fired, every single event produced positive returns. This is 14/14 — a 100% hit rate across 39 years.</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.35);line-height:1.5">When ≥75% of available indicators fired, every one of these ${fullSignal.length} events was followed by a recovery to new highs.</div>
     </div>
     <div style="flex:1;min-width:200px;padding:12px 14px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.12);border-radius:8px">
       <div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">${iran.scoreLabel} Now (${iran.pct}%) — ${iran.ratio>=0.75?'BUY SIGNAL':'NOT YET'}</div>
@@ -6607,11 +6647,16 @@ const volData=[
   {id:"tariff",name:"Tariff Apr 2025",vol:"~29B shares",volMultiple:"3.4x",avgVol:"~8.5B avg",circuitBreakers:"Largest intraday swing ever",volBar:112,color:"#ef4444",note:"Highest volume in 18+ years. Record Dow intraday swing of 2,595 pts. Extreme capitulation volume = the bottom."},
   {id:"iran",name:"Iran War Mar 2026",vol:"~12B shares",volMultiple:"1.3x",avgVol:"~9B avg",circuitBreakers:"None triggered",volBar:46,color:"#22d3ee",note:"Volume slightly above average. No panic liquidation. No margin call cascade. This is NOT capitulation volume."},
 ];
-document.getElementById('volume-bars').innerHTML = `
+function renderVolumeBars(){
+const vb=document.getElementById('volume-bars'); if(!vb) return;
+const live=(()=>{ let c=null; try{ c=capitulationState(); }catch(e){} if(!c||c.volRatio==null) return null;
+  return {id:'now',name:'Now (live)',vol:pulseState.spyVol?(pulseState.spyVol/1e6).toFixed(0)+'M SPY shares today':'—',volMultiple:c.volRatio.toFixed(1)+'x',avgVol:'',circuitBreakers:'—',volBar:Math.min(100,c.volRatio/3.4*112),color:'#22d3ee',
+    note:`Peak down-day volume of the last 10 sessions (${c.volSrc}) vs its 20-day average`}; })();
+vb.innerHTML = `
   <div class="bar-section">
     <div class="bar-label">Peak Daily Volume at Crisis Low (shares traded)</div>
-    ${volData.map(d => {
-      const isIran = d.id==='iran';
+    ${[...volData,...(live?[live]:[])].map(d => {
+      const isIran = d.id==='now';
       return `<div style="margin-bottom:10px">
         <div class="bar-row" style="opacity:${isIran?1:0.85}">
           <div class="bar-date ${isIran?'highlight':''}" style="width:110px">${d.name.split(' ').slice(-2).join(' ')}</div>
@@ -6628,6 +6673,8 @@ document.getElementById('volume-bars').innerHTML = `
       </div>`;
     }).join('')}
   </div>`;
+}
+try{ renderSentimentComparisons(); }catch(e){ console.warn("sentiment comparisons", e); }
 
 // ===== HEADLINES AT BOTTOMS =====
 const headlineData=[
@@ -6988,7 +7035,7 @@ function renderCrisisDetail() {
     {l:"F&G",v:fgVal!==null?fgVal:'N/A',c:fgCol},
     {l:"VIX Peak",v:d.vixPeak,c:vCol},
     {l:"Drawdown",v:d.drawdown+'%',c:ddCol},
-    {l:"SPY Low",v:d.spyBottom<100?d.spyBottom:'$'+d.spyBottom,c:'#22d3ee'},
+    {l:"S&P 500 Low",v:Number(d.spyBottom).toLocaleString(),c:'#22d3ee'},
     {l:"AAII Bear",v:aaiiVal!==null?aaiiVal+'%':'N/A',c:aaiiVal?aaiiColor(aaiiVal):'#555'},
     {l:"Coulling",v:cMatch?cScoreLabel:'N/A',c:cScoreCol},
   ];
