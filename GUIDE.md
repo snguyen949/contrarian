@@ -153,12 +153,32 @@ Think of these as five separate judges, each watching a different part of the ma
 |--------|-----------------|----------------|
 | SPY vs 200-DMA | Deepest close below the 200-day average, last 10 sessions | ≥ 8% below |
 | SPY daily RSI(14) | Lowest daily RSI, last 10 sessions | ≤ 25 |
+| SPY weekly RSI(14) | Lowest weekly RSI of the current and two prior weeks | ≤ 33 |
 | VIX decay | Drop from a VIX close ≥ 28 within the last 10 sessions | −30% or more |
 | Capitulation volume | Biggest down-day volume vs 20-day average, plus fear / breadth / RSI / VIX confirmations | ≥ 2× with confirmations |
 
 **How it scores**: the average of its **two** strongest signals (A–D use the single strongest). One depth reading alone isn't enough.
 
 **Why it matters**: In the Past Lows Replay (History tab), every S&P 500 low with a VIX close above 30 since 1990 was scored with this cluster. Lows where it reached 60%+ were higher a year later 12 of 13 times (avg +21.6%); below 60%, 3 of 8 (avg −5.9%). Small sample, thresholds chosen in-sample — evidence, not proof.
+
+---
+
+### Bear-Market Risk — bottom or bear rally?
+
+A follow-through day alone can't tell a bottom from a bear-market rally: of 39 since 1991, 16 were real traps (buying cost 15%+). The gauge on the Daily Pulse counts five warnings on the day:
+
+- 200-day average falling
+- Yield curve (10y–3m) inverted at any point in the last 24 months
+- Unemployment rising (Sahm ≥ 0.3)
+- Junk-bond spreads widened ≥ 1 point in 3 months
+- Fed hiking (> +0.25 in 6 months) or panic-cutting (> 0.5 cut)
+
+| Regime | Past follow-through traps | Buying plan |
+|---|---|---|
+| 0–2 warnings — normal correction | 21% | Standard: Exhaustion ≥ 60% + follow-through day |
+| 3+ warnings — bear-market risk | 60% | ⅓ on the setup → ⅔ when junk spreads are ≥ 15% off their peak → full when the S&P is back above a non-falling 200-day |
+
+In the bear-risk regime the verdict becomes **BUY ⅓ STARTER**. Waiting for credit + trend avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher, which is why the first third goes in early. Macro data comes from FRED's free CSV and needs the local server. The full event table is on the History tab. Small sample, thresholds chosen in-sample.
 
 ---
 

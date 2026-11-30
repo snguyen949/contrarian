@@ -1928,6 +1928,9 @@
     <!-- Five Signs of a Bottom — sequence checklist (display only) -->
     <div id="bottom-checklist-panel" class="panel" style="margin-top:12px;display:none"></div>
 
+    <!-- Bear-Market Risk — regime gauge + staged buying plan -->
+    <div id="bear-risk-panel" class="panel" style="margin-top:12px;display:none"></div>
+
     <!-- SCORE TRAJECTORY — tracks score over time, detects rollover -->
     <div id="score-trajectory" class="panel" style="display:none;border-color:rgba(168,85,247,0.15)"></div>
 
@@ -2492,6 +2495,8 @@
     </div>
     <!-- Past Lows Replay — scores every VIX>30 episode since 1990 with the Exhaustion cluster -->
     <div id="replay-panel" class="panel" style="margin-top:12px"></div>
+    <!-- Follow-through day study — the evidence behind the Bear-Market Risk gauge -->
+    <div id="ftd-study-panel" class="panel" style="margin-top:12px"></div>
   </div>
 
   <!-- Footer -->
@@ -2808,6 +2813,11 @@ const signals = [
     reading:()=>{ const r=pulseState.spyRsiMin10; if(r==null) return null; const n=pulseState.spyRsi14; return r.toFixed(0)+(n!=null?' (now '+n.toFixed(0)+')':''); },
     color:()=>{ const r=pulseState.spyRsiMin10; return r<=25?'#ef4444':r<=30?'#f97316':r<=35?'#f59e0b':'#22c55e'; },
     interpret:()=>{ const r=pulseState.spyRsiMin10; return r<=20?'EXTREME WASHOUT — RSI ≤20 seen at Dec 2018, Aug 2011, Aug 2015 lows':r<=25?'Deep oversold washout':r<=30?'Oversold':r<=35?'Approaching oversold':'Not oversold'; }},
+  {id:'spyWeeklyRsi', cluster:'E', name:'SPY Weekly RSI(14) (3-wk low)', type:'auto', threshold:'≤ 33',
+    score:()=>scoreWeeklyRsi(pulseState.spyWeeklyRsiMin),
+    reading:()=>{ const w=pulseState.spyWeeklyRsiMin; if(w==null) return null; const n=pulseState.spyWeeklyRsi; return w.toFixed(0)+(n!=null?' (now '+n.toFixed(0)+')':''); },
+    color:()=>{ const w=pulseState.spyWeeklyRsiMin; return w<=33?'#ef4444':w<=36?'#f97316':w<=40?'#f59e0b':'#22c55e'; },
+    interpret:()=>{ const w=pulseState.spyWeeklyRsiMin; return w<=30?'Weekly washout — the zone of the 2002, 2009, 2020 and 2025 lows':w<=33?'Deep weekly oversold':w<=36?'Weekly oversold — bear-market lows bottomed at 21–38':w<=40?'Approaching weekly oversold':'Not weekly oversold — quick corrections can bottom here (37–53)'; }},
   {id:'vixDecay', cluster:'E', name:'VIX Decay From Spike', type:'auto', threshold:'−30% from ≥28 peak',
     score:()=>{ const v=pulseState.vixDecay; if(!v||v.peak<28) return 0; return v.pct>=30?1:v.pct>=20?0.6:v.pct>=10?0.25:0; },
     reading:()=>{ const v=pulseState.vixDecay; return v&&v.peak>=28?'−'+v.pct.toFixed(0)+'% from '+v.peak.toFixed(1):null; },
@@ -3019,7 +3029,11 @@ function recalcScore(){
     }
   }
 
-  if(total>=buyThr&&buyGate){
+  if(total>=buyThr&&buyGate&&pulseState.bearRisk?.regime==='high'){
+    // Bear-market risk regime: 60% of past follow-through days here were traps → staged entry only
+    scoreEl.style.color='#f59e0b';barEl.style.background='#f59e0b';labelEl.style.color='#f59e0b';
+    labelEl.textContent='BUY ⅓ STARTER — BEAR-MARKET RISK';
+  } else if(total>=buyThr&&buyGate){
     scoreEl.style.color='#22c55e';barEl.style.background='#22c55e';labelEl.style.color='#22c55e';
     labelEl.textContent=reg.label?`STRONG BUY — ${reg.label}`:'STRONG CONTRARIAN BUY';
   } else if(total>=approachThr){
@@ -3165,7 +3179,8 @@ function updateActionCard(){
 
   // YOUR MOVE
   let move,moveColor;
-  if(total>=buyThr&&buyGate){ move='BUY NOW'; moveColor='#22c55e'; }
+  if(total>=buyThr&&buyGate&&pulseState.bearRisk?.regime==='high'){ move='STARTER BUY (⅓)'; moveColor='#f59e0b'; }
+  else if(total>=buyThr&&buyGate){ move='BUY NOW'; moveColor='#22c55e'; }
   else if(total>=approachThr||buyGate){ move='SCALE IN'; moveColor='#f59e0b'; }
   else { move='WAIT'; moveColor='#94a3b8'; }
 
@@ -3407,7 +3422,8 @@ function updateHeroBanner(){
   heroScore.textContent=scoreVal>0?scoreVal.toFixed(1):'--';
   heroScore.style.color=scoreColor;
   const heroLabel=document.getElementById('hero-label');
-  const shortLabel=labelText.includes('STRONG')?'STRONG BUY'
+  const shortLabel=labelText.includes('STARTER')?'STARTER ⅓'
+    :labelText.includes('STRONG')?'STRONG BUY'
     :labelText.includes('APPROACHING')?'APPROACHING'
     :labelText.includes('EARLY')?'EARLY SIGNALS'
     :labelText.includes('WAITING')?'WAITING...'
@@ -3452,7 +3468,9 @@ function updateHeroBanner(){
   // Right: Verdict
   const verdictEl=document.getElementById('hero-verdict');
   let verdict,verdictColor;
-  if(labelText.includes('STRONG')){
+  if(labelText.includes('STARTER')){
+    verdict='BUY ⅓'; verdictColor='#f59e0b';   // bear-market risk regime: staged entry
+  } else if(labelText.includes('STRONG')){
     verdict='BUY NOW'; verdictColor='#22c55e';
   } else if(labelText.includes('APPROACHING')){
     verdict='APPROACHING'; verdictColor='#f59e0b';
@@ -3681,6 +3699,11 @@ function rollingSMA(c,n){
 const scoreBelow200 = d => d==null?0 : d<=-12?1 : d<=-8?0.75 : d<=-5?0.4 : d<=-3?0.15 : 0;
 const scoreRsiDepth = r => r==null?0 : r<=20?1 : r<=25?0.75 : r<=30?0.4 : r<=35?0.15 : 0;
 const scoreVixDecay = (peak,pct) => (!peak||peak<28)?0 : pct>=30?1 : pct>=20?0.6 : pct>=10?0.25 : 0;
+// Weekly RSI(14), lowest of the current + 2 prior weeks. Replay 1990–2026: major lows with weekly RSI ≤33
+// averaged +22.7% over the next year vs +11.3% for the rest. Quick corrections often bottom at 37–53.
+const scoreWeeklyRsi = w => w==null?0 : w<=30?1 : w<=33?0.75 : w<=36?0.5 : w<=40?0.2 : 0;
+// Monday of the date's week (YYYY-MM-DD) — weekly bucket key
+function weekKey(ds){ const t=Date.parse(ds+'T12:00:00Z'); const dow=(new Date(t).getUTCDay()+6)%7; return new Date(t-dow*864e5).toISOString().slice(0,10); }
 // Per-bar exhaustion metrics with a 10-session memory. ser: {d,c,l,v,vix} aligned arrays.
 function exhaustionAt(ser,i,pre){
   const lo=Math.max(0,i-9);
@@ -3693,12 +3716,35 @@ function exhaustionAt(ser,i,pre){
   }
   const vixNow=ser.vix[i];
   const vixDecayPct=vixPeak&&vixNow!=null?Math.max(0,(vixPeak-vixNow)/vixPeak*100):0;
-  return { pct200Min, rsiMin, vixPeak, vixPeakI, vixDecayPct, capRatio, capI,
+  // Weekly RSI: lowest of this week (as of today) and the two prior completed weeks
+  const k=pre.wkOf?pre.wkOf[i]:null;
+  const wVals=k==null?[]:[pre.wRsiAsOf[i],pre.wRsiFinal[k-1],pre.wRsiFinal[k-2]].filter(x=>x!=null);
+  const wRsiMin=wVals.length?Math.min(...wVals):null;
+  const wVolPk=k==null?null:Math.max(...[pre.wVolRel[k],pre.wVolRel[k-1],pre.wVolRel[k-2]].filter(x=>x!=null),0)||null;
+  return { pct200Min, rsiMin, vixPeak, vixPeakI, vixDecayPct, capRatio, capI, wRsiMin, wRsiNow: pre.wRsiAsOf?pre.wRsiAsOf[i]:null, wVolPk,
            pct200Now: pre.sma200[i]?(ser.c[i]/pre.sma200[i]-1)*100:null, rsiNow: pre.rsi[i] };
 }
 function prepSeries(ser){
   const avgVol20=ser.v.map((_,i)=>{ if(i<20) return null; let s=0,n=0; for(let j=i-20;j<i;j++) if(ser.v[j]){ s+=ser.v[j]; n++; } return n>=15?s/n:null; });
-  return { sma200: rollingSMA(ser.c,200), rsi: wilderRSI(ser.c,14), avgVol20 };
+  // Weekly RSI as of each day: completed weeks use their final close, the current week uses today's close.
+  const wk=[], wkOf=[];                 // wk[k] = {key, close (final), volSum, days}
+  ser.d.forEach((d,i)=>{ const k=weekKey(d); if(!wk.length||wk[wk.length-1].key!==k) wk.push({key:k,close:ser.c[i],vol:0,days:0});
+    const w=wk[wk.length-1]; w.close=ser.c[i]; w.vol+=ser.v[i]||0; w.days++; wkOf.push(wk.length-1); });
+  const n=14, state=[];                 // Wilder state after each completed week: {ag, al} (null until seeded)
+  let ag=0, al=0;
+  for(let k=1;k<wk.length;k++){
+    const ch=wk[k].close-wk[k-1].close, g=Math.max(ch,0), l=Math.max(-ch,0);
+    if(k<=n){ ag+=g/n; al+=l/n; } else { ag=(ag*(n-1)+g)/n; al=(al*(n-1)+l)/n; }
+    state[k]=k>=n?{ag,al}:null;
+  }
+  const rsiOf=(a,b)=>b===0?100:100-100/(1+a/b);
+  const wRsiFinal=wk.map((_,k)=>state[k]?rsiOf(state[k].ag,state[k].al):null);
+  const wRsiAsOf=ser.c.map((c,i)=>{ const k=wkOf[i]; if(k<1||!state[k-1]&&k-1<n) return null;
+    const prev=state[k-1]; if(!prev) return null;
+    const ch=c-wk[k-1].close; const a=(prev.ag*(n-1)+Math.max(ch,0))/n, b=(prev.al*(n-1)+Math.max(-ch,0))/n; return rsiOf(a,b); });
+  // Weekly relative volume: this week's (pace-adjusted) volume vs the prior 10 weeks
+  const wVolRel=wk.map((w,k)=>{ if(k<10) return null; const prior=wk.slice(k-10,k).map(x=>x.vol/x.days*5); const avg=prior.reduce((a,b)=>a+b,0)/10; return avg?(w.vol/w.days*5)/avg:null; });
+  return { sma200: rollingSMA(ser.c,200), rsi: wilderRSI(ser.c,14), avgVol20, wkOf, wRsiFinal, wRsiAsOf, wVolRel };
 }
 // Replay-side Exhaustion cluster score (live uses the signals; fear/breadth confirmations unknown historically)
 function exhaustionScoreFromMetrics(m){
@@ -3707,7 +3753,7 @@ function exhaustionScoreFromMetrics(m){
     const confirms=(m.rsiMin!=null&&m.rsiMin<=32?1:0)+(m.vixPeak>=32?1:0);
     if(confirms){ const base=m.capRatio>=3?0.9:m.capRatio>=2.5?0.7:m.capRatio>=2?0.5:0.35; cap=Math.min(1.5,base+confirms*0.28)/1.5; }
   }
-  const parts=[scoreBelow200(m.pct200Min),scoreRsiDepth(m.rsiMin),scoreVixDecay(m.vixPeak,m.vixDecayPct),cap].sort((a,b)=>b-a);
+  const parts=[scoreBelow200(m.pct200Min),scoreRsiDepth(m.rsiMin),scoreVixDecay(m.vixPeak,m.vixDecayPct),scoreWeeklyRsi(m.wRsiMin),cap].sort((a,b)=>b-a);
   return (parts[0]+parts[1])/2;
 }
 
@@ -3715,7 +3761,7 @@ function exhaustionScoreFromMetrics(m){
 // Exhaustion signals, dynamic anchors and Bottom Checklist read. Cheap & memoized.
 function refreshHistoryMetrics(){
   const h=loadDailyHistCache(); if(!h) return;
-  const key=h.ts+'|'+pulseState.spyPrice+'|'+pulseState.vix;
+  const key=h.ts+'|'+pulseState.spyPrice+'|'+pulseState.vix+'|'+((macroData&&macroData.ts)||0);
   if(key===_hmMemo) return; _hmMemo=key;
   // Align SPY and VIX by date
   const vixBy={}; h.vix.d.forEach((d,i)=>vixBy[d]=h.vix.c[i]);
@@ -3738,11 +3784,15 @@ function refreshHistoryMetrics(){
   pulseState.spyPct200Min10=m.pct200Min;
   pulseState.spyRsi14=m.rsiNow;
   pulseState.spyRsiMin10=m.rsiMin;
+  pulseState.spyWeeklyRsi=m.wRsiNow;
+  pulseState.spyWeeklyRsiMin=m.wRsiMin;
+  pulseState.spyWeeklyVolPk=m.wVolPk;
   pulseState.vixDecay=m.vixPeak?{peak:m.vixPeak,pct:m.vixDecayPct,peakDate:etLabel(ser.d[m.vixPeakI])}:null;
   pulseState.capHist=m.capRatio!=null?{ratio:m.capRatio,date:etLabel(ser.d[m.capI])}:null;
   const px=pulseState.spyPrice||ser.c[i];
   pulseState.spyPctFromATH=spyPctFromATHFor(px);
   pulseState.bottomChecklist=detectBottomChecklist(ser,pre);
+  pulseState.bearRisk=computeBearRisk(ser,pre);
 }
 
 // ===== FIVE SIGNS OF A BOTTOM — detector (display only, does not add to the score) =====
@@ -3843,8 +3893,125 @@ async function updateHistoryLayer(force){
   await refreshDailyHistory(force);
   _hmMemo=''; refreshHistoryMetrics();
   try{ await checkLeadersHoldUp(false); }catch(e){}
+  try{ await refreshMacro(false); }catch(e){}
   _hmMemo=''; refreshHistoryMetrics();
   try{ recalcScore(); propagateData(); }catch(e){ console.error('[history] re-render:',e); }
+}
+
+// ===== BEAR-MARKET RISK GAUGE =====
+// Follow-through days after 10%+ declines, 1991–2025 (39 events): with 0–2 of the warnings below,
+// 21% became real traps (−15% or worse after entry); with 3+, 60% did. Inside the high-risk regime,
+// waiting for credit healing (HY spread ≥15% off its peak) AND a reclaimed, non-falling 200-day
+// produced no entry that later fell 15% — at the cost of entering V-bottoms 5–24% higher.
+// Macro series come from FRED's keyless CSV (fred.stlouisfed.org), which only works via the local relay.
+const MACRO_KEY='btf-macro', MACRO_TTL=6*3600*1000;
+const MACRO_SERIES={HY:'BAMLH0A0HYM2', CURVE:'T10Y3M', UNRATE:'UNRATE', FEDFUNDS:'FEDFUNDS'};
+let macroData=null, _macroLoading=null;
+function loadMacroCache(){
+  if(macroData) return macroData;
+  try{ const s=JSON.parse(localStorage.getItem(MACRO_KEY)||'null'); if(s&&s.series) macroData=s; }catch(e){}
+  return macroData;
+}
+async function fetchFredCsv(id,startIso){
+  const r=await fetchWithTimeout(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${startIso}`,15000);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const rows=[];
+  (await r.text()).split(/\r?\n/).slice(1).forEach(line=>{ const [d,v]=line.split(','); const x=parseFloat(v); if(/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&isFinite(x)) rows.push([d,x]); });
+  if(!rows.length) throw new Error('empty');
+  return rows;
+}
+async function refreshMacro(force){
+  loadMacroCache();
+  if(!force && macroData && macroData.ts && Date.now()-macroData.ts<MACRO_TTL) return macroData;
+  if(_macroLoading) return _macroLoading;
+  _macroLoading=(async()=>{
+    const start=new Date(Date.now()-3*365*864e5).toISOString().slice(0,10);
+    const ids=Object.entries(MACRO_SERIES);
+    const res=await Promise.allSettled(ids.map(([,id])=>fetchFredCsv(id,start)));
+    const out={ts:Date.now(),series:{},errors:[]};
+    res.forEach((r,i)=>{ const k=ids[i][0]; if(r.status==='fulfilled') out.series[k]=r.value; else out.errors.push(k); });
+    if(Object.keys(out.series).length){ macroData=out; try{ localStorage.setItem(MACRO_KEY,JSON.stringify(out)); }catch(e){} _hmMemo=''; }
+    else if(!macroData||!macroData.ts) macroData={ts:0,series:{},errors:ids.map(x=>x[0])};
+    _macroLoading=null;
+    return macroData;
+  })();
+  return _macroLoading;
+}
+const _monthsBack=(iso,k)=>{ const d=new Date(iso+'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth()-k); return d.toISOString().slice(0,10); };
+function computeBearRisk(ser,pre){
+  const S=(loadMacroCache()||{}).series||{};
+  const i=ser.c.length-1, today=ser.d[i];
+  const warns=[];
+  const add=(id,label,on,known,detail)=>warns.push({id,label,on:!!(known&&on),known:!!known,detail});
+  // 1. Trend: 200-day average falling (vs 20 sessions ago)
+  const s0=pre.sma200[i], s20=pre.sma200[i-20];
+  add('trend','200-day average falling',s0<s20,s0&&s20,s0&&s20?`$${s0.toFixed(0)} vs $${s20.toFixed(0)} a month ago`:'needs daily history');
+  // 2. Yield curve (10y–3m) inverted at any point in the last 24 months
+  const cv=S.CURVE;
+  if(cv&&cv.length){ const w=cv.filter(r=>r[0]>=_monthsBack(today,24)); const mn=Math.min(...w.map(r=>r[1]));
+    add('curve','Yield curve inverted in last 24 months',mn<0,true,`10y–3m now ${cv[cv.length-1][1].toFixed(2)}, lowest ${mn.toFixed(2)} in 24 months`); }
+  else add('curve','Yield curve inverted in last 24 months',false,false,'needs FRED data');
+  // 3. Rising unemployment (Sahm-style: 3-month avg minus lowest 3-month avg of the prior 12 months)
+  const un=S.UNRATE;
+  if(un&&un.length>=16){ const a3=un.map((_,k)=>k>=2?(un[k][1]+un[k-1][1]+un[k-2][1])/3:null); const L=a3.length-1;
+    const sahm=a3[L]-Math.min(...a3.slice(L-12,L).filter(x=>x!=null));
+    add('sahm','Unemployment rising (Sahm ≥ 0.3)',sahm>=0.3,true,`unemployment ${un[un.length-1][1]}% (${new Date(un[un.length-1][0]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})}), Sahm ${sahm>=0?'+':''}${sahm.toFixed(2)}`); }
+  else add('sahm','Unemployment rising (Sahm ≥ 0.3)',false,false,'needs FRED data');
+  // 4. Junk-bond spreads widened ≥1 point in ~3 months
+  const hy=S.HY; let healing=null;
+  if(hy&&hy.length>70){ const now=hy[hy.length-1][1], ago=hy[hy.length-64][1], pk=Math.max(...hy.slice(-120).map(r=>r[1]));
+    add('hy','Junk spreads widened ≥1 pt in 3 months',now-ago>=1.0,true,`HY spread ${now.toFixed(2)}% (${now-ago>=0?'+':''}${(now-ago).toFixed(2)} in 3 months)`);
+    healing={on:now<=0.85*pk,detail:`${now.toFixed(2)}% vs 6-month peak ${pk.toFixed(2)}% (${((1-now/pk)*100).toFixed(0)}% off; needs ≥15%)`}; }
+  else add('hy','Junk spreads widened ≥1 pt in 3 months',false,false,'needs FRED data');
+  // 5. Fed hiking (>+0.25 in 6 months) or panic-cutting (>0.5 cut in 6 months)
+  const ff=S.FEDFUNDS;
+  if(ff&&ff.length>=7){ const ch=ff[ff.length-1][1]-ff[ff.length-7][1];
+    add('fed','Fed hiking or panic-cutting',ch>0.25||ch<-0.5,true,`Fed funds ${ff[ff.length-1][1].toFixed(2)}% (${ch>=0?'+':''}${ch.toFixed(2)} in 6 months)`); }
+  else add('fed','Fed hiking or panic-cutting',false,false,'needs FRED data');
+  const known=warns.filter(w=>w.known).length, count=warns.filter(w=>w.on).length;
+  const regime=known<4?'unknown':count>=3?'high':'normal';
+  const trend={on:!!(s0&&s20&&ser.c[i]>s0&&s0>=s20),detail:s0?`SPY $${ser.c[i].toFixed(2)} vs 200-day $${s0.toFixed(2)} (${s0>=s20?'flat/rising':'falling'})`:'needs daily history'};
+  // Is there a buyable setup? (an active pullback with Exhaustion, capitulation or a follow-through day)
+  const bc=pulseState.bottomChecklist; let eVal=0; try{ eVal=computeClusterMax().E; }catch(e){}
+  const setup=!!(bc&&bc.active&&!bc.undercut&&(eVal>=0.6||bc.signs[0].status==='yes'||bc.signs[4].status==='yes'));
+  let stage=0;
+  if(setup) stage = regime==='high' ? (healing&&healing.on ? (trend.on?3:2) : 1) : 3;
+  return {warns,count,known,regime,healing,trend,setup,stage,eVal,missingMacro:Object.keys(MACRO_SERIES).filter(k=>!S[k])};
+}
+function renderBearRisk(){
+  const el=document.getElementById('bear-risk-panel'); if(!el) return;
+  const br=pulseState.bearRisk; if(!br){ el.style.display='none'; return; }
+  el.style.display='block';
+  const rCol=br.regime==='high'?'#ef4444':br.regime==='normal'?'#22c55e':'#94a3b8';
+  const rLab=br.regime==='high'?'BEAR-MARKET RISK':br.regime==='normal'?'NORMAL CORRECTION RISK':'INCOMPLETE DATA';
+  const wRows=br.warns.map(w=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(255,255,255,0.05)">
+      <span style="width:18px;text-align:center;color:rgba(255,255,255,0.35)">${!w.known?'❔':w.on?'⚠️':'○'}</span>
+      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:${!w.known?'rgba(255,255,255,0.4)':w.on?'#f97316':'rgba(255,255,255,0.75)'}">${w.label}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.4)">${w.detail}</div></div></div>`).join('');
+  const conf=(on,label,detail)=>`<div style="display:flex;gap:10px;padding:6px 0"><span style="width:18px;text-align:center">${on==null?'❔':on?'✅':'⬜'}</span><div><div style="font-size:12px;font-weight:700;color:${on?'#22c55e':'rgba(255,255,255,0.6)'}">${label}</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">${detail}</div></div></div>`;
+  const steps=br.regime==='high'
+    ? [['1','Starter — ⅓ position','Capitulation, Exhaustion ≥60% or a follow-through day'],['2','Add — ⅔ position','Credit healing: HY spread ≥15% off its peak'],['3','Full position','S&P back above a non-falling 200-day']]
+    : [['✓','Full playbook','Normal correction: buy on Exhaustion ≥60% + follow-through day']];
+  const ladder=steps.map(([n,t,d],k)=>{ const reached=br.regime==='high'?br.stage>=k+1:br.stage>=3;
+    return `<div style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid ${reached?'rgba(34,197,94,0.45)':'rgba(255,255,255,0.08)'};background:${reached?'rgba(34,197,94,0.08)':'rgba(255,255,255,0.02)'}">
+      <div style="font-size:10px;font-weight:800;color:${reached?'#22c55e':'rgba(255,255,255,0.45)'}">${n==='✓'?'':'STAGE '+n+' · '}${t}${reached?' ✓':''}</div>
+      <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px">${d}</div></div>`; }).join('');
+  const now=br.stage===0?'No buyable setup yet — wait for capitulation / Exhaustion / a follow-through day.'
+    :br.regime==='high'?['','Starter only (⅓). Hold the rest until credit heals.','⅔ in. Final third when the S&P reclaims a non-falling 200-day.','All three stages confirmed — full position.'][br.stage]
+    :'Setup active in a normal-correction regime — standard playbook applies.';
+  el.innerHTML=`
+    <div class="panel-title">🐻 Bear-Market Risk <span style="font-size:9px;font-family:var(--mono);color:${rCol}">${br.count}/${br.known} warnings</span></div>
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 6px"><span style="font-size:17px;font-weight:800;color:${rCol}">${rLab}</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.45)">${br.regime==='high'?'3+ warnings: 60% of past follow-through days here were traps':br.regime==='normal'?'0–2 warnings: 21% of past follow-through days were traps, mostly shallow':'Needs 4 of 5 inputs'}</span></div>
+    ${br.missingMacro.length?`<p style="font-size:10px;color:#f59e0b;margin:0 0 6px">${LOCAL_MODE?'FRED data not loaded yet ('+br.missingMacro.join(', ')+') — retrying hourly.':'Macro data needs the local server (FRED blocks browser requests). Run start-dashboard.bat and open http://localhost:8787.'}</p>`:''}
+    ${wRows}
+    <div class="ac-section-title" style="margin:12px 0 2px">Confirmations that separated real bottoms from bear rallies</div>
+    ${conf(br.healing?br.healing.on:null,'Credit healing',br.healing?br.healing.detail:'needs FRED data')}
+    ${conf(br.trend.on,'Trend repair (above a non-falling 200-day)',br.trend.detail)}
+    <div class="ac-section-title" style="margin:12px 0 6px">Buying plan</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${ladder}</div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.55);margin:8px 0 0">${now}</p>
+    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:8px 0 0;line-height:1.5">Evidence: 39 follow-through days 1991–2025 (History tab). In the high-risk regime, waiting for credit + trend confirmation avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — the staged plan keeps a third in from near the low. Small sample; thresholds chosen in-sample.</p>`;
 }
 
 // Compute contrarian score for a historical data point (mirrors live signal set)
@@ -5650,6 +5817,8 @@ function propagateData(){
   if(typeof renderConvictionMeter==='function') renderConvictionMeter();
   if(typeof renderCapitulationTimer==='function') renderCapitulationTimer();
   if(typeof renderBottomChecklist==='function') renderBottomChecklist();
+  if(typeof renderBearRisk==='function') renderBearRisk();
+  if(typeof renderFtdStudy==='function') renderFtdStudy();
   if(typeof renderReplayPanel==='function') renderReplayPanel();
   if(typeof renderCrossInstrumentMatrix==='function') renderCrossInstrumentMatrix();
 }
@@ -7899,6 +8068,10 @@ function renderTechConfluence(){
 const BP_TYPE_COLORS={mechanical:'#22d3ee',capitulation:'#22c55e',credit_contagion:'#f97316',fundamental_bear:'#ef4444',geopolitical:'#f59e0b',stealth:'#a855f7'};
 const BP_TYPE_LABELS={mechanical:'Mechanical',capitulation:'Capitulation',credit_contagion:'Credit',fundamental_bear:'Fund. Bear',geopolitical:'Geo-Political',stealth:'Stealth'};
 
+// day0 values (except Black Monday and F&G) recomputed from S&P 500 / VIX daily data, Nov 2026:
+// spx = close on the low day · vix = close that day · vixPeak = highest close within ±10 sessions ·
+// vol = peak daily volume vs prior 20-day avg in the 10 sessions into the low (S&P index volume) ·
+// rsi = lowest daily RSI(14) within ±5 sessions · weeklyRsi = lowest weekly RSI(14) within ±2 weeks.
 const bottomPatterns={
   blackMonday:{
     name:'Black Monday',date:'Oct 19, 1987',type:'mechanical',
@@ -7920,7 +8093,7 @@ const bottomPatterns={
   ltcm:{
     name:'LTCM/Russia Crisis',date:'Oct 8, 1998',type:'credit_contagion',
     spxLow:959,drawdownPct:19,singleDayDrop:6.8,
-    day0:{spx:959,vix:45.74,vol:'2.5x',rsi:22,weeklyRsi:28,fng:8},
+    day0:{spx:959.44,vix:49.53,vixPeak:49.53,vol:'1.4x',rsi:35,weeklyRsi:39,fng:8},
     day1:{chg:1.8,desc:'Modest bounce. Skepticism high.'},
     day2:{chg:3.2,desc:'Broadening recovery as LTCM bailout talks leaked.'},
     day3:{chg:-1.1,desc:'Retest held above prior low.'},
@@ -7937,7 +8110,7 @@ const bottomPatterns={
   dotcomBottom:{
     name:'Dot-com Bottom',date:'Oct 9, 2002',type:'fundamental_bear',
     spxLow:776,drawdownPct:49,singleDayDrop:2.7,
-    day0:{spx:776,vix:45.08,vol:'2.2x',rsi:20,weeklyRsi:22,fng:5},
+    day0:{spx:776.77,vix:42.13,vixPeak:43.44,vol:'1.3x',rsi:33,weeklyRsi:26,fng:5},
     day1:{chg:3.5,desc:'Oversold bounce.'},
     day2:{chg:2.2,desc:'Follow-through buying.'},
     day3:{chg:1.1,desc:'Grinding higher. Base building.'},
@@ -7954,7 +8127,7 @@ const bottomPatterns={
   gfc:{
     name:'GFC Bottom',date:'Mar 9, 2009',type:'capitulation',
     spxLow:676,drawdownPct:57,singleDayDrop:4.7,
-    day0:{spx:676,vix:52.65,vol:'3.5x',rsi:20,weeklyRsi:18,fng:2},
+    day0:{spx:676.53,vix:49.68,vixPeak:52.65,vol:'1.4x',rsi:27,weeklyRsi:27,fng:2},
     day1:{chg:6.4,desc:'Powerful reversal. Barney Frank mark-to-market hearing drove short covering.'},
     day2:{chg:1.0,desc:'Consolidation above reversal day close.'},
     day3:{chg:4.1,desc:'FASB suspends mark-to-market rules — massive rally.'},
@@ -7971,7 +8144,7 @@ const bottomPatterns={
   flashCrash:{
     name:'Flash Crash',date:'May 6, 2010',type:'mechanical',
     spxLow:1066,drawdownPct:16,singleDayDrop:9.2,
-    day0:{spx:1128,vix:45.79,vol:'2.8x',rsi:30,weeklyRsi:38,fng:10},
+    day0:{spx:1128.15,vix:32.8,vixPeak:45.79,vol:'1.8x',rsi:30,weeklyRsi:45,fng:10},
     day1:{chg:1.2,desc:'Recovery continued after intraday reversal.'},
     day2:{chg:-0.4,desc:'Mild pullback.'},
     day3:{chg:-1.3,desc:'Retesting. Held above flash crash lows.'},
@@ -7988,7 +8161,7 @@ const bottomPatterns={
   euDebt:{
     name:'EU Debt / US Downgrade',date:'Aug 8, 2011',type:'geopolitical',
     spxLow:1119,drawdownPct:19,singleDayDrop:6.7,
-    day0:{spx:1119,vix:48,vol:'2.5x',rsi:16,weeklyRsi:24,fng:6},
+    day0:{spx:1119.46,vix:48,vixPeak:48,vol:'1.5x',rsi:16,weeklyRsi:30,fng:6},
     day1:{chg:4.7,desc:'Short squeeze after S&P downgrade panic.'},
     day2:{chg:-4.4,desc:'Violent reversal — retested lows. Shook out weak hands.'},
     day3:{chg:4.6,desc:'Massive whipsaw. FOMC promised low rates through 2013.'},
@@ -8005,7 +8178,7 @@ const bottomPatterns={
   chinaDevalue:{
     name:'China Devaluation',date:'Aug 24, 2015',type:'geopolitical',
     spxLow:1867,drawdownPct:12,singleDayDrop:3.9,
-    day0:{spx:1867,vix:53.29,vol:'2.2x',rsi:18,weeklyRsi:28,fng:5},
+    day0:{spx:1893.21,vix:40.74,vixPeak:40.74,vol:'1.8x',rsi:17,weeklyRsi:33,fng:5},
     day1:{chg:3.9,desc:'Bounce off lows, closed near session highs.'},
     day2:{chg:2.4,desc:'Follow-through.'},
     day3:{chg:-0.8,desc:'Mild pullback. Held Day 0 lows.'},
@@ -8022,7 +8195,7 @@ const bottomPatterns={
   volmageddon:{
     name:'Volmageddon',date:'Feb 5, 2018',type:'mechanical',
     spxLow:2581,drawdownPct:10,singleDayDrop:4.1,
-    day0:{spx:2581,vix:37.32,vol:'2.8x',rsi:22,weeklyRsi:35,fng:8},
+    day0:{spx:2648.94,vix:37.32,vixPeak:37.32,vol:'1.5x',rsi:28,weeklyRsi:49,fng:8},
     day1:{chg:-0.5,desc:'XIV/SVXY blowup. VIX products imploded overnight.'},
     day2:{chg:1.5,desc:'Recovery started as vol products cleared.'},
     day3:{chg:-0.2,desc:'Choppy, testing resolve.'},
@@ -8039,7 +8212,7 @@ const bottomPatterns={
   q4_2018:{
     name:'Q4 2018 Fed Tightening',date:'Dec 24, 2018',type:'capitulation',
     spxLow:2351,drawdownPct:20,singleDayDrop:2.7,
-    day0:{spx:2351,vix:36.07,vol:'2.3x',rsi:18,weeklyRsi:26,fng:2},
+    day0:{spx:2351.1,vix:36.07,vixPeak:36.07,vol:'1.9x',rsi:19,weeklyRsi:31,fng:2},
     day1:{chg:5.0,desc:'Dec 26. Biggest single-day point gain in Dow history at the time.'},
     day2:{chg:1.5,desc:'Continued momentum.'},
     day3:{chg:-0.7,desc:'Mild profit-taking. Held above lows.'},
@@ -8056,7 +8229,7 @@ const bottomPatterns={
   covid:{
     name:'COVID Crash',date:'Mar 23, 2020',type:'capitulation',
     spxLow:2237,drawdownPct:34,singleDayDrop:12.0,
-    day0:{spx:2237,vix:82.69,vol:'3.2x',rsi:22,weeklyRsi:28,fng:3},
+    day0:{spx:2237.4,vix:61.59,vixPeak:82.69,vol:'1.7x',rsi:30,weeklyRsi:21,fng:3},
     day1:{chg:9.4,desc:'Biggest single-day gain since 2008. Fed unlimited QE announced.'},
     day2:{chg:1.2,desc:'Consolidation. VIX still elevated.'},
     day3:{chg:6.2,desc:'Stimulus bill optimism. Massive breadth thrust.'},
@@ -8074,7 +8247,7 @@ const bottomPatterns={
   inflationBear:{
     name:'Inflation Bear Bottom',date:'Oct 12, 2022',type:'fundamental_bear',
     spxLow:3577,drawdownPct:27,singleDayDrop:0.7,
-    day0:{spx:3577,vix:36,vol:'1.8x',rsi:28,weeklyRsi:30,fng:13},
+    day0:{spx:3577.04,vix:33.57,vixPeak:33.63,vol:'1.3x',rsi:35,weeklyRsi:36,fng:13},
     day1:{chg:2.6,desc:'Hot CPI print but market rallied — bullish divergence. Sellers exhausted.'},
     day2:{chg:-0.3,desc:'Mild giveback.'},
     day3:{chg:1.1,desc:'Building base.'},
@@ -8092,7 +8265,7 @@ const bottomPatterns={
   yenUnwind:{
     name:'Yen Carry Trade Unwind',date:'Aug 5, 2024',type:'mechanical',
     spxLow:5119,drawdownPct:10,singleDayDrop:3.0,
-    day0:{spx:5119,vix:65.73,vol:'1.9x',rsi:30,weeklyRsi:40,fng:14},
+    day0:{spx:5186.34,vix:38.57,vixPeak:38.57,vol:'1.5x',rsi:31,weeklyRsi:57,fng:14},
     day1:{chg:2.9,desc:'BOJ official walked back hawkish stance.'},
     day2:{chg:1.1,desc:'Carry trade unwind slowing.'},
     day3:{chg:0.9,desc:'Steady recovery.'},
@@ -8110,7 +8283,7 @@ const bottomPatterns={
   tariff:{
     name:'Tariff Crisis',date:'Apr 7, 2025',type:'capitulation',
     spxLow:4835,drawdownPct:18,singleDayDrop:4.8,
-    day0:{spx:4835,vix:60.13,vol:'3.4x',rsi:25,weeklyRsi:32,fng:3},
+    day0:{spx:5062.24,vix:46.98,vixPeak:52.33,vol:'1.8x',rsi:21,weeklyRsi:28,fng:3},
     day1:{chg:9.5,desc:'90-day tariff pause announced. Biggest daily gain since COVID.'},
     day2:{chg:1.7,desc:'Continued momentum.'},
     day3:{chg:-3.5,desc:'Scary retest. Held above Day 0 low — weak hands shaken out.'},
@@ -8128,7 +8301,7 @@ const bottomPatterns={
   iran:{
     name:'Iran War',date:'Mar 30, 2026',type:'stealth',
     spxLow:6294,drawdownPct:6,singleDayDrop:1.8,
-    day0:{spx:6294,vix:31.05,vol:'1.5x',rsi:38,weeklyRsi:35,fng:15},
+    day0:{spx:6343.73,vix:30.61,vixPeak:31.05,vol:'2.0x',rsi:28,weeklyRsi:35,fng:15},
     day1:{chg:1.8,desc:'Quiet grind. No headline catalyst.'},
     day2:{chg:2.1,desc:'Building momentum despite war headlines.'},
     day3:{chg:0.8,desc:'Held above Day 0 lows. Grinding.'},
@@ -8443,13 +8616,18 @@ function calcBottomSimilarity(current, pattern) {
     else score+=3;
   }
 
-  // 4. RSI similarity (15 pts)
+  // 4. RSI similarity (15 pts: daily 8 + weekly 7; daily gets all 15 when either side lacks weekly)
   maxScore+=15;
+  const hasW = pattern.day0.weeklyRsi!=null && current.weeklyRsi!=null;
   if(pattern.day0.rsi!=null && current.rsi!=null){
-    const rsiDiff=Math.abs(current.rsi-pattern.day0.rsi);
-    if(rsiDiff<5) score+=15;
-    else if(rsiDiff<10) score+=10;
-    else if(rsiDiff<15) score+=5;
+    const rsiDiff=Math.abs(current.rsi-pattern.day0.rsi), k=hasW?8/15:1;
+    if(rsiDiff<5) score+=15*k;
+    else if(rsiDiff<10) score+=10*k;
+    else if(rsiDiff<15) score+=5*k;
+  }
+  if(hasW){
+    const wDiff=Math.abs(current.weeklyRsi-pattern.day0.weeklyRsi);
+    if(wDiff<4) score+=7; else if(wDiff<8) score+=4.5; else if(wDiff<12) score+=2;
   }
 
   // 5. F&G similarity (10 pts)
@@ -8494,8 +8672,10 @@ function matchCurrentToPatterns(){
   const current={
     drawdown: p.spyPctFromATH,
     vix:      p.vix,
-    volMultiple: (p.spyVol&&p.spy20dAvgVol) ? p.spyVol/p.spy20dAvgVol : null,
-    rsi:      p.rsiSPY,
+    // Same definitions as the library day0 values: 10-session peaks / lows, 2-week weekly-RSI low
+    volMultiple: Math.max((p.spyVol&&p.spy20dAvgVol) ? p.spyVol/p.spy20dAvgVol : 0, p.capHist?.ratio||0) || null,
+    rsi:      p.spyRsiMin10!=null ? p.spyRsiMin10 : p.rsiSPY,
+    weeklyRsi: p.spyWeeklyRsiMin!=null ? p.spyWeeklyRsiMin : p.weeklyRsiSPY,
     fng:      p.cnnFG,
   };
 
@@ -9693,41 +9873,53 @@ function renderBottomChecklist(){
 }
 
 // ===== PAST LOWS REPLAY (History tab) =====
-const REPLAY_KEY='btf-replay';
+// Major lows = lowest close within ±40 sessions and ≥10% below the 52-week high (S&P 500, since 1990).
+// Lows are picked with hindsight, so this is a description of past bottoms, not a forward test —
+// the forward test is the follow-through-day study below.
+const REPLAY_KEY='btf-replay-v2';
 let _replayRunning=false;
+const _fmtPct=x=>x==null?'—':(x>0?'+':'')+x.toFixed(1)+'%';
 function renderReplayPanel(){
   const el=document.getElementById('replay-panel'); if(!el||_replayRunning) return;
   let cached=null; try{ cached=JSON.parse(localStorage.getItem(REPLAY_KEY)||'null'); }catch(e){}
-  const head=`<div class="panel-title">🔁 Past Lows Replay — Exhaustion Cluster vs Outcomes</div>
-    <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;margin:4px 0 10px">Scores every S&amp;P 500 low that came with a VIX close above 30 since 1990, using the same Exhaustion math as the live rating (200-DMA stretch, RSI depth, VIX decay, capitulation volume). The score shown is the highest the cluster reached in the 10 sessions after the low; returns are measured from that day. Fear-gauge and breadth confirmations aren't available historically, so capitulation is slightly understated.</p>`;
+  const head=`<div class="panel-title">🔁 Past Major Lows — Real Data vs Today</div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;margin:4px 0 10px">Every S&amp;P 500 low since 1990 that was the lowest close within ±40 sessions and at least 10% below its 52-week high, measured with the same math as the live rating. Daily RSI = lowest within ±5 sessions · weekly RSI = lowest within ±2 weeks · volume = peak vs average in the run-up · Exhaustion = highest reading in the 10 sessions after the low. Lows are picked with hindsight, so treat this as a description of past bottoms; the forward test is the follow-through study below.</p>`;
   if(!cached){
     el.innerHTML=head+`<button onclick="runPastLowsReplay()" style="padding:8px 18px;border:1px solid var(--amber);border-radius:6px;background:rgba(245,158,11,0.1);color:var(--amber);font-size:11px;font-weight:700;cursor:pointer">Run replay (downloads S&amp;P 500 + VIX since 1990)</button>`;
     return;
   }
-  const fmt=x=>x==null?'—':(x>0?'+':'')+x.toFixed(1)+'%';
+  const rows=cached.rows, done=rows.filter(r=>r.r250!=null);
   const rc=x=>x==null?'rgba(255,255,255,0.3)':x>0?'#22c55e':'#ef4444';
-  const rows=cached.rows.map(r=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)">
-    <td style="padding:5px 6px;font-family:var(--mono)">${r.low}</td>
-    <td style="padding:5px 6px;text-align:right">${r.spx.toFixed(0)}</td>
-    <td style="padding:5px 6px;text-align:right">${r.pct200==null?'—':r.pct200.toFixed(1)+'%'}</td>
-    <td style="padding:5px 6px;text-align:right">${r.rsi==null?'—':r.rsi.toFixed(0)}</td>
-    <td style="padding:5px 6px;text-align:right">${r.vixPeak.toFixed(1)}</td>
-    <td style="padding:5px 6px;text-align:right">${r.decay.toFixed(0)}%</td>
+  // Today vs past lows: share of past lows that were at least as extreme
+  const p=pulseState, pct=(vals,v,lowerIsExtreme)=>{ if(v==null||!vals.length) return null; return Math.round(vals.filter(x=>lowerIsExtreme?x<=v:x>=v).length/vals.length*100); };
+  const cmp=[['Daily RSI (10d low)',p.spyRsiMin10,rows.map(r=>r.rsi),true,0],['Weekly RSI (3-wk low)',p.spyWeeklyRsiMin,rows.map(r=>r.wrsi).filter(x=>x!=null),true,0],
+    ['Down-day volume (10d peak)',p.capHist?.ratio,rows.map(r=>r.dvol).filter(x=>x!=null),false,2],['Weekly volume vs 10-wk avg',p.spyWeeklyVolPk,rows.map(r=>r.wvol).filter(x=>x!=null),false,2],
+    ['VIX peak (10d)',p.vixDecay?.peak,rows.map(r=>r.vixPk),false,1],['Exhaustion cluster',p.scoreClusterMax?.E!=null?p.scoreClusterMax.E*100:null,rows.map(r=>r.e*100),false,0]];
+  const strip=cmp.map(([lab,v,vals,lowEx,dp])=>{ const q=pct(vals,v,lowEx); const med=vals.length?[...vals].sort((a,b)=>a-b)[Math.floor(vals.length/2)]:null;
+    return `<div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+      <div style="font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:.5px">${lab.toUpperCase()}</div>
+      <div style="font-size:15px;font-weight:800;font-family:var(--mono);margin-top:2px">${v==null?'—':v.toFixed(dp)}<span style="font-size:10px;color:rgba(255,255,255,0.35);font-weight:400"> · median low ${med==null?'—':med.toFixed(dp)}</span></div>
+      <div style="font-size:10px;color:${q==null?'rgba(255,255,255,0.3)':q<=30?'#22c55e':q<=60?'#f59e0b':'rgba(255,255,255,0.45)'}">${q==null?'no live value yet':q+'% of past lows were this extreme or more'}</div></div>`; }).join('');
+  const grp=f=>{ const a=done.filter(f); return a.length?`${a.filter(r=>r.r250>0).length}/${a.length} higher after 1 yr · avg ${_fmtPct(a.reduce((s,r)=>s+r.r250,0)/a.length)}`:'n=0'; };
+  const trs=rows.map(r=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)">
+    <td style="padding:5px 6px;font-family:var(--mono)">${r.low}${r.r250==null?' <span style="color:#f59e0b">·open</span>':''}</td>
+    <td style="padding:5px 6px;text-align:right">${r.spx.toFixed(0)}</td><td style="padding:5px 6px;text-align:right">${r.dd.toFixed(1)}%</td>
+    <td style="padding:5px 6px;text-align:right">${r.rsi==null?'—':r.rsi.toFixed(0)}</td><td style="padding:5px 6px;text-align:right">${r.wrsi==null?'—':r.wrsi.toFixed(0)}</td>
+    <td style="padding:5px 6px;text-align:right">${r.dvol==null?'—':r.dvol.toFixed(1)+'×'}</td><td style="padding:5px 6px;text-align:right">${r.wvol==null?'—':r.wvol.toFixed(2)+'×'}</td>
+    <td style="padding:5px 6px;text-align:right">${r.vixLow.toFixed(1)} / ${r.vixPk.toFixed(1)}</td>
     <td style="padding:5px 6px;text-align:right;font-weight:800;color:${r.e>=0.6?'#22c55e':r.e>=0.4?'#f59e0b':'rgba(255,255,255,0.45)'}">${(r.e*100).toFixed(0)}%</td>
-    <td style="padding:5px 6px;text-align:right;color:${rc(r.r60)}">${fmt(r.r60)}</td>
-    <td style="padding:5px 6px;text-align:right;color:${rc(r.r250)}">${fmt(r.r250)}</td></tr>`).join('');
-  const grp=(f)=>{ const a=cached.rows.filter(r=>r.r250!=null&&f(r)); if(!a.length) return 'n=0';
-    return `${a.filter(r=>r.r250>0).length}/${a.length} higher after 1 yr · avg ${fmt(a.reduce((s,r)=>s+r.r250,0)/a.length)}`; };
+    <td style="padding:5px 6px;text-align:right;color:${rc(r.r60)}">${_fmtPct(r.r60)}</td><td style="padding:5px 6px;text-align:right;color:${rc(r.r250)}">${_fmtPct(r.r250)}</td></tr>`).join('');
   el.innerHTML=head+`
+    <div class="ac-section-title" style="margin:0 0 6px">Today vs past major lows</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px">${strip}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:10px">
-      <div style="padding:10px;border-radius:8px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2)"><div style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1px">EXHAUSTION ≥ 60% (2+ DEPTH SIGNS)</div><div style="font-size:12px;margin-top:4px">${grp(r=>r.e>=0.6)}</div></div>
+      <div style="padding:10px;border-radius:8px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2)"><div style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1px">EXHAUSTION ≥ 60%</div><div style="font-size:12px;margin-top:4px">${grp(r=>r.e>=0.6)}</div></div>
       <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)"><div style="font-size:9px;color:rgba(255,255,255,0.45);font-weight:700;letter-spacing:1px">EXHAUSTION &lt; 60%</div><div style="font-size:12px;margin-top:4px">${grp(r=>r.e<0.6)}</div></div>
     </div>
-    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7)">
-      <thead><tr style="color:rgba(255,255,255,0.35);text-align:right">
-        <th style="text-align:left;padding:5px 6px">Low</th><th style="padding:5px 6px">S&amp;P</th><th style="padding:5px 6px">vs 200d</th><th style="padding:5px 6px">RSI</th><th style="padding:5px 6px">VIX pk</th><th style="padding:5px 6px">VIX decay</th><th style="padding:5px 6px">Exhaustion</th><th style="padding:5px 6px">+60d</th><th style="padding:5px 6px">+1 yr</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">${cached.rows.length} episodes · data through ${cached.through} · run ${new Date(cached.ts).toLocaleDateString()} · small sample, thresholds chosen in-sample — treat as evidence, not proof. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Re-run</a></div>`;
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7);white-space:nowrap">
+      <thead><tr style="color:rgba(255,255,255,0.35);text-align:right"><th style="text-align:left;padding:5px 6px">Low</th><th style="padding:5px 6px">S&amp;P</th><th style="padding:5px 6px">Drop</th><th style="padding:5px 6px">dRSI</th><th style="padding:5px 6px">wRSI</th><th style="padding:5px 6px">dVol</th><th style="padding:5px 6px">wVol</th><th style="padding:5px 6px">VIX low/pk</th><th style="padding:5px 6px">Exhaust.</th><th style="padding:5px 6px">+60d</th><th style="padding:5px 6px">+1 yr</th></tr></thead>
+      <tbody>${trs}</tbody></table></div>
+    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">${rows.length} lows · data through ${cached.through} · run ${new Date(cached.ts).toLocaleDateString()} · volume is S&amp;P index volume (can differ from SPY) · high Exhaustion also fired at failed interim bear-market lows (2001, 2008) — see the Bear-Market Risk gauge. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Re-run</a></div>`;
 }
 async function runPastLowsReplay(){
   const el=document.getElementById('replay-panel'); if(!el||_replayRunning) return;
@@ -9737,11 +9929,11 @@ async function runPastLowsReplay(){
   if(ok) renderReplayPanel();
 }
 async function _runReplay(el){
-  el.innerHTML='<div class="panel-title">🔁 Past Lows Replay</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Downloading S&amp;P 500 and VIX history since 1990…</div>';
+  el.innerHTML='<div class="panel-title">🔁 Past Major Lows</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Downloading S&amp;P 500 and VIX history since 1990…</div>';
   const now=Math.floor(Date.now()/1000), q='period1=631152000&period2='+now;
   const [spx,vix]=await Promise.all([fetchYahooDaily('%5EGSPC',q),fetchYahooDaily('%5EVIX',q)]);
   if(!spx.ok||!vix.ok||spx.c.length<1000){
-    el.innerHTML='<div class="panel-title">🔁 Past Lows Replay</div><div style="font-size:11px;color:#ef4444">Couldn\'t download the history — the CORS proxies may be down. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Try again</a></div>';
+    el.innerHTML='<div class="panel-title">🔁 Past Major Lows</div><div style="font-size:11px;color:#ef4444">Couldn\'t download the history — the data source may be down. <a href="#" onclick="runPastLowsReplay();return false" style="color:#22d3ee">Try again</a></div>';
     return false;
   }
   const vixBy={}; vix.t.forEach((t,i)=>vixBy[etDate(t)]=vix.c[i]);
@@ -9749,19 +9941,49 @@ async function _runReplay(el){
   spx.t.forEach((t,i)=>{ const d=etDate(t); if(vixBy[d]==null) return; ser.d.push(d); ser.c.push(spx.c[i]); ser.l.push(spx.l[i]); ser.v.push(spx.v[i]); ser.vix.push(vixBy[d]); });
   const pre=prepSeries(ser), N=ser.c.length, rows=[];
   let last=-999;
-  for(let s=0;s<N;s++){
-    if(ser.vix[s]>30 && s-last>60){
-      let b=Math.max(0,s-15); for(let j=b;j<=Math.min(N-1,s+25);j++) if(ser.c[j]<ser.c[b]) b=j;
-      let best=-1,bi=b,bm=null;
-      for(let j=b;j<=Math.min(N-1,b+10);j++){ const m=exhaustionAt(ser,j,pre), e=exhaustionScoreFromMetrics(m); if(e>best){ best=e; bi=j; bm=m; } }
-      const f=k=>bi+k<N?(ser.c[bi+k]/ser.c[bi]-1)*100:null;
-      rows.push({low:ser.d[b],spx:ser.c[b],pct200:bm.pct200Min,rsi:bm.rsiMin,vixPeak:bm.vixPeak,decay:bm.vixDecayPct,e:best,r60:f(60),r250:f(250)});
-    }
-    if(ser.vix[s]>30) last=s;
+  for(let b=252;b<N;b++){
+    const win=ser.c.slice(Math.max(0,b-40),Math.min(N,b+41)), hi=Math.max(...ser.c.slice(b-251,b+1));
+    if(ser.c[b]!==Math.min(...win) || ser.c[b]>0.9*hi || b-last<=20) continue;
+    last=b;
+    let best=-1,bi=b;
+    for(let j=b;j<=Math.min(N-1,b+10);j++){ const e=exhaustionScoreFromMetrics(exhaustionAt(ser,j,pre)); if(e>best){ best=e; bi=j; } }
+    const m0=exhaustionAt(ser,b,pre), m10=exhaustionAt(ser,Math.min(N-1,b+10),pre);
+    let rsi=null; for(let j=Math.max(0,b-5);j<=Math.min(N-1,b+5);j++) if(pre.rsi[j]!=null&&(rsi==null||pre.rsi[j]<rsi)) rsi=pre.rsi[j];
+    let dvol=null; for(let j=Math.max(1,b-10);j<=b;j++) if(ser.v[j]&&pre.avgVol20[j]){ const r=ser.v[j]/pre.avgVol20[j]; if(dvol==null||r>dvol) dvol=r; }
+    const wr=[m0.wRsiMin,m10.wRsiMin].filter(x=>x!=null);
+    const f=k=>bi+k<N?(ser.c[bi+k]/ser.c[bi]-1)*100:null;
+    rows.push({low:ser.d[b],spx:ser.c[b],dd:(ser.c[b]/hi-1)*100,rsi,wrsi:wr.length?Math.min(...wr):null,dvol,wvol:m0.wVolPk,
+      vixLow:ser.vix[b],vixPk:Math.max(...ser.vix.slice(Math.max(0,b-10),Math.min(N,b+11))),e:best,r60:f(60),r250:f(250)});
   }
-  const out={ts:Date.now(),through:ser.d[N-1],rows};
-  try{ localStorage.setItem(REPLAY_KEY,JSON.stringify(out)); }catch(e){}
+  try{ localStorage.setItem(REPLAY_KEY,JSON.stringify({ts:Date.now(),through:ser.d[N-1],rows})); }catch(e){}
   return true;
+}
+
+// ===== FOLLOW-THROUGH DAY STUDY (History tab, static snapshot) =====
+// Computed Nov 2026 from S&P 500 / VIX (TradingView) and FRED (HY spread, 10y–3m, unemployment, Fed funds).
+// [FTD date, decline at the low %, bear-risk warnings 0–5, outcome, worst drop after entry %, 1-yr return %]
+// trap = fell ≥15% after entry · retest = low undercut but < 15% drawdown · held = low never undercut.
+const FTD_STUDY=[["1991-01-24",-15.6,3,"held",0.3,24.9],["1997-11-20",-10.8,0,"held",-3.3,19.3],["1998-09-23",-19.3,2,"held",-10.0,22.7],["1998-10-15",-19.3,2,"held",0.9,22.7],["1999-10-08",-10.6,2,"retest",-6.6,7.4],["1999-10-28",-12.1,2,"held",-1.0,4.1],["2000-04-25",-11.9,2,"trap",-25.3,-17.1],["2000-10-30",-13.0,4,"trap",-30.9,-22.5],["2000-12-08",-13.9,3,"trap",-29.5,-17.0],["2001-01-03",-17.2,3,"trap",-28.3,-13.6],["2001-04-10",-27.5,4,"trap",-17.3,-5.6],["2001-09-28",-33.8,5,"trap",-23.3,-17.9],["2002-08-06",-34.6,4,"retest",-9.6,14.3],["2002-10-17",-33.8,3,"held",-8.9,19.1],["2007-12-05",-10.1,2,"trap",-49.3,-42.8],["2008-01-31",-16.3,5,"trap",-45.4,-36.6],["2008-04-01",-18.6,5,"trap",-50.6,-40.5],["2008-07-22",-22.4,4,"trap",-47.0,-25.5],["2008-09-25",-26.1,5,"trap",-44.1,-12.3],["2008-10-16",-42.0,5,"trap",-28.5,15.4],["2008-11-04",-44.2,5,"trap",-32.7,3.7],["2008-12-02",-50.4,5,"trap",-20.3,29.1],["2009-03-18",-52.6,4,"held",-3.2,46.0],["2010-06-15",-13.7,1,"retest",-8.3,14.0],["2010-07-13",-16.0,2,"held",-4.4,22.7],["2011-08-24",-17.9,1,"retest",-6.7,20.0],["2011-10-18",-19.4,2,"held",-5.4,17.5],["2015-09-08",-12.4,2,"retest",-7.1,10.7],["2016-01-29",-12.7,2,"retest",-5.7,18.4],["2016-03-01",-14.2,2,"held",0.0,19.8],["2018-03-09",-10.2,1,"trap",-15.6,-1.6],["2018-04-10",-10.2,1,"retest",-11.5,9.0],["2019-01-18",-19.8,2,"held",-1.4,24.2],["2020-04-02",-33.9,4,"held",-1.5,57.2],["2022-03-16",-13.0,1,"trap",-17.9,-10.7],["2022-06-24",-23.6,3,"retest",-8.6,11.2],["2022-10-21",-25.4,3,"held",-0.9,12.6],["2023-11-14",-10.3,2,"held",0.2,33.1],["2025-04-22",-18.9,5,"held",1.7,33.6]];
+function renderFtdStudy(){
+  const el=document.getElementById('ftd-study-panel'); if(!el||el.dataset.done) return;
+  el.dataset.done='1';
+  const g=f=>{ const a=FTD_STUDY.filter(f); const t=a.filter(r=>r[3]==='trap').length; return {n:a.length,t,avg:a.reduce((s,r)=>s+r[5],0)/(a.length||1)}; };
+  const lo=g(r=>r[2]<=2), hi=g(r=>r[2]>=3);
+  const oc={trap:'#ef4444',retest:'#f59e0b',held:'#22c55e'};
+  const trs=FTD_STUDY.map(r=>`<tr style="border-top:1px solid rgba(255,255,255,0.05)"><td style="padding:4px 6px;font-family:var(--mono)">${r[0]}</td><td style="padding:4px 6px;text-align:right">${r[1].toFixed(1)}%</td>
+    <td style="padding:4px 6px;text-align:right;color:${r[2]>=3?'#ef4444':'rgba(255,255,255,0.6)'}">${r[2]}/5</td><td style="padding:4px 6px;color:${oc[r[3]]};font-weight:700">${r[3]}</td>
+    <td style="padding:4px 6px;text-align:right">${r[4].toFixed(1)}%</td><td style="padding:4px 6px;text-align:right;color:${r[5]>0?'#22c55e':'#ef4444'}">${_fmtPct(r[5])}</td></tr>`).join('');
+  el.innerHTML=`<div class="panel-title">🐻 Follow-Through Days 1991–2025 — Bottom or Bear Rally?</div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;margin:4px 0 10px">Every follow-through day (day 4+ of a rally attempt, +1.25% on higher volume) after a 10%+ decline. Warnings counted on the day itself: falling 200-day, yield curve inverted in the prior 24 months, rising unemployment (Sahm ≥ 0.3), junk spreads +1 pt in 3 months, Fed hiking or panic-cutting. This is the evidence behind the Bear-Market Risk gauge.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:10px">
+      <div style="padding:10px;border-radius:8px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2)"><div style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1px">0–2 WARNINGS · NORMAL CORRECTION</div><div style="font-size:12px;margin-top:4px">${lo.t}/${lo.n} traps (${Math.round(lo.t/lo.n*100)}%) · avg 1 yr ${_fmtPct(lo.avg)}</div></div>
+      <div style="padding:10px;border-radius:8px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2)"><div style="font-size:9px;color:#ef4444;font-weight:700;letter-spacing:1px">3+ WARNINGS · BEAR-MARKET RISK</div><div style="font-size:12px;margin-top:4px">${hi.t}/${hi.n} traps (${Math.round(hi.t/hi.n*100)}%) · avg 1 yr ${_fmtPct(hi.avg)}</div></div>
+    </div>
+    <details><summary style="cursor:pointer;font-size:11px;color:#22d3ee">Show all ${FTD_STUDY.length} follow-through days</summary>
+    <div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.7);white-space:nowrap">
+      <thead><tr style="color:rgba(255,255,255,0.35);text-align:right"><th style="text-align:left;padding:4px 6px">FTD</th><th style="padding:4px 6px">Decline</th><th style="padding:4px 6px">Warnings</th><th style="text-align:left;padding:4px 6px">Outcome</th><th style="padding:4px 6px">Worst drop after</th><th style="padding:4px 6px">1 yr</th></tr></thead>
+      <tbody>${trs}</tbody></table></div></details>
+    <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">Small sample (39 events, ~5 bear markets); thresholds chosen in-sample. Unemployment uses revised data.</div>`;
 }
 
 function renderConvictionMeter() {
@@ -11675,6 +11897,7 @@ fetchAllData();
       <tr><th>Signal</th><th>Strong Buy Zone</th><th>Why It Matters</th></tr>
       <tr><td>SPY vs 200-DMA</td><td>≥ 8% below</td><td>How far price is stretched below its long-term trend</td></tr>
       <tr><td>SPY daily RSI(14)</td><td>≤ 25</td><td>Momentum washout — seen at the Dec 2018, Aug 2015 and Apr 2025 lows</td></tr>
+      <tr><td>SPY weekly RSI(14)</td><td>≤ 33 (3-week low)</td><td>Bear-market lows bottomed at 21–38; lows ≤33 averaged +23% the next year</td></tr>
       <tr><td>VIX decay</td><td>−30% from a ≥ 28 peak</td><td>Fear is unwinding after the spike</td></tr>
       <tr><td>Capitulation volume</td><td>≥ 2× avg on a down day + confirmations</td><td>Selling climax — forced sellers exhausted</td></tr>
     </table>
@@ -11686,6 +11909,14 @@ fetchAllData();
       <li><span class="cluster-badge cb">B</span> Panic has peaked (vol structure confirming)</li>
       <li><span class="cluster-badge cc">C</span> OR <span class="cluster-badge cd">D</span> OR <span class="cluster-badge ce">E</span> Structural flow, credit or exhaustion confirmation</li>
     </ul>
+
+    <h3>🐻 Bear-Market Risk — bottom or bear rally?</h3>
+    <p>A follow-through day can't tell a bottom from a bear-market rally: of 39 since 1991, 16 were real traps (−15% or worse after buying). The gauge counts five warnings on the day: falling 200-day, yield curve inverted in the last 24 months, rising unemployment (Sahm ≥ 0.3), junk spreads +1 pt in 3 months, Fed hiking or panic-cutting.</p>
+    <ul>
+      <li><strong>0–2 warnings (normal correction):</strong> 21% traps — standard playbook, buy on Exhaustion + follow-through.</li>
+      <li><strong>3+ warnings (bear-market risk):</strong> 60% traps — buy in three stages: ⅓ on the setup, ⅔ once junk spreads are ≥15% off their peak, full once the S&amp;P is back above a non-falling 200-day. The verdict changes to <em>BUY ⅓ STARTER</em>.</li>
+    </ul>
+    <p>Waiting for credit + trend avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — that's why the first third goes in early. Macro data comes from FRED and needs the local server. Full evidence: History tab.</p>
 
     <h2 id="g-state">3 — Bottom State Machine</h2>
     <table>
