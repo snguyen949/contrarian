@@ -5975,6 +5975,7 @@ function propagateData(){
   // Refresh Sentiment tab cards
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
   if(typeof renderSentimentComparisons==='function') renderSentimentComparisons();
+  if(typeof renderBacktest==='function') renderBacktest();
 
   // Re-render crisis detail if Iran is selected
   if(typeof renderCrisisDetail==='function') renderCrisisDetail();
@@ -6368,12 +6369,17 @@ function updateZoneSummaries() {
 
 // ===== SNAPSHOT CARDS =====
 function renderSentimentSnapshots(){
+  const p=pulseState, L=(typeof mktLevels==='function')?mktLevels():{};
+  const fgSub=v=>v<=24?'EXTREME FEAR':v<=44?'FEAR':v<=55?'NEUTRAL':v<=75?'GREED':'EXTREME GREED';
+  const minFG=Math.min(...crisisData.map(c=>c.fearGreed).filter(x=>typeof x==='number'));
+  const vixTop=crisisData.filter(c=>typeof c.vixPeak==='number'&&+String(c.date).slice(-4)>=1993).sort((a,b)=>b.vixPeak-a.vixPeak)[0];
+  const d200=p.spy200dma??L.d200;
   const snapshots = [
-    { label:"Fear & Greed", value:pulseState.cnnFG!==null?pulseState.cnnFG:"27", sub:"FEAR", color:pulseState.cnnFG!==null?fearColor(pulseState.cnnFG):"#f59e0b", note:"Not extreme", date:'' },
-    { label:"VIX", value:pulseState.vix?pulseState.vix.toFixed(1):"25.0", sub:pulseState.vix?(pulseState.vix>=35?'PANIC':'ELEVATED'):"ELEVATED", color:pulseState.vix?vixColor(pulseState.vix):"#f59e0b", note:"vs 82 COVID", date:pulseState.vixDate||'' },
-    { label:"SPY", value:pulseState.spyPrice?'$'+pulseState.spyPrice.toFixed(2):"$656", sub:pulseState.spyPctFromATH?'-'+pulseState.spyPctFromATH.toFixed(1)+'% ATH':"-6.0% ATH", color:"#22d3ee", note:"200-DMA broken", date:pulseState.spyDate||'' },
-    { label:"AAII Bear", value:pulseState.aaiiBear?pulseState.aaiiBear+'%':"45%", sub:"ELEVATED", color:"#f59e0b", note:"vs 62% Apr'25", date:'' },
-    { label:"Oil WTI", value:pulseState.oilPrice?'$'+pulseState.oilPrice.toFixed(2):"$97.3", sub:pulseState.oilPrice?(pulseState.oilPrice>=90?'SURGING':'ELEVATED'):"SURGING", color:pulseState.oilPrice?(pulseState.oilPrice>=90?'#ef4444':'#f97316'):"#ef4444", note:"Strait closed", date:pulseState.oilDate||'' },
+    { label:"Fear & Greed", value:p.cnnFG!=null?p.cnnFG:"—", sub:p.cnnFG!=null?fgSub(p.cnnFG):"NOT LOADED", color:p.cnnFG!=null?fearColor(p.cnnFG):"#64748b", note:p.cnnFG!=null?(p.cnnFG<=14?'Bottom-zone fear':'vs '+minFG+' at the worst crisis'):'', date:'' },
+    { label:"VIX", value:p.vix!=null?p.vix.toFixed(1):"—", sub:p.vix!=null?(p.vix>=35?'PANIC':p.vix>=25?'ELEVATED':p.vix>=18?'NORMAL':'CALM'):"NOT LOADED", color:p.vix!=null?vixColor(p.vix):"#64748b", note:p.vix!=null&&vixTop?'vs '+vixTop.vixPeak.toFixed(0)+' at '+vixTop.date+' peak':'', date:p.vixDate||'' },
+    { label:"SPY", value:p.spyPrice?'$'+p.spyPrice.toFixed(2):"—", sub:p.spyPctFromATH!=null?'-'+p.spyPctFromATH.toFixed(1)+'% ATH':"—", color:"#22d3ee", note:(p.spyPrice&&d200)?(p.spyPrice<d200?'Below 200-DMA':'Above 200-DMA')+' ($'+d200.toFixed(0)+')':'', date:p.spyDate||'' },
+    { label:"AAII Bear", value:p.aaiiBear!=null?p.aaiiBear+'%':"—", sub:p.aaiiBear!=null?(p.aaiiBear>=50?'EXTREME':p.aaiiBear>=40?'ELEVATED':'NORMAL'):"NOT LOADED", color:p.aaiiBear!=null?(p.aaiiBear>=50?'#22c55e':p.aaiiBear>=40?'#f59e0b':'#94a3b8'):"#64748b", note:'Long-run avg ~31%', date:'' },
+    { label:"Oil WTI", value:p.oilPrice?'$'+p.oilPrice.toFixed(2):"—", sub:p.oilPrice?(p.oilPrice>=90?'SURGING':p.oilPrice>=75?'ELEVATED':'NORMAL'):"NOT LOADED", color:p.oilPrice?(p.oilPrice>=90?'#ef4444':p.oilPrice>=75?'#f97316':'#94a3b8'):"#64748b", note:p.oilChange!=null?(p.oilChange>=0?'+':'')+p.oilChange.toFixed(1)+'% today':'', date:p.oilDate||'' },
   ];
   document.getElementById('snapshot-cards').innerHTML = snapshots.map(m => `
     <div class="snap-card">
@@ -6645,7 +6651,7 @@ const volData=[
   {id:"inflation",name:"Inflation Oct 2022",vol:"~14B shares",volMultiple:"1.8x",avgVol:"~8B avg",circuitBreakers:"None triggered",volBar:54,color:"#f97316",note:"Elevated but orderly. Selling was gradual over months, not panic. Smart money accumulated through Q4."},
   {id:"yen",name:"Yen Unwind Aug 2024",vol:"~16B shares",volMultiple:"1.9x",avgVol:"~8.5B avg",circuitBreakers:"Japan -12% (circuit breaker)",volBar:62,color:"#f59e0b",note:"Mechanical unwind, not fundamental. Volume spike was concentrated in 2 days then evaporated — classic flush."},
   {id:"tariff",name:"Tariff Apr 2025",vol:"~29B shares",volMultiple:"3.4x",avgVol:"~8.5B avg",circuitBreakers:"Largest intraday swing ever",volBar:112,color:"#ef4444",note:"Highest volume in 18+ years. Record Dow intraday swing of 2,595 pts. Extreme capitulation volume = the bottom."},
-  {id:"iran",name:"Iran War Mar 2026",vol:"~12B shares",volMultiple:"1.3x",avgVol:"~9B avg",circuitBreakers:"None triggered",volBar:46,color:"#22d3ee",note:"Volume slightly above average. No panic liquidation. No margin call cascade. This is NOT capitulation volume."},
+  {id:"iran",name:"Iran War Mar 2026",vol:"~12B shares",volMultiple:"1.3x",avgVol:"~9B avg",circuitBreakers:"None triggered",volBar:46,color:"#22d3ee",note:"Volume only slightly above average — no panic liquidation or margin-call cascade. Not capitulation volume, yet the low held."},
 ];
 function renderVolumeBars(){
 const vb=document.getElementById('volume-bars'); if(!vb) return;
@@ -6716,7 +6722,7 @@ const headlineData=[
     volumeSignal:"29B shares — highest in 18 years. Record intraday Dow swing. This was textbook Coulling: ultra-high volume on the low = institutions buying everything retail was panic-selling."
   },
   {
-    crisis:"Iran War (NOW)",date:"Mar 1–7, 2026",fearLevel:40,
+    crisis:"Iran War",date:"Mar 1–7, 2026",fearLevel:40,
     headlines:[
       {src:"CNN",text:"Why stocks are acting so nonchalant about a spiraling war",tone:"measured"},
       {src:"CNBC",text:"S&P 500 closes flat, rebounding from lows as traders buy the dip",tone:"cautious"},
@@ -6724,7 +6730,7 @@ const headlineData=[
       {src:"Seeking Alpha",text:"Bull market remains intact but showing signs of fragility",tone:"cautious"},
     ],
     retailSentiment:"AAII bearish rising to ~45%. Recession probability priced at 35% per HSBC. Fear building but not capitulation.",
-    whatHappened:"TBD — only -3.8% from ATH. No capitulation event has occurred.",
+    whatHappened:"SPY bottomed $629 on Mar 30 (-9% from the Jan ATH). Ceasefire Apr 8 → back above the old ATH by Apr 15. Fear never reached capitulation, but buying the dip still paid.",
     volumeSignal:"~12B shares, just 1.3x average. No circuit breakers. No margin call cascade. Volume says this is a normal pullback, NOT a capitulation bottom."
   }
 ];
@@ -6732,7 +6738,7 @@ const headlineData=[
 const toneColor = t => t==='apocalyptic'?'#ef4444':t==='extreme fear'?'#f97316':t==='severe fear'?'#f59e0b':t==='cautious'?'#94a3b8':'#22c55e';
 
 document.getElementById('headline-cards').innerHTML = headlineData.map(h => {
-  const isNow = h.crisis.includes('NOW');
+  const isNow = false;
   return `
   <div style="background:rgba(0,0,0,0.25);border:1px solid ${isNow?'rgba(34,211,238,0.15)':'rgba(255,255,255,0.04)'};border-radius:10px;padding:16px;margin-bottom:12px;${isNow?'box-shadow:0 0 20px rgba(34,211,238,0.05)':''}">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
@@ -6778,14 +6784,14 @@ function renderIranLesson(){
   el.innerHTML=`<div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <div style="font-size:26px;flex-shrink:0;margin-top:2px">💡</div>
     <div>
-      <div style="font-size:11px;font-weight:800;color:#a855f7;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">THE IRAN LESSON — Cross-Instrument Confirmation</div>
+      <div style="font-size:11px;font-weight:800;color:#a855f7;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">THE IRAN LESSON — The Former-ATH Rule Held Again</div>
       <div style="font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;margin-bottom:10px">
-        Don't wait for the exact SPY level. When 2+ correlated instruments (ES, NQ, QQQ) retest <strong>their</strong> structural support simultaneously, that <em>is</em> the bottom — even if SPY stops 5–10% short of its target.
+        The old projection aimed at the mid-2024 ATH ($565–610). The correct level was the <strong>most recent</strong> former ATH: Feb 2025's $613. SPY's Mar 30, 2026 low ($629) held 2.6% above it.
       </div>
       <div style="font-size:11px;color:rgba(255,255,255,0.55);line-height:1.7;padding:10px 14px;background:rgba(168,85,247,0.06);border-radius:8px;border-left:3px solid rgba(168,85,247,0.4)">
-        <strong style="color:#a855f7">Cross-instrument confluence &gt; single-ticker precision.</strong><br>
-        In Iran 2026: SPY stopped at $629 (never reaching the $565–610 target), but ES1! confirmed at $6,300 and NQ1! confirmed at $17,383.
-        The futures showed the bottom that SPY price alone obscured. Traditional sentiment score: ~2.3/10. The structural confluence was the <em>only</em> signal that correctly identified the bottom.
+        <strong style="color:#a855f7">Use the nearest former ATH, not an older one.</strong><br>
+        ES futures confirmed the same zone (low 6,353 the week of Mar 30). Sentiment never reached panic (VIX 31, F&amp;G 20), so the fear score stayed low; the structure was the clearer signal.
+        Today the nearest former ATH is the one in the chart's shaded band, and the live table above tracks whether it is holding.
       </div>
     </div>
   </div>`;
@@ -6798,8 +6804,8 @@ function renderCrossInstrumentMatrix(){
   const rows=[
     {crisis:'COVID 2020',     spy:'✅ $218 / ~$200 zone',      es:'✅ ~$2,180',  nq:'✅ ~$6,770',  confirmed:'All instruments', col:'#22c55e'},
     {crisis:'Inflation 2022', spy:'✅ $348 / $340 zone (2.4%)', es:'✅ ~$3,500',  nq:'✅ ~$11,050', confirmed:'All instruments', col:'#22c55e'},
-    {crisis:'Tariff 2025',    spy:'✅ $482 / $480 zone (0.4%)', es:'✅ $5,050',   nq:'✅ $17,383',  confirmed:'All instruments', col:'#22c55e'},
-    {crisis:'Iran 2026',      spy:'❌ $629 — missed $565–610', es:'✅ $6,300',   nq:'✅ $17,383',  confirmed:'Cross-instrument', col:'#f59e0b'},
+    {crisis:'Tariff 2025',    spy:'✅ $482 / $480 zone (0.4%)', es:'✅ ~4,830',   nq:'✅ ~16,460', confirmed:'All instruments', col:'#22c55e'},
+    {crisis:'Iran 2026',      spy:'✅ $629 / $613 zone (2.6%)', es:'✅ ~6,353',   nq:'—',  confirmed:'SPY + ES', col:'#22c55e'},
   ];
 
   // Live current-state row using detectTripleConfluence results
@@ -6856,74 +6862,61 @@ function renderCrossInstrumentMatrix(){
   </div>`;
 }
 
+// Decimal year for chart x positions
+const decYear=d=>{ const t=new Date(d+'T12:00:00Z'), y=t.getUTCFullYear(); return y+(t-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1)); };
 function renderSvgChart(){
-  const livePrice=pulseState.spyPrice||656;
-  const pts = [
-    {y:2014,p:178},{y:2015,p:205},{y:2016,p:210},{y:2017,p:260},{y:2018,p:280},{y:2019,p:320},
-    {y:2020,p:218,l:"COVID|$218",ev:1},{y:2020.5,p:340},{y:2021,p:460},
-    {y:2022,p:480,l:"ATH $480",ath:1},{y:2022.7,p:348,l:"Retest|$348",ev:1},
-    {y:2023,p:450},{y:2023.5,p:480},{y:2024,p:530},{y:2024.3,p:565,l:"ATH $565",ath:1},
-    {y:2024.5,p:510,l:"Yen|$510",ev:1},{y:2024.8,p:585},{y:2025,p:565},
-    {y:2025.3,p:482,l:"Tariff|$482",ev:1},{y:2025.5,p:560},{y:2025.8,p:650},
-    {y:2026.05,p:698,l:"ATH $698",ath:1},
-    {y:2026.24,p:629,iran:1},
-    {y:2026.77,p:Math.round(athRetestInfo().ath),l:"ATH $"+Math.round(athRetestInfo().ath),ath:1},
-    {y:2026.92,p:livePrice,l:"NOW $"+Math.round(livePrice),cur:1}
+  const el=document.getElementById('svg-chart'); if(!el) return;
+  const L=mktLevels(), live=pulseState.spyPrice||L.price||null;
+  // Verified monthly anchors (SPY) up to Dec 2024; everything after comes from live daily history when loaded
+  const anchors=[
+    {y:2014,p:178},{y:2015,p:205},{y:2016,p:201},{y:2017,p:226},{y:2018,p:282},{y:2019,p:250},
+    {y:2020.08,p:340,l:"ATH $340",ath:1},{y:2020.22,p:218,l:"COVID|$218",ev:1},{y:2020.6,p:340},{y:2021,p:375},
+    {y:2022.01,p:480,l:"ATH $480",ath:1},{y:2022.78,p:348,l:"Bear low|$348",ev:1},
+    {y:2023.5,p:450},{y:2024,p:476},{y:2024.54,p:565,l:"ATH $565",ath:1},
+    {y:2024.6,p:510,l:"Yen|$510",ev:1},{y:2024.93,p:607},
   ];
-  const W=740,H=320,pL=50,pR=30,pT=40,pB=40,cW=W-pL-pR,cH=H-pT-pB,mnY=160,mxY=820,mnX=2014,mxX=2027.1;
+  let tail=[];
+  const H0=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy)?dailyHist.spy:null;
+  if(H0&&H0.d.length>100){
+    for(let i=0;i<H0.d.length;i+=5){ const x=decYear(H0.d[i]); if(x>2024.95&&H0.c[i]!=null) tail.push({y:x,p:H0.c[i]}); }
+  }else{
+    tail=[{y:2025.13,p:613},{y:2025.27,p:482},{y:2025.5,p:617},{y:2025.8,p:670},{y:2026.07,p:698},{y:2026.24,p:629},{y:2026.6,p:740},{y:2026.76,p:780}];
+  }
+  const pts=[...anchors,...tail];
+  // Event markers on top of the line (from live market structure where it exists)
+  const marks=[{y:2025.13,p:613,l:"ATH $613",ath:1},{y:2025.26,p:482,l:"Tariff|$482",ev:1}];
+  if(L.formerAth&&L.formerAthDate) marks.push({y:decYear(L.formerAthDate),p:L.formerAth,l:"ATH "+fmt$(L.formerAth),ath:1});
+  if(L.priorLow&&L.priorLowDate) marks.push({y:decYear(L.priorLowDate),p:L.priorLow,l:"Iran|"+fmt$(L.priorLow),ev:1});
+  if(L.ath&&L.athDate) marks.push({y:decYear(L.athDate),p:L.ath,l:"ATH "+fmt$(L.ath),ath:1});
+  const nowX=decYear(new Date().toISOString().slice(0,10));
+  if(live) pts.push({y:nowX,p:live}), marks.push({y:nowX,p:live,l:"NOW "+fmt$(live),cur:1});
+  const maxP=Math.max(...pts.map(p=>p.p));
+  const W=740,H=320,pL=50,pR=30,pT=40,pB=40,cW=W-pL-pR,cH=H-pT-pB,mnY=150,mxY=Math.ceil(maxP*1.08/100)*100,mnX=2014,mxX=nowX+0.35;
   const sx=x=>pL+((x-mnX)/(mxX-mnX))*cW, sy=y=>pT+cH-((y-mnY)/(mxY-mnY))*cH;
-  const pathD=pts.map((p,i)=>`${i?'L':'M'}${sx(p.y)},${sy(p.p)}`).join(' ');
-
-  const athLines=[{p:340,l:"Pre-COVID ATH $340",c:"#22c55e"},{p:480,l:"Jan 2022 ATH $480",c:"#3b82f6"},{p:565,l:"Mid-2024 ATH $565",c:"#a855f7"},{p:590,l:"Projected ~$590",c:"#f59e0b",d:1}];
-
-  const gridY=[200,300,400,500,600,700].map(y=>`<line x1="${pL}" y1="${sy(y)}" x2="${W-pR}" y2="${sy(y)}" stroke="rgba(255,255,255,0.04)"/><text x="${pL-6}" y="${sy(y)+4}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="end" font-family="JetBrains Mono">$${y}</text>`).join('');
-  const gridX=[2014,2016,2018,2020,2022,2024,2026].map(x=>`<text x="${sx(x)}" y="${H-8}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${x}</text>`).join('');
-  const athSvg=athLines.map(l=>`<line x1="${pL}" y1="${sy(l.p)}" x2="${W-pR}" y2="${sy(l.p)}" stroke="${l.c}" stroke-width="1" ${l.d?'stroke-dasharray="6,4"':''} opacity="0.4"/><text x="${W-pR-4}" y="${sy(l.p)-5}" fill="${l.c}" font-size="7.5" opacity="0.7" font-family="JetBrains Mono" text-anchor="end">${l.l}</text>`).join('');
-
-  const dots=pts.filter(p=>p.ev||p.ath||p.cur||p.iran).map(p=>{
-    const col=p.cur?'#22d3ee':p.iran?'#f59e0b':p.ev?'#ef4444':'#f59e0b', r=p.cur?6:p.ev?5:4;
-    let lbl='';
-    if(p.l){
-      const dy=(p.ev||p.cur||p.iran)?16:-10;
-      const lines=p.l.split('|');
-      lbl=`<text x="${sx(p.y)}" y="${sy(p.p)+dy}" fill="${col}" font-size="8" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">${lines.map((ln,i)=>`<tspan x="${sx(p.y)}" dy="${i?10:0}">${ln}</tspan>`).join('')}</text>`;
-    }
-    return `<circle cx="${sx(p.y)}" cy="${sy(p.p)}" r="${r}" fill="${col}" style="filter:drop-shadow(0 0 6px ${col}80)"/>${lbl}`;
+  const pathD=pts.map((p,i)=>`${i?'L':'M'}${sx(p.y).toFixed(1)},${sy(p.p).toFixed(1)}`).join(' ');
+  const fa=L.formerAth||698;
+  const athLines=[{p:340,l:"Pre-COVID ATH $340",c:"#22c55e"},{p:480,l:"Jan 2022 ATH $480",c:"#3b82f6"},{p:613,l:"Feb 2025 ATH $613",c:"#a855f7"},{p:fa,l:"Former ATH "+fmt$(fa)+" = support",c:"#f59e0b",d:1}];
+  const gy=[]; for(let y=200;y<mxY;y+=100) gy.push(y);
+  const gx=[]; for(let x=2014;x<=Math.floor(nowX);x+=2) gx.push(x);
+  const gridY=gy.map(y=>`<line x1="${pL}" y1="${sy(y)}" x2="${W-pR}" y2="${sy(y)}" stroke="rgba(255,255,255,0.04)"/><text x="${pL-6}" y="${sy(y)+4}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="end" font-family="JetBrains Mono">$${y}</text>`).join('');
+  const gridX=gx.map(x=>`<text x="${sx(x)}" y="${H-8}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${x}</text>`).join('');
+  const athSvg=athLines.map(l=>`<line x1="${pL}" y1="${sy(l.p)}" x2="${W-pR}" y2="${sy(l.p)}" stroke="${l.c}" stroke-width="1" ${l.d?'stroke-dasharray="6,4"':''} opacity="0.4"/><text x="${pL+6}" y="${sy(l.p)-5}" fill="${l.c}" font-size="7.5" opacity="0.7" font-family="JetBrains Mono">${l.l}</text>`).join('');
+  const dots=marks.map(p=>{
+    const col=p.cur?'#22d3ee':p.ev?'#ef4444':'#f59e0b', r=p.cur?6:p.ev?5:4;
+    const dy=(p.ev||p.cur)?16:-10, lines=p.l.split('|');
+    return `<circle cx="${sx(p.y)}" cy="${sy(p.p)}" r="${r}" fill="${col}" style="filter:drop-shadow(0 0 6px ${col}80)"/><text x="${sx(p.y)}" y="${sy(p.p)+dy}" fill="${col}" font-size="8" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">${lines.map((ln,i)=>`<tspan x="${sx(p.y)}" dy="${i?10:0}">${ln}</tspan>`).join('')}</text>`;
   }).join('');
-
-  const retestLabels=`
-    <rect x="${sx(2022.7)-32}" y="${sy(355)}" width="64" height="14" rx="3" fill="#22c55e" opacity="0.2"/>
-    <text x="${sx(2022.7)}" y="${sy(355)+10}" fill="#22c55e" font-size="8" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">RETEST ✓</text>
-    <rect x="${sx(2025.3)-32}" y="${sy(495)}" width="64" height="14" rx="3" fill="#3b82f6" opacity="0.2"/>
-    <text x="${sx(2025.3)}" y="${sy(495)+10}" fill="#3b82f6" font-size="8" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">RETEST ✓</text>`;
-
-  const projZone=`
-    <rect x="${pL}" y="${sy(610)}" width="${cW}" height="${sy(565)-sy(610)}" fill="#a855f7" opacity="0.05" rx="3" stroke="#a855f7" stroke-width="1" stroke-dasharray="8,4" stroke-opacity="0.3"/>
-    <text x="${pL+8}" y="${sy(590)}" fill="#a855f7" font-size="9" font-weight="700" opacity="0.7" font-family="JetBrains Mono">SPY TARGET ZONE $565–610 (projected)</text>
-    <line x1="${sx(2026.08)}" y1="${sy(629)}" x2="${sx(2026.08)}" y2="${sy(575)}" stroke="#f59e0b" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.55"/>
-    <text x="${sx(2026.08)+4}" y="${sy(605)}" fill="#f59e0b" font-size="7.5" opacity="0.75" font-family="JetBrains Mono">SPY stopped</text>
-    <text x="${sx(2026.08)+4}" y="${sy(598)}" fill="#f59e0b" font-size="7.5" opacity="0.75" font-family="JetBrains Mono">short $629</text>`;
-
-  // ES/NQ cross-instrument callout (placed in lower-center area, clear of main data)
-  const crossAnnot=`
-    <rect x="420" y="218" width="150" height="46" rx="4" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-opacity="0.25" stroke-width="0.75"/>
-    <text x="495" y="231" fill="#22c55e" font-size="7.5" text-anchor="middle" font-weight="800" font-family="JetBrains Mono">Iran 2026: futures confirmed</text>
-    <text x="495" y="243" fill="#22c55e" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">✅ ES1!  $6,300 structural hold</text>
-    <text x="495" y="255" fill="#22c55e" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">✅ NQ1! $17,383 structural hold</text>`;
-
-  const buyLabels=[{x:2016,y:200},{x:2020.1,y:245},{x:2022.8,y:375},{x:2025.4,y:508}].map(b=>
-    `<rect x="${sx(b.x)-14}" y="${sy(b.y)-7}" width="28" height="14" rx="3" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
-     <text x="${sx(b.x)}" y="${sy(b.y)+4}" fill="rgba(255,255,255,0.6)" font-size="8" text-anchor="middle" font-weight="600">Buy</text>`
-  ).join('');
-
-  document.getElementById('svg-chart').innerHTML=`
+  const zone=`<rect x="${pL}" y="${sy(fa*1.03)}" width="${cW}" height="${sy(fa*0.97)-sy(fa*1.03)}" fill="#f59e0b" opacity="0.05" stroke="#f59e0b" stroke-width="1" stroke-dasharray="8,4" stroke-opacity="0.3"/>`;
+  const lastX=pts[pts.length-1].y;
+  el.innerHTML=`
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      ${gridY}${gridX}${athSvg}
+      ${gridY}${gridX}${athSvg}${zone}
       <defs><linearGradient id="pF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.15"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
-      <path d="${pathD} L${sx(2026.2)},${sy(mnY)} L${sx(2014)},${sy(mnY)} Z" fill="url(#pF)"/>
-      <path d="${pathD}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(34,211,238,0.4))"/>
-      ${projZone}${crossAnnot}${retestLabels}${dots}${buyLabels}
-    </svg>`;
+      <path d="${pathD} L${sx(lastX)},${sy(mnY)} L${sx(2014)},${sy(mnY)} Z" fill="url(#pF)"/>
+      <path d="${pathD}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(34,211,238,0.4))"/>
+      ${dots}
+    </svg>
+    <div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:4px">${H0?'Since 2025: live SPY daily closes (weekly samples).':'Since 2025: reference points — live history not loaded yet.'} Shaded band = former ATH ±3%.</div>`;
 }
 renderSvgChart();
 
@@ -6936,18 +6929,19 @@ function athRetestInfo(){
   if(r&&r.ath) return {ath:r.ath,athLabel:lab(r.athDate),low:r.low,lowLabel:day(r.lowDate)};
   return {ath:781.62,athLabel:'Oct 2026',low:686.75,lowLabel:'Nov 20, 2026'};
 }
-const JAN26_ATH=698;   // Jan 2026 all-time high — the former-ATH support level after the Oct 2026 high
+const JAN26_ATH=698;   // fallback only; live value comes from mktLevels().formerAth   // Jan 2026 all-time high — the former-ATH support level after the Oct 2026 high
 function renderEvidenceTable(){
 const el=document.getElementById('evidence-table'); if(!el) return;
-const ri=athRetestInfo(), pct=(ri.low/JAN26_ATH-1)*100;
-const janHeld = ri.low>=JAN26_ATH*0.97 ? true : false;   // held = never more than 3% below the former ATH
+const FA=mktLevels().formerAth||JAN26_ATH, FAL=mktLevels().formerAthDate?fmtMonth(mktLevels().formerAthDate):'Jan 2026';
+const ri=athRetestInfo(), pct=(ri.low/FA-1)*100;
+const janHeld = ri.low>=FA*0.97 ? true : false;   // held = never more than 3% below the former ATH
 const evidence=[
   {period:"Pre-COVID ATH",ath:340,target:"~$340",actual:"$348 (Oct 2022 low)",held:true,note:"2022 bear bottomed within 2.4% of pre-COVID ATH — textbook retest"},
   {period:"Jan 2022 ATH",ath:480,target:"~$480",actual:"$482 (Apr 2025 low)",held:true,note:"Tariff crash bottomed within 0.4% of 2022 ATH — near-perfect"},
   {period:"Mid-2024 ATH",ath:565,target:"~$565",actual:"$482 (Apr 2025 low)",held:false,note:"The tariff crash fell straight through it — support came at the next former ATH ($480) instead"},
-  {period:"Jan 2026 ATH",ath:JAN26_ATH,target:"~$698",actual:`$${ri.low.toFixed(2)} low (${ri.lowLabel}), ${pct>=0?'+':''}${pct.toFixed(1)}%`,held:janHeld?'holding':false,
-   note:janHeld?'The current pullback found support at the former ATH — the pattern repeating. A close more than 3% below $698 would break it.':'Price broke more than 3% below the former ATH — next former-ATH support is lower.'},
-  {period:`Current ATH (${ri.athLabel})`,ath:+ri.ath.toFixed(2),target:"~$698",actual:"Next major pullback",held:null,note:"Next support = the Jan 2026 ATH (former breakout zone), then the 200-DMA"},
+  {period:"${FAL} ATH",ath:FA,target:fmt$(FA),actual:`$${ri.low.toFixed(2)} low (${ri.lowLabel}), ${pct>=0?'+':''}${pct.toFixed(1)}%`,held:janHeld?'holding':false,
+   note:janHeld?'The current pullback found support at the former ATH — the pattern repeating. A close more than 3% below '+fmt$(FA)+' would break it.':'Price broke more than 3% below the former ATH — next former-ATH support is lower.'},
+  {period:`Current ATH (${ri.athLabel})`,ath:+ri.ath.toFixed(2),target:fmt$(FA),actual:"Next major pullback",held:null,note:"Next support = the ${FAL} ATH (former breakout zone), then the 200-DMA"},
 ];
 el.innerHTML=evidence.map(r=>{
   const heldCol=r.held===true||r.held==='holding'?'#22c55e':r.held===false?'#ef4444':'#f59e0b';
@@ -6970,12 +6964,12 @@ el.innerHTML=evidence.map(r=>{
   </div>`;
 }).join('');
 // "Next / current retest" card at the top of the tab
-const testing=ri.low<=JAN26_ATH*1.05, set=(id,fn)=>{ const e=document.getElementById(id); if(e) fn(e); };
-set('retest-now-period',e=>e.textContent=testing?'Now: Testing the Jan 2026 ATH':'Next Projected');
+const testing=ri.low<=FA*1.05, set=(id,fn)=>{ const e=document.getElementById(id); if(e) fn(e); };
+set('retest-now-period',e=>e.textContent=testing?'Now: Testing the ${FAL} ATH':'Next Projected');
 set('retest-now-prices',e=>e.innerHTML=testing
   ?`Fell from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH) toward <strong style="color:var(--amber)">$698</strong>`
   :`If it falls from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH), target <strong style="color:var(--amber)">~$698</strong>`);
-set('retest-now-result',e=>{ e.textContent=!testing?'Jan 2026 ATH = next support':janHeld?'Jan 2026 ATH = support (holding)':'Jan 2026 ATH broken'; e.style.color=!testing?'var(--amber)':janHeld?'var(--green)':'var(--red)'; });
+set('retest-now-result',e=>{ e.textContent=!testing?'${FAL} ATH = next support':janHeld?'${FAL} ATH = support (holding)':'${FAL} ATH broken'; e.style.color=!testing?'var(--amber)':janHeld?'var(--green)':'var(--red)'; });
 set('retest-now-acc',e=>e.textContent=testing?`Low $${ri.low.toFixed(2)} on ${ri.lowLabel} — ${Math.abs(pct).toFixed(1)}% ${pct<0?'below':'above'} it`:'EMA ribbon + structure converge');
 }
 renderEvidenceTable();
@@ -8002,7 +7996,7 @@ function exportDashboard(format) {
 const backtestData=[
   {name:'Black Monday',date:'Oct 1987',fg:null,vix:150,dd:34,score:null,ret:'+21%'},
   {name:'LTCM/Russia',date:'Oct 1998',fg:8,vix:45.74,dd:19,score:5.8,ret:'+27%'},
-  {name:'9/11',date:'Sep 2001',fg:3,vix:49.35,dd:12,score:6.5,ret:'+5%'},
+  {name:'9/11',date:'Sep 2001',fg:3,vix:49.35,dd:12,score:6.5,ret:'-12%'},
   {name:'Dot-com Bottom',date:'Oct 2002',fg:5,vix:45.08,dd:49,score:6.2,ret:'+26%'},
   {name:'GFC Bottom',date:'Mar 2009',fg:2,vix:80.86,dd:57,score:8.5,ret:'+68%'},
   {name:'Flash Crash',date:'May 2010',fg:10,vix:45.79,dd:16,score:5.5,ret:'+22%'},
@@ -8014,10 +8008,22 @@ const backtestData=[
   {name:'Inflation Bear',date:'Oct 2022',fg:13,vix:36,dd:27,score:7.0,ret:'+100%'},
   {name:'Yen Unwind',date:'Aug 2024',fg:14,vix:65.73,dd:10,score:4.5,ret:'+15%'},
   {name:'Tariff Crisis',date:'Apr 2025',fg:3,vix:60.13,dd:18,score:9.0,ret:'+45%'},
-  {name:'Iran War (NOW)',date:'Mar 2026',fg:20,vix:25,dd:6,score:2.3,ret:'TBD'},
+  {name:'Iran War',date:'Mar 2026',fg:20,vix:31.1,dd:9,score:null,ret:'TBD',sinceLow:629.28,lowDate:'2026-03-30'},
 ];
+// Rows with a live part: the Iran 12-month window isn't over yet, and "Now" is today's reading
+function backtestRows(){
+  const p=pulseState;
+  return [...backtestData.map(b=>{
+    if(b.sinceLow&&p.spyPrice){ const days=(Date.now()-new Date(b.lowDate))/864e5;
+      if(days<365) return {...b,ret:(p.spyPrice>=b.sinceLow?'+':'')+((p.spyPrice/b.sinceLow-1)*100).toFixed(0)+'% so far'}; }
+    return b; }),
+    {name:'Now (live)',date:'Today',fg:p.cnnFG??null,vix:p.vix!=null?+p.vix.toFixed(1):null,dd:p.spyPctFromATH!=null?+p.spyPctFromATH.toFixed(1):null,score:p.score??null,ret:'TBD',isNow:true}];
+}
 function renderBacktest(){
   const el=document.getElementById('backtest-results'); if(!el) return;
+  const done=backtestData.filter(b=>b.score!=null&&b.score>=5&&/^[+-]\d+%$/.test(b.ret));
+  const wins=done.filter(b=>b.ret.startsWith('+')).length;
+  const hitLine=`${wins} of ${done.length} Scores ≥ 5 Produced Positive 12-Month Returns (${Math.round(wins/Math.max(1,done.length)*100)}%)`;
   el.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:10px">
     <thead><tr style="border-bottom:2px solid rgba(255,255,255,0.08)">
       <th style="text-align:left;padding:6px;color:rgba(255,255,255,0.3)">Crisis</th>
@@ -8027,22 +8033,22 @@ function renderBacktest(){
       <th style="text-align:center;padding:6px;color:rgba(255,255,255,0.3)">DD</th>
       <th style="text-align:center;padding:6px;color:rgba(255,255,255,0.3)">Score</th>
       <th style="text-align:center;padding:6px;color:rgba(255,255,255,0.3)">12-Mo</th>
-    </tr></thead><tbody>${backtestData.map(b=>{
-      const isNow=b.name.includes('NOW');
+    </tr></thead><tbody>${backtestRows().map(b=>{
+      const isNow=!!b.isNow;
       const sc=b.score>=7?'#22c55e':b.score>=5?'#f59e0b':b.score!==null?'#ef4444':'#555';
-      const rc=b.ret.startsWith('+')?'#22c55e':b.ret==='TBD'?'#22d3ee':'#ef4444';
+      const rc=b.ret.startsWith('+')?'#22c55e':b.ret==='TBD'?'#22d3ee':'#ef4444', vc=b.vix!=null?vixColor(b.vix):'#555';
       return `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);${isNow?'background:rgba(34,211,238,0.05)':''}">
         <td style="padding:5px 6px;color:${isNow?'var(--cyan)':'rgba(255,255,255,0.6)'};font-weight:${isNow?800:600};white-space:nowrap">${b.name}</td>
         <td style="padding:5px 6px;text-align:center;color:rgba(255,255,255,0.4);font-family:var(--mono);font-size:9px">${b.date}</td>
         <td style="padding:5px 6px;text-align:center;color:${b.fg!==null?fearColor(b.fg):'#555'};font-weight:700;font-family:var(--mono)">${b.fg!==null?b.fg:'N/A'}</td>
-        <td style="padding:5px 6px;text-align:center;color:${vixColor(b.vix)};font-weight:700;font-family:var(--mono)">${b.vix}</td>
-        <td style="padding:5px 6px;text-align:center;color:${b.dd>=20?'#ef4444':'#f97316'};font-family:var(--mono)">-${b.dd}%</td>
+        <td style="padding:5px 6px;text-align:center;color:${vc};font-weight:700;font-family:var(--mono)">${b.vix??'—'}</td>
+        <td style="padding:5px 6px;text-align:center;color:${b.dd>=20?'#ef4444':'#f97316'};font-family:var(--mono)">${b.dd!=null?'-'+b.dd+'%':'—'}</td>
         <td style="padding:5px 6px;text-align:center"><span style="padding:2px 8px;border-radius:4px;font-weight:900;font-family:var(--mono);font-size:12px;color:${sc};background:${sc}15;border:1px solid ${sc}30">${b.score!==null?b.score.toFixed(1):'--'}</span></td>
         <td style="padding:5px 6px;text-align:center;color:${rc};font-weight:800;font-family:var(--mono)">${b.ret}</td>
       </tr>`;}).join('')}</tbody></table></div>
   <div style="margin-top:12px;padding:10px 14px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:8px;text-align:center">
-    <div style="font-size:12px;font-weight:800;color:var(--green)">100% Hit Rate: Every Score ≥ 5 Produced Positive 12-Month Returns</div>
-    <div style="font-size:10px;color:rgba(255,255,255,0.35);margin-top:4px">Scores 7+ produced the largest gains. Current ~2.3 = <strong style="color:var(--amber)">wait for setup</strong>.</div>
+    <div style="font-size:12px;font-weight:800;color:var(--green)">${hitLine}</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.35);margin-top:4px">Historical scores are estimates of what the model would have read at each low. ${pulseState.score!=null?`Current ${pulseState.score.toFixed(1)} = <strong style="color:${pulseState.score>=7?'var(--green)':pulseState.score>=5?'var(--amber)':'var(--red)'}">${pulseState.score>=7?'strong setup':pulseState.score>=5?'partial setup':'wait for setup'}</strong>.`:''}</div>
   </div>`;
 }
 renderBacktest();
@@ -8440,7 +8446,7 @@ const bottomPatterns={
     volumeProfile:'Record 29B shares on Day 0 — most traded day in NYSE history. Volume collapsed immediately after.',
     catalyst:'Trump 90-day tariff pause announcement.',
     bottomShape:'V-shape with Day 3 retest. Classic "test and go" pattern.',
-    retestConfirmed:'SPY $482 retested Jan 2022 ATH $480 (within 0.4%). ES retested 2022 ATH. NQ retested $17,383.',
+    retestConfirmed:'SPY $482 retested Jan 2022 ATH $480 (within 0.4%). ES retested its 2022 ATH zone. NQ low ~16,460.',
     timeToATH:'8 months (Jan 2026)',twelveMonthReturn:45,followThroughScore:72,
     keyLesson:'RECORD volume day + VIX 60 + F&G 3 = maximum capitulation. Day 3 retest (−3.5%) shook out weak hands but HELD. This is why the Day 3 check matters — if it holds above Day 0, the bottom is confirmed. Score was 9.0.',
     crossInstrument:{sp500:true,es:true,nq:true,qqq:true,iwm:true},
@@ -8458,10 +8464,10 @@ const bottomPatterns={
     volumeProfile:'NO capitulation volume. Normal 1.5×. Confirmed by structure, not by panic.',
     catalyst:'Ceasefire announced Apr 8 (Day 9). SPY gapped +2.65%. Oil −$20 in one day.',
     bottomShape:'Slow grind up for 9 days, then catalyst-driven gap. NOT a V-shape initially.',
-    retestConfirmed:'SPY missed $565–610 target (stopped at $629). BUT ES1! confirmed at $6,300 and NQ1! confirmed at $17,383 — cross-instrument confluence validated the bottom at a HIGHER price level.',
+    retestConfirmed:'SPY low $629 held 2.6% above the Feb 2025 ATH ($613), the nearest former ATH. ES low ~6,353 the same week.',
     timeToATH:'~2 weeks to near-ATH ($694 vs ATH $698)',twelveMonthReturn:null,followThroughScore:78,
-    keyLesson:'THE STEALTH BOTTOM. No capitulation, no extreme VIX, no extreme F&G. Only visible through cross-instrument structural analysis. SPY alone would have said "not oversold enough." ES and NQ retesting their levels PROVED institutional buying. Traditional sentiment score: ~2.3. The structural confluence was the ONLY signal that correctly identified the bottom.',
-    crossInstrument:{sp500:false,es:true,nq:true,qqq:false,iwm:false},
+    keyLesson:'THE STEALTH BOTTOM. No capitulation, no extreme VIX, no extreme F&G, so the fear-based score stayed low. What marked it was structure: SPY held just above the nearest former ATH (Feb 2025, $613) and ES held the same zone. A ceasefire catalyst then turned it into a fast recovery.',
+    crossInstrument:{sp500:true,es:true,nq:false,qqq:false,iwm:false},
     supertrendFlip:'Week of Apr 7, 2026',
   },
 };
