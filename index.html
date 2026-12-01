@@ -2158,7 +2158,7 @@
 
     <!-- SVG Chart -->
     <div class="panel">
-      <div class="panel-title">SPY Monthly — ATH Retest Levels (from your TradingView chart)</div>
+      <div class="panel-title">SPY Since 2014 — Former All-Time Highs Become Support</div>
       <div class="chart-scroll" id="svg-chart"></div>
     </div>
 
@@ -6916,59 +6916,79 @@ function renderCrossInstrumentMatrix(){
 
 // Decimal year for chart x positions
 const decYear=d=>{ const t=new Date(d+'T12:00:00Z'), y=t.getUTCFullYear(); return y+(t-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1)); };
+// SPY monthly closes Jan 2014 – Nov 2026 (TradingView AMEX:SPY, verified Dec 1 2026). Live daily data replaces 2025+.
+const SPY_MONTHLY_2014=[178.18,186.29,187.01,188.31,192.68,195.72,193.09,200.71,197.02,201.66,207.2,205.54,199.45,210.66,206.43,208.46,211.14,205.85,210.5,197.67,191.63,207.93,208.69,203.87,193.72,193.56,205.52,206.33,209.84,209.48,217.12,217.38,216.3,212.55,220.38,223.53,227.53,236.47,235.74,238.08,241.44,241.8,246.77,247.49,251.23,257.15,265.01,266.86,281.9,271.65,263.15,264.51,270.94,271.28,281.33,290.31,290.72,270.63,275.65,249.92,269.93,278.68,282.48,294.02,275.27,293,297.43,292.45,296.77,303.33,314.31,321.86,321.73,296.26,257.75,290.48,304.32,308.36,326.52,349.31,334.89,326.54,362.06,373.88,370.07,380.36,396.33,417.3,420.04,428.06,438.51,451.56,429.14,459.25,455.56,474.96,449.91,436.63,451.64,412,412.93,377.25,411.99,395.18,357.18,386.21,407.68,382.43,406.48,396.26,409.39,415.93,417.85,443.28,457.79,450.35,427.48,418.2,456.4,475.31,482.88,508.08,523.07,501.98,527.37,544.22,550.81,563.68,573.76,568.64,602.55,586.08,601.82,594.18,559.39,554.54,589.39,617.85,632.08,645.05,666.18,682.06,683.39,681.92,691.97,685.99,650.34,718.66,756.48,746.77,747.03,767.05,762.63,755.72,732.92];
+// Former ATHs and the lows that retested them (exact intraday prices, TradingView)
+const ATH_EVENTS=[
+  {d:'2020-02-19',p:339.08,kind:'ath',name:'Pre-COVID ATH'},
+  {d:'2020-03-23',p:218.26,kind:'low',name:'COVID'},
+  {d:'2022-01-04',p:479.98,kind:'ath',name:'Jan 2022 ATH'},
+  {d:'2022-10-13',p:348.11,kind:'low',name:'2022 bear'},
+  {d:'2024-07-16',p:565.16,kind:'ath',name:'Jul 2024 ATH',broke:true},
+  {d:'2024-08-05',p:510.27,kind:'low',name:'Yen'},
+  {d:'2025-02-19',p:613.23,kind:'ath',name:'Feb 2025 ATH'},
+  {d:'2025-04-07',p:481.80,kind:'low',name:'Tariff'},
+];
 function renderSvgChart(){
   const el=document.getElementById('svg-chart'); if(!el) return;
   const L=mktLevels(), live=pulseState.spyPrice||L.price||null;
-  // Verified monthly anchors (SPY) up to Dec 2024; everything after comes from live daily history when loaded
-  const anchors=[
-    {y:2014,p:178},{y:2015,p:205},{y:2016,p:201},{y:2017,p:226},{y:2018,p:282},{y:2019,p:250},
-    {y:2020.08,p:340,l:"ATH $340",ath:1},{y:2020.22,p:218,l:"COVID|$218",ev:1},{y:2020.6,p:340},{y:2021,p:375},
-    {y:2022.01,p:480,l:"ATH $480",ath:1},{y:2022.78,p:348,l:"Bear low|$348",ev:1},
-    {y:2023.5,p:450},{y:2024,p:476},{y:2024.54,p:565,l:"ATH $565",ath:1},
-    {y:2024.6,p:510,l:"Yen|$510",ev:1},{y:2024.93,p:607},
-  ];
-  let tail=[];
-  const H0=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy)?dailyHist.spy:null;
-  if(H0&&H0.d.length>100){
-    for(let i=0;i<H0.d.length;i+=5){ const x=decYear(H0.d[i]); if(x>2024.95&&H0.c[i]!=null) tail.push({y:x,p:H0.c[i]}); }
-  }else{
-    tail=[{y:2025.13,p:613},{y:2025.27,p:482},{y:2025.5,p:617},{y:2025.8,p:670},{y:2026.07,p:698},{y:2026.24,p:629},{y:2026.6,p:740},{y:2026.76,p:780}];
-  }
-  const pts=[...anchors,...tail];
-  // Event markers on top of the line (from live market structure where it exists)
-  const marks=[...anchors.filter(p=>p.l),{y:2025.13,p:613,l:"ATH $613",ath:1},{y:2025.26,p:482,l:"Tariff|$482",ev:1}];
-  if(L.formerAth&&L.formerAthDate) marks.push({y:decYear(L.formerAthDate),p:L.formerAth,l:"ATH "+fmt$(L.formerAth),ath:1});
-  if(L.priorLow&&L.priorLowDate) marks.push({y:decYear(L.priorLowDate),p:L.priorLow,l:"Iran|"+fmt$(L.priorLow),ev:1});
-  if(L.ath&&L.athDate) marks.push({y:decYear(L.athDate),p:L.ath,l:"ATH "+fmt$(L.ath),ath:1});
+  const C=getComputedStyle(document.documentElement);
+  // --- price series: monthly closes, then live daily closes (every 5th) from 2025 when loaded
+  const H0=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy&&dailyHist.spy.d.length>100)?dailyHist.spy:null;
+  const cut=H0?decYear(H0.d[0]):Infinity;
+  let pts=SPY_MONTHLY_2014.map((c,i)=>({x:2014+(i+1)/12-0.001,p:c})).filter(q=>q.x<cut);
+  if(H0) for(let i=0;i<H0.d.length;i+=5) if(H0.c[i]!=null) pts.push({x:decYear(H0.d[i]),p:H0.c[i]});
   const nowX=decYear(new Date().toISOString().slice(0,10));
-  if(live) pts.push({y:nowX,p:live}), marks.push({y:nowX,p:live,l:"NOW "+fmt$(live),cur:1});
-  const maxP=Math.max(...pts.map(p=>p.p));
-  const W=740,H=320,pL=50,pR=30,pT=40,pB=40,cW=W-pL-pR,cH=H-pT-pB,mnY=150,mxY=Math.ceil(maxP*1.08/100)*100,mnX=2014,mxX=nowX+0.35;
-  const sx=x=>pL+((x-mnX)/(mxX-mnX))*cW, sy=y=>pT+cH-((y-mnY)/(mxY-mnY))*cH;
-  const pathD=pts.map((p,i)=>`${i?'L':'M'}${sx(p.y).toFixed(1)},${sy(p.p).toFixed(1)}`).join(' ');
-  const fa=L.formerAth||698;
-  const athLines=[{p:340,l:"Pre-COVID ATH $340",c:"#22c55e"},{p:480,l:"Jan 2022 ATH $480",c:"#3b82f6"},{p:613,l:"Feb 2025 ATH $613",c:"#a855f7"},{p:fa,l:"Former ATH "+fmt$(fa)+" = support",c:"#f59e0b",d:1}];
-  const gy=[]; for(let y=200;y<mxY;y+=100) gy.push(y);
-  const gx=[]; for(let x=2014;x<=Math.floor(nowX);x+=2) gx.push(x);
-  const gridY=gy.map(y=>`<line x1="${pL}" y1="${sy(y)}" x2="${W-pR}" y2="${sy(y)}" stroke="rgba(255,255,255,0.04)"/><text x="${pL-6}" y="${sy(y)+4}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="end" font-family="JetBrains Mono">$${y}</text>`).join('');
-  const gridX=gx.map(x=>`<text x="${sx(x)}" y="${H-8}" fill="rgba(255,255,255,0.2)" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${x}</text>`).join('');
-  const athSvg=athLines.map(l=>`<line x1="${pL}" y1="${sy(l.p)}" x2="${W-pR}" y2="${sy(l.p)}" stroke="${l.c}" stroke-width="1" ${l.d?'stroke-dasharray="6,4"':''} opacity="0.4"/><text x="${pL+6}" y="${sy(l.p)-5}" fill="${l.c}" font-size="7.5" opacity="0.7" font-family="JetBrains Mono">${l.l}</text>`).join('');
-  const dots=marks.map(p=>{
-    const col=p.cur?'#22d3ee':p.ev?'#ef4444':'#f59e0b', r=p.cur?6:p.ev?5:4;
-    const dy=(p.ev||p.cur)?16:-10, lines=p.l.split('|');
-    return `<circle cx="${sx(p.y)}" cy="${sy(p.p)}" r="${r}" fill="${col}" style="filter:drop-shadow(0 0 6px ${col}80)"/><text x="${sx(p.y)}" y="${sy(p.p)+dy}" fill="${col}" font-size="8" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">${lines.map((ln,i)=>`<tspan x="${sx(p.y)}" dy="${i?10:0}">${ln}</tspan>`).join('')}</text>`;
-  }).join('');
-  const zone=`<rect x="${pL}" y="${sy(fa*1.03)}" width="${cW}" height="${sy(fa*0.97)-sy(fa*1.03)}" fill="#f59e0b" opacity="0.05" stroke="#f59e0b" stroke-width="1" stroke-dasharray="8,4" stroke-opacity="0.3"/>`;
-  const lastX=pts[pts.length-1].y;
-  el.innerHTML=`
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      ${gridY}${gridX}${athSvg}${zone}
-      <defs><linearGradient id="pF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.15"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
-      <path d="${pathD} L${sx(lastX)},${sy(mnY)} L${sx(2014)},${sy(mnY)} Z" fill="url(#pF)"/>
-      <path d="${pathD}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(34,211,238,0.4))"/>
-      ${dots}
-    </svg>
-    <div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:4px">${H0?'Since 2025: live SPY daily closes (weekly samples).':'Since 2025: reference points — live history not loaded yet.'} Shaded band = former ATH ±3%.</div>`;
+  if(live) pts.push({x:nowX,p:live});
+  // --- events: fixed history + live structure (former ATH, its retest low, current ATH, low since ATH)
+  const ev=ATH_EVENTS.map(e=>({...e,x:decYear(e.d)}));
+  if(L.formerAth&&L.formerAthDate) ev.push({x:decYear(L.formerAthDate),p:L.formerAth,kind:'ath',name:fmtMonth(L.formerAthDate)+' ATH',support:true});
+  if(L.priorLow&&L.priorLowDate) ev.push({x:decYear(L.priorLowDate),p:L.priorLow,kind:'low',name:/^2026-0[34]/.test(L.priorLowDate)?'Iran':fmtMonth(L.priorLowDate)});
+  if(L.ath&&L.athDate) ev.push({x:decYear(L.athDate),p:L.ath,kind:'ath',name:'Current ATH',current:true});
+  if(L.lowSinceAth&&L.lowSinceAthDate&&L.lowSinceAth<L.ath*0.97) ev.push({x:decYear(L.lowSinceAthDate),p:L.lowSinceAth,kind:'low',name:'Low '+fmtDay(L.lowSinceAthDate),recent:true});
+  // A low 'held' a former ATH if it stopped within -3%…+5% of an earlier ATH
+  ev.forEach(e=>{ if(e.kind==='low') e.retest=ev.some(a=>a.kind==='ath'&&a.x<e.x&&e.p>=a.p*0.97&&e.p<=a.p*1.05); });
+  // --- geometry (log scale so 2014 and 2026 moves read the same)
+  const W=900,H=420,pL=46,pR=150,pT=18,pB=30,cW=W-pL-pR,cH=H-pT-pB;
+  const mnX=2014,mxX=nowX+0.08, mnY=160, mxY=Math.max(...pts.map(q=>q.p),L.ath||0)*1.06;
+  const sx=x=>pL+(x-mnX)/(mxX-mnX)*cW, ly=Math.log, sy=y=>pT+cH-(ly(y)-ly(mnY))/(ly(mxY)-ly(mnY))*cH;
+  const f=v=>v.toFixed(1);
+  const line=pts.map((q,i)=>`${i?'L':'M'}${f(sx(q.x))},${f(sy(q.p))}`).join('');
+  const area=`${line}L${f(sx(pts[pts.length-1].x))},${f(pT+cH)}L${f(sx(pts[0].x))},${f(pT+cH)}Z`;
+  // grid
+  const gy=[200,300,400,500,600,700,800].filter(v=>v<mxY);
+  const grid=gy.map(v=>`<line x1="${pL}" x2="${pL+cW}" y1="${f(sy(v))}" y2="${f(sy(v))}" stroke="currentColor" stroke-opacity="0.07"/><text x="${pL-6}" y="${f(sy(v)+3)}" text-anchor="end" class="ax">$${v}</text>`).join('')
+    +Array.from({length:Math.floor(nowX)-2013},(_,k)=>2014+k).filter(y=>y%2===0).map(y=>`<text x="${f(sx(y))}" y="${H-10}" text-anchor="middle" class="ax">${y}</text>`).join('');
+  // level lines: from the ATH's date to the right edge, labels in the right gutter (spread so they never overlap)
+  const lv=ev.filter(e=>e.kind==='ath').map(e=>({...e,col:e.current?'#f59e0b':e.support?'#22c55e':e.broke?'#64748b':'#a78bfa'}));
+  if(live) lv.push({x:nowX,p:live,name:'SPY now',col:'#22d3ee',now:true});
+  ev.filter(e=>e.recent).forEach(e=>lv.push({x:e.x,p:e.p,name:e.name+(e.retest?' · held ✓':''),col:'#f87171',now:true,low:true}));
+  const lab=[...lv].sort((a,b)=>sy(a.p)-sy(b.p)); let last=-99;
+  lab.forEach(l=>{ l.ly=Math.max(sy(l.p),last+24); last=l.ly; });
+  const levels=lv.filter(l=>!l.now).map(l=>`<line x1="${f(sx(l.x))}" x2="${pL+cW}" y1="${f(sy(l.p))}" y2="${f(sy(l.p))}" stroke="${l.col}" stroke-width="${l.support?1.6:1}" stroke-dasharray="${l.support?'':'5 4'}" opacity="${l.broke?0.5:0.8}"/>`).join('');
+  const band=L.formerAth?`<rect x="${f(sx(decYear(L.formerAthDate||'2026-01-27')))}" width="${f(pL+cW-sx(decYear(L.formerAthDate||'2026-01-27')))}" y="${f(sy(L.formerAth*1.03))}" height="${f(sy(L.formerAth*0.97)-sy(L.formerAth*1.03))}" fill="#22c55e" opacity="0.08"/>`:'';
+  const gutter=lab.map(l=>`<line x1="${pL+cW}" x2="${pL+cW+8}" y1="${f(sy(l.p))}" y2="${f(l.ly)}" stroke="${l.col}" opacity="0.6"/>
+    <text x="${pL+cW+12}" y="${f(l.ly-1)}" class="gl" fill="${l.col}">${fmt$(l.p)}</text><text x="${pL+cW+12}" y="${f(l.ly+10)}" class="gs">${l.now&&!l.low?'SPY now':l.name}${l.broke?' · broke':''}${l.support?' · support':''}</text>`).join('');
+  // markers: lows get a label below; ATHs a dot only (named in the gutter)
+  const marks=ev.map(e=>{ const cx=f(sx(e.x)), cy=f(sy(e.p));
+    if(e.kind==='ath') return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${e.current?'#f59e0b':'#a78bfa'}" stroke="var(--surface,#0b0f14)" stroke-width="1.5"/>`;
+    if(e.recent) return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#ef4444" stroke="var(--surface,#0b0f14)" stroke-width="1.5"/>`;
+    const edge=false, tx=cx, ta='middle', ty=sy(e.p)+17;
+    return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#ef4444" stroke="var(--surface,#0b0f14)" stroke-width="1.5"/>
+      <text x="${tx}" y="${f(ty)}" text-anchor="${ta}" class="ml">${e.name}</text><text x="${tx}" y="${f(ty+12)}" text-anchor="${ta}" class="mv">${fmt$(e.p)}${e.retest?' ✓':''}</text>`; }).join('');
+  const nowDot=live?`<circle cx="${f(sx(nowX))}" cy="${f(sy(live))}" r="5" fill="#22d3ee" stroke="var(--surface,#0b0f14)" stroke-width="2"/>`:'';
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;color:rgba(255,255,255,0.9)" role="img" aria-label="SPY price since 2014 with former all-time highs">
+    <style>.ax{font:10px var(--mono,monospace);fill:rgba(255,255,255,0.4)}.gl{font:700 11px var(--mono,monospace)}.gs{font:9px var(--sans,sans-serif);fill:rgba(255,255,255,0.5)}.ml{font:600 10px var(--sans,sans-serif);fill:#fca5a5}.mv{font:10px var(--mono,monospace);fill:rgba(255,255,255,0.6)}</style>
+    <defs><linearGradient id="pF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.14"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${band}<path d="${area}" fill="url(#pF)"/>${levels}
+    <path d="${line}" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linejoin="round"/>
+    ${marks}${nowDot}${gutter}
+  </svg>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:10px;color:rgba(255,255,255,0.5);margin-top:6px">
+    <span><span style="color:#a78bfa">●╌</span> former ATH</span><span><span style="color:#22c55e">━</span> current support (former ATH ±3% shaded)</span>
+    <span><span style="color:#64748b">╌</span> ATH that broke as support</span><span><span style="color:#ef4444">●</span> intraday low of a pullback (✓ = held a former ATH)</span>
+    <span style="margin-left:auto">Log scale · line = monthly closes${H0?', live daily since '+fmtMonth(H0.d[0]):''}</span>
+  </div>`;
 }
 renderSvgChart();
 
