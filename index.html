@@ -2840,7 +2840,7 @@ const signals = [
   {id:'stockTwits', cluster:'A', name:'StockTwits Bear %', type:'auto', threshold:'Bear ≥ 55%', score:()=>{ const b=pulseState.stwSpy?.bear; return b>=65?1:b>=55?0.75:b>=45?0.25:0; }, reading:()=>pulseState.stwSpy?pulseState.stwSpy.bear+'%':null, color:()=>{ const b=pulseState.stwSpy?.bear; return b>=60?'#ef4444':b>=45?'#f97316':'#22c55e'; }, interpret:()=>{ const b=pulseState.stwSpy?.bear; return b>=60?'Retail heavily bearish — crowded short, fuel for squeeze':b>=45?'Bearish lean — fear building':'Neutral or bullish retail sentiment'; }},
   {id:'polyRecession', cluster:'A', name:'Polymarket Recession Odds', type:'auto', threshold:'≥ 50%', score:()=>{ const v=pulseState.polyRecession?.pct; return v!=null&&v>=65?1:v!=null&&v>=50?0.75:v!=null&&v>=35?0.25:0; }, reading:()=>pulseState.polyRecession?pulseState.polyRecession.pct+'%':null, color:()=>{ const v=pulseState.polyRecession?.pct; return v==null?'#94a3b8':v>=50?'#ef4444':v>=35?'#f97316':'#22c55e'; }, interpret:()=>{ const v=pulseState.polyRecession?.pct; return v==null?'No market data':v>=65?'Crowd pricing recession as base case — peak macro fear, contrarian zone':v>=50?'Recession odds elevated — real-money fear in prediction markets':v>=35?'Moderate recession pricing — fear building':'Low recession odds — no macro panic priced'; }},
   // ===== CLUSTER B — Vol Structure (weight 0.30) =====
-  {id:'vixTermStructure', cluster:'B', name:'VIX/VIX3M Ratio ★', type:'auto', threshold:'> 1.0 (backwardation)', score:()=>{ const r=pulseState.vixRatio; return r!==null&&r>1.05?1:r!==null&&r>1.0?0.75:r!==null&&r>0.95?0.5:0; }, reading:()=>pulseState.vixRatio!==null?pulseState.vixRatio.toFixed(3):null, color:()=>{ const r=pulseState.vixRatio; return r>1.0?'#ef4444':r>0.92?'#f97316':'#22c55e'; }, interpret:()=>{ const r=pulseState.vixRatio; return r>1.0?'⚡ BACKWARDATION — strongest contrarian buy signal. Only 4 times since 2005 (GFC, 2011, Vol, COVID). All preceded massive rallies.':r>0.92?'Flattening — approaching signal. Near-term fear rising faster than long-term.':'Contango — normal. No term structure signal.'; }},
+  {id:'vixTermStructure', cluster:'B', name:'VIX/VIX3M Ratio ★', type:'auto', threshold:'> 1.0 (backwardation)', score:()=>{ const r=pulseState.vixRatio; return r!==null&&r>1.05?1:r!==null&&r>1.0?0.75:r!==null&&r>0.95?0.5:0; }, reading:()=>pulseState.vixRatio!==null?pulseState.vixRatio.toFixed(3):null, color:()=>{ const r=pulseState.vixRatio; return r>1.0?'#ef4444':r>0.92?'#f97316':'#22c55e'; }, interpret:()=>{ const r=pulseState.vixRatio; return r>1.0?'⚡ BACKWARDATION — strongest contrarian buy signal. Uncommon; it clusters at panic lows (2015, 2018, 2020, 2024, 2025), most of which preceded strong rallies.':r>0.92?'Flattening — approaching signal. Near-term fear rising faster than long-term.':'Contango — normal. No term structure signal.'; }},
   {id:'vix', cluster:'B', name:'VIX', type:'auto', threshold:'≥ 35', score:()=>{ const v=pulseState.vix; return v!==null&&v>=45?1:v!==null&&v>=35?0.75:v!==null&&v>=28?0.25:0; }, reading:()=>pulseState.vix, color:()=>pulseState.vix>=45?'#ef4444':pulseState.vix>=35?'#f97316':pulseState.vix>=25?'#f59e0b':'#22c55e', interpret:()=>pulseState.vix>=45?'PANIC — capitulation level VIX':pulseState.vix>=35?'HIGH FEAR — approaching capitulation':pulseState.vix>=25?'Elevated but not extreme':'Low vol — complacent market'},
   {id:'skew', cluster:'B', name:'SKEW Index', type:'auto', threshold:'< 120 (fear exhausting)', score:()=>{ const s=pulseState.skew; return s!==null&&s<115?0.75:s!==null&&s<120?0.5:0; }, reading:()=>pulseState.skew!==null?pulseState.skew.toFixed(0):null, color:()=>{ const s=pulseState.skew; return s<120?'#22c55e':s>145?'#ef4444':'#94a3b8'; }, interpret:()=>{ const s=pulseState.skew; return s<120?'Low SKEW = market NOT pricing further tail risk. Fear exhausting — contrarian bullish.':s>145?'High SKEW — significant tail risk priced. Market expects more downside.':'Normal tail risk pricing.'; }},
   // ===== CLUSTER C — Flow / Positioning (weight 0.21) =====
@@ -5845,13 +5845,13 @@ function renderFredPanel(){
   const momArrow=p.m2Momentum===null?'':p.m2Momentum>1?'↑ Accelerating':p.m2Momentum<-1?'↓ Decelerating':'→ Stable';
   const momCol=p.m2Momentum===null?'#94a3b8':p.m2Momentum>1?'#22c55e':p.m2Momentum<-1?'#ef4444':'#f59e0b';
   const history=[
-    {date:'Mar 2009',event:'GFC Bottom',m2:'+3%→QE surge',col:'#22c55e',mult:'1.25×',signal:'BUY',outcome:'V-shape — QE1 ignition'},
-    {date:'Oct 2011',event:'EU Debt Crisis',m2:'+6–7%',col:'#22c55e',mult:'1.25×',signal:'BUY',outcome:'Fast recovery — Op. Twist'},
+    {date:'Mar 2009',event:'GFC Bottom',m2:'+9–10%',col:'#22c55e',mult:'1.25×',signal:'BUY',outcome:'V-shape — QE1 ignition'},
+    {date:'Oct 2011',event:'EU Debt Crisis',m2:'+9–10%',col:'#22c55e',mult:'1.25×',signal:'BUY',outcome:'Fast recovery — Op. Twist'},
     {date:'Feb 2016',event:'China Scare',m2:'+5–6%',col:'#86efac',mult:'1.0×',signal:'BUY',outcome:'V-shape by May 2016'},
-    {date:'Dec 2018',event:'Fed Overtighten',m2:'+4%',col:'#86efac',mult:'1.0×',signal:'BUY',outcome:'Fast — Powell pivot Jan 2019'},
-    {date:'Mar 2020',event:'COVID Crash',m2:'+25% (QE∞)',col:'#22c55e',mult:'1.25×',signal:'STRONG BUY',outcome:'Fastest bear recovery ever'},
-    {date:'Jun–Oct 2022',event:'Rate Hike Bear',m2:'−3.3% YoY',col:'#ef4444',mult:'0.55×',signal:'WAIT',outcome:'Multiple false bottoms — trapped'},
-    {date:'Apr 2025',event:'Tariff Dip',m2:'+3–4%',col:'#86efac',mult:'0.80×',signal:'BUY',outcome:'V-shape weeks — narrative shock'},
+    {date:'Dec 2018',event:'Fed Overtighten',m2:'+4%',col:'#86efac',mult:'0.8–1.0×',signal:'BUY',outcome:'Fast — Powell pivot Jan 2019'},
+    {date:'Mar 2020',event:'COVID Crash',m2:'+10%→+25% (QE∞)',col:'#22c55e',mult:'1.25×',signal:'STRONG BUY',outcome:'Fastest bear recovery ever'},
+    {date:'Jun–Oct 2022',event:'Rate Hike Bear',m2:'+6%→+1% (sinking; negative from Dec)',col:'#f59e0b',mult:'0.80–1.0×',signal:'WAIT',outcome:'Multiple false bottoms — trapped'},
+    {date:'Apr 2025',event:'Tariff Dip',m2:'+4–5%',col:'#86efac',mult:'1.0×',signal:'BUY',outcome:'V-shape weeks — narrative shock'},
   ];
   const histRows=history.map(h=>`<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
     <td style="padding:5px 8px;color:rgba(255,255,255,0.3);font-size:9px;white-space:nowrap">${h.date}</td>
@@ -5913,7 +5913,7 @@ function renderFredPanel(){
         </tr></thead>
         <tbody>${histRows}</tbody>
       </table></div>
-      <div style="margin-top:10px;font-size:9px;color:rgba(255,255,255,0.2);line-height:1.5">⚡ M2 multiplier scales the raw contrarian fear score. Extreme fear + contracting M2 (2022) = false bottoms. Same fear + accelerating M2 (2020) = best buy of a generation.</div>
+      <div style="margin-top:10px;font-size:9px;color:rgba(255,255,255,0.2);line-height:1.5">⚡ M2 multiplier scales the raw contrarian fear score. Extreme fear + collapsing M2 growth (2022) = false bottoms. Same fear + accelerating M2 (2020) = best buy of a generation.</div>
     </div>`;
 }
 
@@ -6217,7 +6217,7 @@ function updateShortTermSignals() {
     // VIX Term Structure — THE #1 bottom-timing signal
     if(p.vixRatio !== null && p.vixRatio !== undefined) {
       if(p.vixRatio > 1.0) {
-        vixSignals.push({icon:'🔥',label:'VIX BACKWARDATION — Ratio '+p.vixRatio.toFixed(3),desc:'VIX > VIX3M. This has only happened 4 times since 2005 (GFC, 2011, Volmageddon, COVID). When VIX/VIX3M peaks above 1.0 and starts declining, that\'s THE buy signal. Academic research: backwardation → positive subsequent S&P returns.',color:'#ef4444',active:true});
+        vixSignals.push({icon:'🔥',label:'VIX BACKWARDATION — Ratio '+p.vixRatio.toFixed(3),desc:'VIX > VIX3M. Backwardation is uncommon and clusters at panic lows (Aug 2015, Feb 2018, Dec 2018, Mar 2020, Aug 2024, Apr 2025). When VIX/VIX3M peaks above 1.0 and starts declining, that\'s THE buy signal. Academic research: backwardation → positive subsequent S&P returns.',color:'#ef4444',active:true});
         activeSignals.push({name:'VIX Backwardation', detail:'Ratio '+p.vixRatio.toFixed(3), strength:'strong'});
       } else if(p.vixRatio > 0.92) {
         vixSignals.push({icon:'🟠',label:'VIX Term Structure Flattening — '+p.vixRatio.toFixed(3),desc:'Approaching backwardation (>1.0). Near-term fear rising faster than long-term. Watch for the crossover — historically precedes bottoms by 1-5 days.',color:'#f97316',active:true});
@@ -10643,7 +10643,8 @@ const SS_SCENARIOS = [
   { id:'sim-cnnfg',     label:'CNN F&G',     key:'cnnFG',         min:0,     max:100,  step:1,   fmt:v=>Math.round(v), getCur:()=>pulseState.cnnFG },
   { id:'sim-cryptofg',  label:'Crypto F&G',  key:'cryptoFG',      min:0,     max:100,  step:1,   fmt:v=>Math.round(v), getCur:()=>pulseState.cryptoFG },
   { id:'sim-vixratio',  label:'VIX/VIX3M',   key:'vixRatio',      min:0.7,   max:1.3,  step:0.01,fmt:v=>v.toFixed(3),  getCur:()=>pulseState.vixRatio },
-  { id:'sim-spy',       label:'SPY Price',   key:'spyPrice',      min:400,   max:750,  step:1,   fmt:v=>'$'+Math.round(v), getCur:()=>pulseState.spyPrice },
+  // SPY range follows the live ATH: 50% below it up to 5% above it
+  { id:'sim-spy',       label:'SPY Price',   key:'spyPrice',      get min(){ return Math.round((spyATH()||pulseState.spyPrice||700)*0.5); }, get max(){ return Math.round((spyATH()||pulseState.spyPrice||700)*1.05); }, step:1,   fmt:v=>'$'+Math.round(v)+(spyATH()?' ('+((v/spyATH()-1)*100).toFixed(1)+'%)':''), getCur:()=>pulseState.spyPrice },
   { id:'sim-rsi',       label:'SPY RSI',     key:'rsiSPY',        min:10,    max:90,   step:1,   fmt:v=>Math.round(v), getCur:()=>pulseState.rsiSPY },
   { id:'sim-hyspread',  label:'HY Spread',   key:'hySpreads',     min:200,   max:1200, step:10,  fmt:v=>Math.round(v)+'bp', getCur:()=>pulseState.hySpreads },
   { id:'sim-nfci',      label:'NFCI',        key:'nfci',          min:-1,    max:1,    step:0.01,fmt:v=>v.toFixed(2),  getCur:()=>pulseState.nfci },
@@ -10653,12 +10654,13 @@ const SS_SCENARIOS = [
   { id:'sim-skew',      label:'SKEW',        key:'skew',          min:100,   max:170,  step:1,   fmt:v=>Math.round(v), getCur:()=>pulseState.skew },
 ];
 
-// Preset historical bottoms — snap sliders to these values
+// Preset historical bottoms — snap sliders to these values. SPY is given as the drawdown from the ATH
+// at that time (ddPct) and applied to today's ATH, so the scenario stays meaningful at any price level.
 const SS_PRESETS = {
-  COVID:       { vix:80, cnnFG:3,  cryptoFG:11, vixRatio:1.15, spyPrice:480, rsiSPY:22, hySpreads:1100, nfci:0.7,  naaimExposure:12, aaiiBear:60, putCallRatio:1.45, skew:108 },
-  Tariff:      { vix:60, cnnFG:3,  cryptoFG:10, vixRatio:1.08, spyPrice:482, rsiSPY:25, hySpreads:650,  nfci:0.35, naaimExposure:18, aaiiBear:62, putCallRatio:1.40, skew:112 },
-  Iran:        { vix:31, cnnFG:15, cryptoFG:11, vixRatio:0.95, spyPrice:656, rsiSPY:38, hySpreads:420,  nfci:-0.1, naaimExposure:55, aaiiBear:45, putCallRatio:1.10, skew:128 },
-  FlashCrash:  { vix:46, cnnFG:10, cryptoFG:18, vixRatio:1.03, spyPrice:585, rsiSPY:30, hySpreads:500,  nfci:0.15, naaimExposure:30, aaiiBear:52, putCallRatio:1.25, skew:118 },
+  COVID:       { vix:80, cnnFG:3,  cryptoFG:11, vixRatio:1.15, ddPct:34, rsiSPY:22, hySpreads:1100, nfci:0.7,  naaimExposure:12, aaiiBear:60, putCallRatio:1.45, skew:108 },
+  Tariff:      { vix:60, cnnFG:3,  cryptoFG:10, vixRatio:1.08, ddPct:21, rsiSPY:25, hySpreads:450,  nfci:0.35, naaimExposure:18, aaiiBear:62, putCallRatio:1.40, skew:112 },
+  Iran:        { vix:31, cnnFG:20, cryptoFG:11, vixRatio:0.95, ddPct:10, rsiSPY:38, hySpreads:420,  nfci:-0.1, naaimExposure:55, aaiiBear:45, putCallRatio:1.10, skew:128 },
+  FlashCrash:  { vix:46, cnnFG:10, cryptoFG:18, vixRatio:1.03, ddPct:16, rsiSPY:30, hySpreads:500,  nfci:0.15, naaimExposure:30, aaiiBear:52, putCallRatio:1.25, skew:118 },
 };
 
 function calcSimulatedScore(overrides){
@@ -10842,11 +10844,13 @@ function _ssReset(){
 function _ssApplyPreset(presetKey){
   const preset = SS_PRESETS[presetKey];
   if(!preset) return;
+  const ath=spyATH()||pulseState.spyPrice;
+  const vals={...preset}; if(preset.ddPct!=null&&ath) vals.spyPrice=Math.round(ath*(1-preset.ddPct/100));
   SS_SCENARIOS.forEach(s => {
     const el = document.getElementById(s.id);
     if(!el) return;
-    if(preset[s.key] != null){
-      el.value = Math.max(s.min, Math.min(s.max, preset[s.key]));
+    if(vals[s.key] != null){
+      el.value = Math.max(s.min, Math.min(s.max, vals[s.key]));
     }
   });
   _ssUpdate();
@@ -11003,7 +11007,8 @@ function renderScenarioSimulator(){
 function detectRegime(){
   const score=pulseState.score||0;
   const drawdown=pulseState.spyPctFromATH||0;
-  const vix=pulseState.vix||15;
+  const vix=pulseState.vix;
+  if(vix==null) return null;   // no regime call without a live VIX
   const spyPrice=pulseState.spyPrice||0;
   const distFromATH=spyPrice>0?spyPctFromATHFor(spyPrice):drawdown;
   const velocity=(typeof calcScoreVelocity==='function')
@@ -11059,6 +11064,7 @@ function renderRegimeBanner(){
   if(!hasData){ el.style.display='none'; return; }
 
   const r=detectRegime();
+  if(!r){ el.style.display='none'; return; }
   const KEY='btf-prev-regime';
   let prevRegime=null;
   try{ prevRegime=localStorage.getItem(KEY); }catch(e){}
@@ -12254,7 +12260,7 @@ fetchAllData();
       <tr><td><strong>Fundamental Bear</strong></td><td>Months to years</td><td>Very small initial, very patient</td></tr>
       <tr><td><strong>Credit Contagion</strong></td><td>Months — needs intervention</td><td><strong>WAIT</strong> for Fed/govt action first</td></tr>
     </table>
-    <p><strong>2022 lesson:</strong> A Fundamental Bear produced multiple false bottoms — Fed still tightening, M2 contracting. Every spike in fear resolved lower. Knowing the bottom type saves you from averaging into an extended decline.</p>
+    <p><strong>2022 lesson:</strong> A Fundamental Bear produced multiple false bottoms — Fed still tightening, M2 growth collapsing toward zero (it turned negative in Dec 2022). Every spike in fear resolved lower. Knowing the bottom type saves you from averaging into an extended decline.</p>
 
     <h2 id="g-sizer">10 — Position Sizer</h2>
     <p>Calculates exactly how many shares or contracts to buy based on your risk tolerance. Removes emotion from sizing.</p>
@@ -12287,7 +12293,7 @@ fetchAllData();
     <h2 id="g-mistakes">Common Mistakes to Avoid</h2>
     <ul>
       <li><strong>Acting on fear (Cluster A) without vol confirmation (Cluster B).</strong> Fear can persist for months without a vol peak.</li>
-      <li><strong>Ignoring M2 when it's negative.</strong> 2022 had extreme fear readings every few weeks. Each bounce failed. The ×0.55 multiplier exists for this.</li>
+      <li><strong>Ignoring M2 when it's weak.</strong> 2022 had extreme fear readings every few weeks while M2 growth sank toward zero. Each bounce failed. The ×0.80 and ×0.55 multipliers exist for this.</li>
       <li><strong>Going all-in at CONFIRMING.</strong> Follow the scale-in schedule.</li>
       <li><strong>Skipping the stop-loss.</strong> Without a stop, a buy-the-dip trade can become a catastrophic loss.</li>
       <li><strong>Using this for individual stocks.</strong> This is calibrated for SPY and QQQ only.</li>
