@@ -6884,7 +6884,7 @@ function renderSvgChart(){
   }
   const pts=[...anchors,...tail];
   // Event markers on top of the line (from live market structure where it exists)
-  const marks=[{y:2025.13,p:613,l:"ATH $613",ath:1},{y:2025.26,p:482,l:"Tariff|$482",ev:1}];
+  const marks=[...anchors.filter(p=>p.l),{y:2025.13,p:613,l:"ATH $613",ath:1},{y:2025.26,p:482,l:"Tariff|$482",ev:1}];
   if(L.formerAth&&L.formerAthDate) marks.push({y:decYear(L.formerAthDate),p:L.formerAth,l:"ATH "+fmt$(L.formerAth),ath:1});
   if(L.priorLow&&L.priorLowDate) marks.push({y:decYear(L.priorLowDate),p:L.priorLow,l:"Iran|"+fmt$(L.priorLow),ev:1});
   if(L.ath&&L.athDate) marks.push({y:decYear(L.athDate),p:L.ath,l:"ATH "+fmt$(L.ath),ath:1});
@@ -6939,9 +6939,9 @@ const evidence=[
   {period:"Pre-COVID ATH",ath:340,target:"~$340",actual:"$348 (Oct 2022 low)",held:true,note:"2022 bear bottomed within 2.4% of pre-COVID ATH — textbook retest"},
   {period:"Jan 2022 ATH",ath:480,target:"~$480",actual:"$482 (Apr 2025 low)",held:true,note:"Tariff crash bottomed within 0.4% of 2022 ATH — near-perfect"},
   {period:"Mid-2024 ATH",ath:565,target:"~$565",actual:"$482 (Apr 2025 low)",held:false,note:"The tariff crash fell straight through it — support came at the next former ATH ($480) instead"},
-  {period:"${FAL} ATH",ath:FA,target:fmt$(FA),actual:`$${ri.low.toFixed(2)} low (${ri.lowLabel}), ${pct>=0?'+':''}${pct.toFixed(1)}%`,held:janHeld?'holding':false,
+  {period:`${FAL} ATH`,ath:FA,target:fmt$(FA),actual:`$${ri.low.toFixed(2)} low (${ri.lowLabel}), ${pct>=0?'+':''}${pct.toFixed(1)}%`,held:janHeld?'holding':false,
    note:janHeld?'The current pullback found support at the former ATH — the pattern repeating. A close more than 3% below '+fmt$(FA)+' would break it.':'Price broke more than 3% below the former ATH — next former-ATH support is lower.'},
-  {period:`Current ATH (${ri.athLabel})`,ath:+ri.ath.toFixed(2),target:fmt$(FA),actual:"Next major pullback",held:null,note:"Next support = the ${FAL} ATH (former breakout zone), then the 200-DMA"},
+  {period:`Current ATH (${ri.athLabel})`,ath:+ri.ath.toFixed(2),target:fmt$(FA),actual:"Next major pullback",held:null,note:`Next support = the ${FAL} ATH (former breakout zone), then the 200-DMA`},
 ];
 el.innerHTML=evidence.map(r=>{
   const heldCol=r.held===true||r.held==='holding'?'#22c55e':r.held===false?'#ef4444':'#f59e0b';
@@ -6965,11 +6965,11 @@ el.innerHTML=evidence.map(r=>{
 }).join('');
 // "Next / current retest" card at the top of the tab
 const testing=ri.low<=FA*1.05, set=(id,fn)=>{ const e=document.getElementById(id); if(e) fn(e); };
-set('retest-now-period',e=>e.textContent=testing?'Now: Testing the ${FAL} ATH':'Next Projected');
+set('retest-now-period',e=>e.textContent=testing?`Now: Testing the ${FAL} ATH`:'Next Projected');
 set('retest-now-prices',e=>e.innerHTML=testing
-  ?`Fell from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH) toward <strong style="color:var(--amber)">$698</strong>`
-  :`If it falls from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH), target <strong style="color:var(--amber)">~$698</strong>`);
-set('retest-now-result',e=>{ e.textContent=!testing?'${FAL} ATH = next support':janHeld?'${FAL} ATH = support (holding)':'${FAL} ATH broken'; e.style.color=!testing?'var(--amber)':janHeld?'var(--green)':'var(--red)'; });
+  ?`Fell from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH) toward <strong style="color:var(--amber)">${fmt$(FA)}</strong>`
+  :`If it falls from <strong style="color:var(--red)">$${ri.ath.toFixed(2)}</strong> (${ri.athLabel} ATH), target <strong style="color:var(--amber)">~${fmt$(FA)}</strong>`);
+set('retest-now-result',e=>{ e.textContent=!testing?`${FAL} ATH = next support`:janHeld?`${FAL} ATH = support (holding)`:`${FAL} ATH broken`; e.style.color=!testing?'var(--amber)':janHeld?'var(--green)':'var(--red)'; });
 set('retest-now-acc',e=>e.textContent=testing?`Low $${ri.low.toFixed(2)} on ${ri.lowLabel} — ${Math.abs(pct).toFixed(1)}% ${pct<0?'below':'above'} it`:'EMA ribbon + structure converge');
 }
 renderEvidenceTable();
