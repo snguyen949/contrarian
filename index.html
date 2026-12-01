@@ -6932,7 +6932,6 @@ const ATH_EVENTS=[
 function renderSvgChart(){
   const el=document.getElementById('svg-chart'); if(!el) return;
   const L=mktLevels(), live=pulseState.spyPrice||L.price||null;
-  const C=getComputedStyle(document.documentElement);
   // --- price series: monthly closes, then live daily closes (every 5th) from 2025 when loaded
   const H0=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy&&dailyHist.spy.d.length>100)?dailyHist.spy:null;
   const cut=H0?decYear(H0.d[0]):Infinity;
@@ -11892,6 +11891,31 @@ fetchAllData();
   let saved='5min';
   try{ const v=localStorage.getItem('arMode'); if(v==='off'||v==='5min'||v==='15min'||v==='30min') saved=v; }catch(e){}
   setAutoRefreshMode(saved);
+})();
+
+// ===== AUTO-UPDATE NOTICE (local server) =====
+// The server pulls new versions from GitHub by itself; when the page file changes, offer a reload.
+(function(){
+  if(!LOCAL_MODE||(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) return;
+  let base=null, shown=false;
+  async function poll(){
+    try{
+      const h=await (await fetch('/api/health',{cache:'no-store'})).json();
+      if(base==null){ base=h.pageMtime; return; }
+      if(!shown&&h.pageMtime&&h.pageMtime!==base){
+        shown=true;
+        const u=h.update&&h.update.state==='updated'?h.update:null;
+        const d=document.createElement('div');
+        d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0f172a;border:1px solid rgba(34,211,238,0.4);color:#e2e8f0;padding:10px 14px;border-radius:10px;font:12px var(--sans,sans-serif);display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,0.5);max-width:calc(100% - 32px)';
+        const msg=document.createElement('span'); msg.textContent='Dashboard updated'+(u&&u.subject?': '+u.subject:'')+'.';
+        const btn=document.createElement('button'); btn.textContent='Reload';
+        btn.style.cssText='padding:5px 12px;border-radius:6px;border:1px solid #22d3ee;background:rgba(34,211,238,0.15);color:#22d3ee;font-weight:700;cursor:pointer';
+        btn.onclick=()=>location.reload();
+        d.append(msg,btn); document.body.appendChild(d);
+      }
+    }catch(e){}
+  }
+  poll(); setInterval(poll,120000);
 })();
 </script>
 

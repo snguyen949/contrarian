@@ -99,15 +99,28 @@ Because the PC stays on 24/7, stop it from sleeping (plugged in):
 powercfg /change standby-timeout-ac 0
 ```
 
-## Updating
+## Updating (automatic)
+
+The server updates itself. Every 15 minutes it checks GitHub, downloads any new version of the
+dashboard and:
+
+- **page changes** — open browser tabs show a *Dashboard updated — Reload* banner; the server engine
+  picks the new page up by itself.
+- **server changes** — the server restarts itself (a few seconds).
+
+It never touches `.env` or `data\` (they are not on GitHub), and it skips the update — with a note in
+`data\server.log` — if a file in the folder was edited on this PC. Settings in `.env`:
+`AUTO_UPDATE=off` turns it off, `AUTO_UPDATE_MINUTES=60` checks less often.
+
+This needs the folder to be a git checkout (`git clone`, step 2). To update by hand instead:
 
 ```powershell
 cd $HOME\contrarian
 git pull
 ```
 
-Page changes show up on the next browser refresh. If the update changed files in `server\`,
-restart the background server from an Administrator PowerShell:
+If you ever update `server\server.js` by hand (the launcher itself), restart once from an
+Administrator PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
@@ -121,6 +134,7 @@ powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
 | No green **● Local** badge | You opened the file directly or the GitHub page. Use http://localhost:8787. |
 | A data source shows FAIL in `--check` | Run it again later; if it keeps failing, that site is blocking automated requests. |
 | `node` is not recognized | Open a new PowerShell window after installing Node, or reinstall with winget. |
+| Updates aren't arriving | Look at the `update` lines in `data\server.log`. *not a git checkout* → see "Updating"; *tracked files were edited* → run `git stash` then `git pull`. |
 
 ## What's local and what isn't
 
