@@ -7294,8 +7294,8 @@ const conflictSteps=[
   {step:6,name:"Markets Price Prolonged Conflict",desc:"Oil above $85, equities hit new weekly lows, rush to sidelines accelerates. Positioning changes structurally.",marker:"Brent >$85, equities erase gains, gold/silver sell off (cash hoarding), VIX elevated",market:"Dow -1,100 pts. Oil $90+. Silver -20% in 24hrs. Defensive flows.",smartMoney:"SMART MONEY begins scanning for entry. Sentiment polarity extreme.",timing:"Week 1–2",iranStatus:"COMPLETE",iranDate:"Mar 3–20, 2026"},
   {step:7,name:"Conditional De-Escalation",desc:"After sufficient risk premia expansion, Trump introduces calibrated de-escalation. NOT a retreat — conditional.",marker:"Language shifts to 'negotiations possible if...' Talks, frameworks mentioned quietly.",market:"VIX plateaus. Oil stops making new highs. Equity selling exhausts.",smartMoney:"THIS IS THE BUY ZONE. Smart money enters while headlines still negative.",timing:"Highly variable — days to months",iranStatus:"COMPLETE",iranDate:"Mar 20–22, 2026"},
   {step:8,name:"Market & Political Feedback",desc:"Financial markets become part of negotiation. Oil >$90 conflicts with Trump's policy priorities (low gas, low inflation, peace).",marker:"Brent >$90 sustained, CPI estimates rising, gas prices +10%, consumer sentiment falling",market:"Market stress forces Trump's hand. Bond market is the ultimate tell.",smartMoney:"Conviction builds. Adding to positions on each dip.",timing:"Overlaps with Step 7",iranStatus:"COMPLETE",iranDate:"Mar 14–22, 2026"},
-  {step:9,name:"The Deal & Narrative Framing",desc:"2-week ceasefire agreed Apr 8 via Pakistan. Vance + Kushner + Witkoff in Islamabad Apr 11. Iran's 10-point plan called 'workable basis' by Trump. Nuclear enrichment rights remain the core sticking point. Ceasefire has cracks (Lebanon issue). Smart money already positioned — holding.",marker:"Ceasefire Apr 8. US-Iran direct talks in Islamabad. Iran's 10-point plan on table. Fragile but active negotiations.",market:"Ceasefire agreed but fragile. Markets skeptical — watching nuclear sticking point. Smart money already in.",smartMoney:"Already long. Holding through volatility. Step 10 triggers on final deal or nuclear concession.",timing:"Apr 8–ongoing",iranStatus:"ACTIVE",iranDate:"Apr 8–12, 2026"},
-  {step:10,name:"Violent Repricing & Victory Lap",desc:"Positions unwind abruptly. Markets reprice not on improving fundamentals, but on collapsing worst-case probabilities.",marker:"Oil crashes, VIX implodes, equities gap up violently. Record single-day gains.",market:"SPY gaps +3–5%. Oil drops 15–20%. VIX crashes to teens. New ATH within weeks.",smartMoney:"Taking profits on the rip. Rotating into next opportunity.",timing:"Days after deal announcement",iranStatus:"",iranDate:""},
+  {step:9,name:"The Deal & Narrative Framing",desc:"A ceasefire or framework deal is agreed and framed as a win. Talks continue; core sticking points remain. In Mar–Apr 2026: two-week Iran ceasefire Apr 8 via Pakistan, talks in Islamabad Apr 11.",marker:"Ceasefire / framework announced. Direct talks scheduled. 'Workable basis' language.",market:"Relief rally but skeptical; watching the sticking points. Smart money already in.",smartMoney:"Already long. Holding through volatility. Step 10 triggers on a final deal or key concession.",timing:"End of weeks 3–6",iranStatus:"COMPLETE",iranDate:"Apr 8–11, 2026"},
+  {step:10,name:"Violent Repricing & Victory Lap",desc:"Positions unwind abruptly. Markets reprice not on improving fundamentals, but on collapsing worst-case probabilities.",marker:"Oil crashes, VIX implodes, equities gap up violently. Record single-day gains.",market:"SPY gaps +3–5%. Oil drops 15–20%. VIX crashes to teens. New ATH within weeks.",smartMoney:"Taking profits on the rip. Rotating into next opportunity.",timing:"Days after deal announcement",iranStatus:"COMPLETE",iranDate:"Apr 8–15, 2026 (SPY back above its ATH)"},
 ];
 
 var currentConflictStep=0; // var (hoisted): read via typeof before this line runs; 0 = no active conflict cycle detected
@@ -7735,9 +7735,10 @@ function renderConflictSteps(){
     const isPast=currentConflictStep>0&&s.step<currentConflictStep;
     const isFuture=currentConflictStep>0&&s.step>currentConflictStep;
     // Dynamic status: use hardcoded for past steps, auto-generate for current/future
-    let status=s.iranStatus, statusDate=s.iranDate;
+    // Not tracking a live conflict: show the Mar 2026 Iran war as the reference run of the playbook
+    let status=isPast?'COMPLETE':(s.iranDate?'Iran 2026 reference: '+s.iranDate:''), statusDate=isPast?'':'';
     if(isCurrent) {
-      status='ACTIVE — Detected via '+(headlineSignals.length>0?'headline scan':'price data')+' on '+today;
+      status='ACTIVE — Detected via '+(_conflictSource||'headline scan')+' on '+today;
       statusDate=today;
     } else if(isFuture && s.step===currentConflictStep+1) {
       status='NEXT — Watch for: '+s.marker.split('.')[0];
@@ -10159,6 +10160,8 @@ function renderReplayPanel(){
     return;
   }
   const rows=cached.rows, done=rows.filter(r=>r.r250!=null);
+  try{ const hi=done.filter(r=>r.e>=0.6), lo=done.filter(r=>r.e<0.6), g=document.getElementById('guide-exh-stat');
+    if(g) g.textContent=`In the past-lows replay (History tab, data through ${cached.through}), lows with Exhaustion ≥ 60% were higher a year later ${hi.filter(r=>r.r250>0).length} of ${hi.length} times; below 60%, ${lo.filter(r=>r.r250>0).length} of ${lo.length}.`; }catch(e){}
   const rc=x=>x==null?'rgba(255,255,255,0.3)':x>0?'#22c55e':'#ef4444';
   // Today vs past lows: share of past lows that were at least as extreme
   const p=pulseState, pct=(vals,v,lowerIsExtreme)=>{ if(v==null||!vals.length) return null; return Math.round(vals.filter(x=>lowerIsExtreme?x<=v:x>=v).length/vals.length*100); };
@@ -12143,7 +12146,7 @@ fetchAllData();
     </table>
 
     <h3><span class="cluster-badge ce">E</span> Cluster E — Exhaustion &nbsp;<small style="color:rgba(255,255,255,0.3);font-size:10px">Weight 15%</small></h3>
-    <p>Measures how stretched the selloff got, from daily price history. Unlike A–D it averages its <strong>two</strong> strongest signals, because one depth reading alone isn't enough. Each signal remembers the last 10 sessions, so the washout still counts during the bounce that confirms it. In the 1990–2026 replay (History tab), lows with Exhaustion ≥ 60% were higher a year later 12 of 13 times; below 60%, 3 of 8.</p>
+    <p>Measures how stretched the selloff got, from daily price history. Unlike A–D it averages its <strong>two</strong> strongest signals, because one depth reading alone isn't enough. Each signal remembers the last 10 sessions, so the washout still counts during the bounce that confirms it. <span id="guide-exh-stat">Run the past-lows replay (History tab) to see how lows with Exhaustion ≥ 60% did a year later.</span></p>
     <table>
       <tr><th>Signal</th><th>Strong Buy Zone</th><th>Why It Matters</th></tr>
       <tr><td>SPY vs 200-DMA</td><td>≥ 8% below</td><td>How far price is stretched below its long-term trend</td></tr>
