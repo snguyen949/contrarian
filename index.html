@@ -2002,7 +2002,7 @@
       <!-- Volume Spike Tracker -->
       <div style="margin-bottom:20px">
         <div style="font-size:10px;font-weight:700;color:#a855f7;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">🔊 Volume Spike Bottoming Signal</div>
-        <p style="font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:12px;line-height:1.5">Per @ZTheTrader: Since Liberation Day, every red SPY candle with ≥110M shares produced a local bottom and multi-day bounce. This is Coulling's volume-at-capitulation signal at the daily level — forced selling exhaustion creates the pivot.</p>
+        <p style="font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:12px;line-height:1.5">Idea from @ZTheTrader: after Liberation Day, red SPY candles on very heavy volume tended to mark local bottoms. The table finds them in SPY's own last 2 years of data (red day, volume ≥ 1.8× the 50-day average) and checks how each one played out. This is Coulling's volume-at-capitulation signal at the daily level — forced selling exhaustion creates the pivot.</p>
         <div id="vol-spike-table"></div>
         <div id="vol-spike-today" style="margin-top:10px"></div>
       </div>
@@ -2397,7 +2397,7 @@
           <input type="checkbox" id="alert-vix35" checked style="accent-color:var(--red)"> VIX crosses 35
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,0.6);cursor:pointer">
-          <input type="checkbox" id="alert-vol110" checked style="accent-color:var(--purple)"> SPY volume ≥ 110M
+          <input type="checkbox" id="alert-vol110" checked style="accent-color:var(--purple)"> SPY volume ≥ 1.8× its 50-day average
         </label>
       </div>
       <button onclick="requestNotifPermission()" style="margin-top:12px;padding:6px 16px;border:1px solid var(--red);border-radius:6px;background:rgba(239,68,68,0.1);color:var(--red);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--sans)">Enable Browser Notifications</button>
@@ -4490,7 +4490,7 @@ async function fetchLightData(){
   // Parallel: Crypto F&G, BTC, Yahoo tickers, Polymarket
   const [_cfR,_btcR,_spyR,_vixR,_qqqR,_iwmR,_oilR,_tnxR,_goldR,_spxaR,_vix3mR,_skewR,_pmCeaseR,_pmRecR,_spyWR,_esR,_nqR,_qqqWR,_iwmWR,_esWR,_nqWR]=
     await Promise.allSettled([
-      fetch('https://api.alternative.me/fng/?limit=1').then(r=>r.json()),
+      fetch('https://api.alternative.me/fng/?limit=120').then(r=>r.json()),
       fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true').then(r=>r.json()),
       yahooChart('SPY','1mo','1d'),
       yahooChart('%5EVIX','5d','1d'),
@@ -4517,6 +4517,7 @@ async function fetchLightData(){
   if(_cfR.status==='fulfilled'&&_cfR.value?.data?.[0]){
     const d=_cfR.value;
     pulseState.cryptoFG=parseInt(d.data[0].value);
+    { let n=0; for(const x of d.data){ if(parseInt(x.value)<=25) n++; else break; } pulseState.cryptoFGStreak=n>=d.data.length?n+'+':n; }
     pulseState.cryptoFGLabel=d.data[0].value_classification;
     pulseState.cryptoFGDate=new Date(d.data[0].timestamp*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'});
   }
@@ -4750,7 +4751,7 @@ async function fetchAllData(){
   // 1-10) Parallel fetch: Crypto F&G, BTC, 7 Yahoo Finance tickers, and ^SPXA200R breadth
   status.textContent='Fetching market data (parallel)...';
   const [_cfRaw,_btcRaw,_spyR,_vixR,_qqqR,_iwmR,_oilR,_tnxR,_goldR,_spxaR,_esR,_nqR,_qqqWR,_iwmWR,_esWR,_nqWR,_spyWRa]=await Promise.allSettled([
-    fetch('https://api.alternative.me/fng/?limit=1').then(r=>r.json()),
+    fetch('https://api.alternative.me/fng/?limit=120').then(r=>r.json()),
     fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true').then(r=>r.json()),
     yahooChart('SPY','1mo','1d'),
     yahooChart('%5EVIX','5d','1d'),
@@ -4781,6 +4782,7 @@ async function fetchAllData(){
   if(_cfRaw.status==='fulfilled'&&_cfRaw.value?.data?.[0]){
     const d=_cfRaw.value;
     pulseState.cryptoFG=parseInt(d.data[0].value);
+    { let n=0; for(const x of d.data){ if(parseInt(x.value)<=25) n++; else break; } pulseState.cryptoFGStreak=n>=d.data.length?n+'+':n; }
     pulseState.cryptoFGLabel=d.data[0].value_classification;
     pulseState.cryptoFGDate=new Date(d.data[0].timestamp*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'});
     log.push({src:'Crypto F&G',val:pulseState.cryptoFG+' ('+pulseState.cryptoFGLabel+')',date:pulseState.cryptoFGDate,ok:true});
@@ -6051,25 +6053,56 @@ try { renderPulseCards(); } catch(e) { console.error('[init] renderPulseCards:',
 try { recalcScore(); } catch(e) { console.error('[init] recalcScore:', e); }
 
 // ===== SHORT-TERM SIGNALS =====
-const volSpikeData = [
-  { date:'Apr 7, 2025', vol:165, close:482, candle:'red', label:'Liberation Day selloff', spyAfter5d:'+5.2%', bottom:true },
-  { date:'Apr 9, 2025', vol:140, close:505, candle:'red', label:'Tariff escalation flush', spyAfter5d:'+3.8%', bottom:true },
-  { date:'Jun 16, 2025', vol:159, close:555, candle:'red', label:'Quad witching vol spike', spyAfter5d:'+2.1%', bottom:true },
-  { date:'Aug 5, 2025', vol:165, close:600, candle:'red', label:'Yen carry unwind echo', spyAfter5d:'+4.4%', bottom:true },
-  { date:'Oct 27, 2025', vol:110, close:655, candle:'red', label:'Earnings flush', spyAfter5d:'+3.1%', bottom:true },
-  { date:'Dec 19, 2025', vol:111, close:670, candle:'red', label:'Fed hawkish surprise', spyAfter5d:'+2.8%', bottom:true },
-  { date:'Feb 28, 2026', vol:113, close:672, candle:'red', label:'Iran strikes — initial shock', spyAfter5d:'+1.5%', bottom:true },
-  { date:'Mar 20, 2026', vol:123, close:649, candle:'red', label:'200-DMA break, quad witching', spyAfter5d:'TBD', bottom:null },
-];
+// Volume spikes found in SPY's own daily history: red candles on ≥ VOL_SPIKE_X × the 50-day average volume.
+// "Bottom?" = that day's low held for the next 10 sessions. Ratio-based so it adapts as volume levels change.
+const VOL_SPIKE_X=1.8;
+function volSpikeEvents(){
+  const H=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy)?dailyHist.spy:null;
+  if(!H||!H.v||H.c.length<60) return null;
+  const out=[];
+  for(let i=51;i<H.c.length;i++){
+    if(H.v[i]==null||H.c[i]==null||H.c[i-1]==null||H.c[i]>=H.c[i-1]) continue;
+    let sum=0,n=0; for(let k=i-50;k<i;k++) if(H.v[k]) { sum+=H.v[k]; n++; }
+    const ratio=n?H.v[i]/(sum/n):0; if(ratio<VOL_SPIKE_X) continue;
+    const ret5=i+5<H.c.length?(H.c[i+5]/H.c[i]-1)*100:null;
+    let held=null; if(i+10<H.c.length){ let mn=Infinity; for(let k=i+1;k<=i+10;k++) mn=Math.min(mn,H.l[k]); held=mn>=H.l[i]; }
+    out.push({d:H.d[i],vol:H.v[i]/1e6,ratio,close:H.c[i],ret5,held,i});
+  }
+  // Collapse back-to-back spike days into one event (keep the highest-volume day)
+  const ev=[]; for(const e of out){ const last=ev[ev.length-1]; if(last&&e.i-last.i<=3){ if(e.ratio>last.ratio) ev[ev.length-1]=e; } else ev.push(e); }
+  return ev;
+}
+function todayVolRatio(){
+  const H=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy)?dailyHist.spy:null, v=pulseState.spyVol;
+  if(!H||!H.v||!v) return null;
+  const vs=H.v.filter(x=>x).slice(-51,-1); if(vs.length<20) return null;
+  return v/(vs.reduce((a,b)=>a+b,0)/vs.length);
+}
 
+// Most recent completed run of ≥ n red weeks in SPY's daily history (Friday closes), before the current streak
+function longestPriorLossStreak(n){
+  const H=(typeof dailyHist!=='undefined'&&dailyHist&&dailyHist.spy)?dailyHist.spy:null; if(!H) return null;
+  const wk=[]; let key=null;
+  H.d.forEach((d,i)=>{ const t=new Date(d+'T12:00:00Z'), mon=new Date(t-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);
+    if(mon!==key){ wk.push({d:mon,c:H.c[i]}); key=mon; } else wk[wk.length-1].c=H.c[i]; });
+  const cur=pulseState.weeklyStreak||0, end=wk.length-1-cur;   // skip the current streak
+  let run=0, found=null;
+  for(let i=1;i<=end;i++){ if(wk[i].c<wk[i-1].c){ run++; if(run>=n) found=wk[i-run+1].d; } else run=0; }
+  return found?new Date(found+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):null;
+}
 function updateShortTermSignals() {
   const p = pulseState;
   const todayVol = p.spyVol ? (p.spyVol / 1e6) : null;
   const activeSignals = [];
+  const ev = volSpikeEvents();
 
   // === Volume Spike Table ===
   const tableEl = document.getElementById('vol-spike-table');
   if(tableEl) {
+    if(!ev){ tableEl.innerHTML='<div style="font-size:10px;color:rgba(255,255,255,0.25)">Waiting for SPY daily history…</div>'; }
+    else {
+    const rows=ev.slice(-10), done=ev.filter(e=>e.held!==null), heldN=done.filter(e=>e.held).length;
+    const lab=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     tableEl.innerHTML = `
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:10px">
@@ -6077,57 +6110,59 @@ function updateShortTermSignals() {
             <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
               <th style="text-align:left;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Date</th>
               <th style="text-align:right;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Vol (M)</th>
+              <th style="text-align:right;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">× 50d avg</th>
               <th style="text-align:right;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Close</th>
-              <th style="text-align:left;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Context</th>
               <th style="text-align:right;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">5-Day After</th>
-              <th style="text-align:center;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Bottom?</th>
+              <th style="text-align:center;padding:6px 8px;color:rgba(255,255,255,0.3);font-weight:600">Low held 10d?</th>
             </tr>
           </thead>
           <tbody>
-            ${volSpikeData.map(v => {
-              const isToday = v.date === 'Mar 20, 2026';
-              const bg = isToday ? 'rgba(34,211,238,0.06)' : '';
-              const volCol = v.vol >= 140 ? '#ef4444' : v.vol >= 110 ? '#f97316' : '#f59e0b';
-              const bottomIcon = v.bottom === true ? '✅' : v.bottom === false ? '❌' : '⏳';
-              return `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);background:${bg}">
-                <td style="padding:5px 8px;color:${isToday?'#22d3ee':'rgba(255,255,255,0.5)'};font-family:var(--mono);white-space:nowrap;font-weight:${isToday?'700':'400'}">${v.date}${isToday?' ←':''}</td>
-                <td style="padding:5px 8px;text-align:right;color:${volCol};font-weight:800;font-family:var(--mono)">${v.vol}M</td>
-                <td style="padding:5px 8px;text-align:right;color:rgba(255,255,255,0.5);font-family:var(--mono)">$${v.close}</td>
-                <td style="padding:5px 8px;color:rgba(255,255,255,0.35)">${v.label}</td>
-                <td style="padding:5px 8px;text-align:right;color:${v.spyAfter5d.startsWith('+')?'#22c55e':v.spyAfter5d==='TBD'?'#22d3ee':'#ef4444'};font-weight:700;font-family:var(--mono)">${v.spyAfter5d}</td>
+            ${rows.map(v => {
+              const volCol = v.ratio >= 2.5 ? '#ef4444' : v.ratio >= 2 ? '#f97316' : '#f59e0b';
+              const bottomIcon = v.held === true ? '✅' : v.held === false ? '❌' : '⏳';
+              const r5 = v.ret5==null?'TBD':(v.ret5>=0?'+':'')+v.ret5.toFixed(1)+'%';
+              return `<tr style="border-bottom:1px solid rgba(255,255,255,0.03)">
+                <td style="padding:5px 8px;color:rgba(255,255,255,0.5);font-family:var(--mono);white-space:nowrap">${lab(v.d)}</td>
+                <td style="padding:5px 8px;text-align:right;color:${volCol};font-weight:800;font-family:var(--mono)">${Math.round(v.vol)}M</td>
+                <td style="padding:5px 8px;text-align:right;color:${volCol};font-family:var(--mono)">${v.ratio.toFixed(1)}×</td>
+                <td style="padding:5px 8px;text-align:right;color:rgba(255,255,255,0.5);font-family:var(--mono)">$${v.close.toFixed(2)}</td>
+                <td style="padding:5px 8px;text-align:right;color:${v.ret5==null?'#22d3ee':v.ret5>=0?'#22c55e':'#ef4444'};font-weight:700;font-family:var(--mono)">${r5}</td>
                 <td style="padding:5px 8px;text-align:center">${bottomIcon}</td>
               </tr>`;
-            }).join('')}
+            }).join('')||'<tr><td colspan="6" style="padding:8px;color:rgba(255,255,255,0.25)">No spikes in the last 2 years.</td></tr>'}
           </tbody>
         </table>
       </div>
       <div style="margin-top:8px;padding:8px 12px;background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.1);border-radius:6px;font-size:10px;color:rgba(255,255,255,0.35);line-height:1.5">
-        <strong style="color:#a855f7">Pattern: 7/7 confirmed</strong> — every red candle with ≥110M volume since Liberation Day produced a local bottom. The 3/20 candle (123M, quad witching + 200-DMA break) is the latest test of this pattern.
+        <strong style="color:#a855f7">Pattern: ${heldN}/${done.length} held</strong> — red SPY days on ≥ ${VOL_SPIKE_X}× the 50-day average volume over the last 2 years whose low held for the next 10 sessions (computed from live daily data).
       </div>`;
+    }
   }
 
   // === Volume spike today detection ===
   const todayEl = document.getElementById('vol-spike-today');
-  if(todayEl && todayVol !== null) {
-    if(todayVol >= 110) {
-      activeSignals.push({name:'Volume Spike Bottoming', detail: Math.round(todayVol)+'M shares (≥110M threshold)', strength:'strong'});
+  const ratio = todayVolRatio();
+  if(todayEl && todayVol !== null && ratio !== null) {
+    const red = p.spyChange!=null ? p.spyChange<0 : null;
+    if(ratio >= VOL_SPIKE_X && red!==false) {
+      activeSignals.push({name:'Volume Spike Bottoming', detail: Math.round(todayVol)+'M shares ('+ratio.toFixed(1)+'× avg)', strength:'strong'});
       todayEl.innerHTML = `
         <div style="padding:10px 14px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);border-radius:8px;display:flex;align-items:center;gap:10px">
           <div style="font-size:18px">🚨</div>
           <div>
-            <div style="font-size:11px;font-weight:700;color:#22c55e">VOLUME SPIKE DETECTED — ${Math.round(todayVol)}M shares today</div>
-            <div style="font-size:10px;color:rgba(255,255,255,0.4)">Historically 7/7 local bottoms when ≥110M on a red candle. Watch for follow-through tomorrow.</div>
+            <div style="font-size:11px;font-weight:700;color:#22c55e">VOLUME SPIKE DETECTED — ${Math.round(todayVol)}M shares today (${ratio.toFixed(1)}× avg)</div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.4)">${ev&&ev.filter(e=>e.held!==null).length?`Past spikes: ${ev.filter(e=>e.held).length}/${ev.filter(e=>e.held!==null).length} lows held 10 days.`:''} Watch for follow-through tomorrow.</div>
           </div>
         </div>`;
-    } else if(todayVol >= 90) {
+    } else if(ratio >= VOL_SPIKE_X*0.8) {
       todayEl.innerHTML = `
         <div style="padding:8px 12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.1);border-radius:8px;font-size:10px;color:rgba(255,255,255,0.4)">
-          Today's volume: <strong style="color:var(--amber)">${Math.round(todayVol)}M</strong> — approaching but below 110M threshold. Not triggered.
+          Today's volume: <strong style="color:var(--amber)">${Math.round(todayVol)}M (${ratio.toFixed(1)}× avg)</strong> — near but below the ${VOL_SPIKE_X}× threshold${red===false?' (green day)':''}. Not triggered.
         </div>`;
     } else {
       todayEl.innerHTML = `
         <div style="font-size:10px;color:rgba(255,255,255,0.2);padding:4px 0">
-          Today's volume: ${Math.round(todayVol)}M — well below 110M threshold. No volume signal.
+          Today's volume: ${Math.round(todayVol)}M (${ratio.toFixed(1)}× avg) — below the ${VOL_SPIKE_X}× threshold. No volume signal.
         </div>`;
     }
   }
@@ -6223,7 +6258,7 @@ function updateShortTermSignals() {
 
     // 200-DMA break
     if(spy && p.spy200dma && spy < p.spy200dma) {
-      momSignals.push({icon:'⚠️',label:'Below 200-DMA ($'+p.spy200dma.toFixed(0)+')',desc:'SPY is '+Math.abs(p.spyPct200||0).toFixed(1)+'% below its 200-day average. Historic data: 70% of 200-DMA breaks are reclaimed within 30 days.',color:'#ef4444',active:true,type:'bear'});
+      momSignals.push({icon:'⚠️',label:'Below 200-DMA ($'+p.spy200dma.toFixed(0)+')',desc:'SPY is '+Math.abs(p.spyPct200||0).toFixed(1)+'% below its 200-day average. A quick reclaim keeps it a correction; weeks below a falling 200-DMA is a bear-market warning.',color:'#ef4444',active:true,type:'bear'});
     }
 
     // Consecutive weekly streak — live calculated from weekly closes
@@ -6235,8 +6270,10 @@ function updateShortTermSignals() {
       const isContrarian = streak >= 4;
       const changesStr = (pulseState.weeklyRecentChanges||[]).map(c=>(c>0?'+':'')+c.toFixed(1)+'%').join(' → ');
       let desc = '';
-      if(isLoss && streak >= 5) desc = `SPY has not had ${streak+1}+ consecutive weekly losses since Sep 2022 (inflation bear). Selling exhaustion is historically imminent. Recent weeks: ${changesStr}`;
-      else if(isLoss && streak >= 4) desc = `SPY has not had 5+ consecutive weekly losses since Sep 2022 (inflation bear). The 4th week is historically where selling exhaustion begins. Recent weeks: ${changesStr}`;
+      const lastLong=(typeof longestPriorLossStreak==='function')?longestPriorLossStreak(streak+1):null;
+      const rareTxt=lastLong?`Last time SPY had ${streak+1}+ red weeks in a row: week of ${lastLong}.`:`SPY hasn't had ${streak+1}+ red weeks in a row in the last 2 years.`;
+      if(isLoss && streak >= 5) desc = `${rareTxt} Selling exhaustion often follows streaks this long. Recent weeks: ${changesStr}`;
+      else if(isLoss && streak >= 4) desc = `${rareTxt} The 4th red week is often where selling exhaustion begins. Recent weeks: ${changesStr}`;
       else if(isLoss) desc = `${streak} consecutive red weeks. Watching for selling exhaustion or acceleration. Recent weeks: ${changesStr}`;
       else if(!isLoss && streak >= 4) desc = `${streak} consecutive green weeks. Extended winning streaks often precede pullbacks — contrarian caution. Recent weeks: ${changesStr}`;
       else desc = `${streak} consecutive green weeks. Momentum is strong. Recent weeks: ${changesStr}`;
@@ -6260,18 +6297,23 @@ function updateShortTermSignals() {
 
     // Crypto extreme fear duration
     if(p.cryptoFG && p.cryptoFG <= 15) {
-      momSignals.push({icon:'₿',label:'Crypto F&G ≤ 15 for 46+ Days',desc:'Longest extreme fear streak since 2022 FTX collapse. Cross-asset fear of this duration has preceded major bottoms in both crypto and equities.',color:'#f97316',active:true,type:'contrarian'});
-      activeSignals.push({name:'Crypto Extreme Fear', detail:'F&G '+p.cryptoFG+' (46+ day streak)', strength:'medium'});
+      const st=p.cryptoFGStreak, stTxt=st?` — ${st} day${st===1?'':'s'} in extreme fear (≤ 25)`:'';
+      momSignals.push({icon:'₿',label:'Crypto Fear & Greed '+p.cryptoFG+stTxt,desc:'Extreme crypto fear. Long stretches of cross-asset fear have often come near major bottoms in both crypto and equities.',color:'#f97316',active:true,type:'contrarian'});
+      activeSignals.push({name:'Crypto Extreme Fear', detail:'F&G '+p.cryptoFG+(st?' ('+st+'-day streak)':''), strength:'medium'});
     }
 
     // Quad witching
     const today = new Date();
     const month = today.getMonth();
     const dayOfMonth = today.getDate();
-    const isQuadWitching = (month % 3 === 2) && dayOfMonth >= 15 && dayOfMonth <= 21 && today.getDay() === 5;
-    if(isQuadWitching || dayOfMonth === 20) { // March 20 is quad witching
-      momSignals.push({icon:'🔮',label:'Quad Witching Expiry ($5.7T)',desc:'$5.7T in options expired today. Historically, the Monday after quad witching sees mean reversion as dealer gamma normalizes. Watch for a bounce.',color:'#a855f7',active:true,type:'event'});
-      activeSignals.push({name:'Quad Witching', detail:'$5.7T options expiry', strength:'event'});
+    // Quad witching = 3rd Friday of Mar/Jun/Sep/Dec (getMonth 2,5,8,11); flagged on the day and the Monday after
+    const thirdFri=(y,m)=>{ const d=new Date(y,m,1); return 1+((5-d.getDay()+7)%7)+14; };
+    const qwMonth=month%3===2, qwDay=qwMonth?thirdFri(today.getFullYear(),month):null;
+    const isQuadWitching = qwMonth && dayOfMonth===qwDay;
+    const isQwMonday = qwMonth && today.getDay()===1 && dayOfMonth===qwDay+3;
+    if(isQuadWitching || isQwMonday) {
+      momSignals.push({icon:'🔮',label:isQuadWitching?'Quad Witching Expiry Today':'Monday After Quad Witching',desc:'Quarterly expiry of stock/index options and futures. Dealer hedges roll off, so the following sessions often mean-revert. Watch for a bounce if the market sold off into expiry.',color:'#a855f7',active:true,type:'event'});
+      activeSignals.push({name:'Quad Witching', detail:isQuadWitching?'quarterly options/futures expiry today':'Monday after quarterly expiry', strength:'event'});
     }
 
     momEl.innerHTML = momSignals.length > 0 ? momSignals.map(s => {
@@ -7800,8 +7842,9 @@ function checkAlerts() {
   if(document.getElementById('alert-vix35')?.checked && p.vix && p.vix >= 35) {
     new Notification('🔴 VIX Above 35', {body:'VIX at '+p.vix.toFixed(1)+' — capitulation zone.'});
   }
-  if(document.getElementById('alert-vol110')?.checked && p.spyVol && p.spyVol/1e6 >= 110) {
-    new Notification('🔊 Volume Spike', {body:'SPY volume '+Math.round(p.spyVol/1e6)+'M — 110M+ red candle = local bottom pattern.'});
+  const _vr=(typeof todayVolRatio==='function')?todayVolRatio():null;
+  if(document.getElementById('alert-vol110')?.checked && _vr!=null && _vr >= VOL_SPIKE_X) {
+    new Notification('🔊 Volume Spike', {body:'SPY volume '+Math.round(p.spyVol/1e6)+'M ('+_vr.toFixed(1)+'× avg) — a red-candle volume spike often marks a local low.'});
   }
   // Advanced triggers (7 additional alert types behind btf-notif-prefs)
   try { checkNotificationTriggers(); } catch(e) { console.warn('[notif-triggers]', e); }
