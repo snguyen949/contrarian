@@ -2296,7 +2296,7 @@
   <!-- CONFLICT CONTENT START -->
     <div class="panel" style="background:linear-gradient(135deg,rgba(239,68,68,0.05),rgba(249,115,22,0.03));border-color:rgba(239,68,68,0.12)">
       <div class="panel-title" style="color:var(--red)">Trump's Conflict Playbook — Kobeissi Letter (10 Steps)</div>
-      <p style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:6px">Every conflict since inauguration follows the same pattern. The current Iran war maps directly to this cycle. <strong style="color:var(--cyan)">Identify which step we're on → anticipate what's next → position accordingly.</strong></p>
+      <p style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:6px">Every conflict since inauguration has followed the same pattern; the Mar 2026 Iran war ran through it in about five weeks. <strong style="color:var(--cyan)">Identify which step we're on → anticipate what's next → position accordingly.</strong></p>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;border:1px solid rgba(34,211,238,0.12);flex-wrap:wrap">
         <span style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">Current Phase:</span>
         <span id="conflict-phase" style="font-size:18px;font-weight:800;color:var(--cyan);font-family:var(--mono)">Detecting...</span>
@@ -2327,8 +2327,8 @@
     <div id="conflict-steps"></div>
     <div class="panel" style="background:rgba(34,211,238,0.04);border-color:rgba(34,211,238,0.12)">
       <div class="panel-title" style="color:var(--cyan)">Key Takeaway</div>
-      <p style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7">Every conflict involving Trump since inauguration ended with a deal. The pattern is playing out to the day — Kobeissi called 2–4 weeks, and peace talks began day 23. Smart money bought at Step 6–7 transition. Step 9 (deal framing) is NOW. Step 10 (violent repricing) is imminent.</p>
-      <p style="font-size:12px;color:var(--green);font-weight:600;margin-top:8px">3/23 UPDATE: Trump announced 5-day strike pause citing "productive talks." Oil crashed 15% in minutes. Markets surging. This is Step 9 in real-time. If a deal materializes within 5 days, Step 10 squeeze to ATH follows.</p>
+      <p style="font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7">Every conflict involving Trump since inauguration has ended with a deal. In the Mar 2026 Iran war, talk of a strike pause came Mar 23, SPY bottomed Mar 30, the ceasefire came Apr 8 and SPY was back above its Jan 2026 ATH by Apr 15. Smart money bought around Steps 6–7.</p>
+      <p style="font-size:12px;color:var(--cyan);font-weight:600;margin-top:8px">The current step above is detected live from headlines; it shows Dormant when no conflict is in the news.</p>
     </div>
 
     <!-- RSI CONFLUENCE PANEL -->
@@ -7246,7 +7246,7 @@ const conflictSteps=[
   {step:10,name:"Violent Repricing & Victory Lap",desc:"Positions unwind abruptly. Markets reprice not on improving fundamentals, but on collapsing worst-case probabilities.",marker:"Oil crashes, VIX implodes, equities gap up violently. Record single-day gains.",market:"SPY gaps +3–5%. Oil drops 15–20%. VIX crashes to teens. New ATH within weeks.",smartMoney:"Taking profits on the rip. Rotating into next opportunity.",timing:"Days after deal announcement",iranStatus:"",iranDate:""},
 ];
 
-var currentConflictStep=9; // var (hoisted): read via typeof before this line runs; // Active — 2-week ceasefire Apr 8, Islamabad talks Apr 11
+var currentConflictStep=0; // var (hoisted): read via typeof before this line runs; 0 = no active conflict cycle detected
 let headlineSignals = []; // Populated by news scan
 let allFetchedHeadlines = []; // Raw headline objects for display
 
@@ -7287,6 +7287,9 @@ function matchKeywords(text, keywordMap) {
 let _conflictVotes={}, _conflictConfidence=0, _conflictSource='';
 let _tariffVotes={}, _tariffConfidence=0;
 
+// A headline only votes for a conflict step if it is actually about armed conflict
+const CONFLICT_TERMS=/\b(war|wars|strikes?|airstrikes?|military|missiles?|ceasefire|truce|invasion|invade|troops|conflict|attack|bombing|drone|hostilities|iran|israel|russia|ukraine|houthi|taiwan|hezbollah|hamas|nato)\b/i;
+const isConflictHeadline=t=>CONFLICT_TERMS.test(t);
 function detectConflictPhase(){
   const p=pulseState;
   _conflictVotes={}; _conflictConfidence=0; _conflictSource='';
@@ -7294,6 +7297,7 @@ function detectConflictPhase(){
   // === 1. PER-HEADLINE VOTING ===
   if(headlineSignals.length>0){
     headlineSignals.forEach(headline=>{
+      if(!isConflictHeadline(headline)) return;
       const step=matchKeywords(headline.toLowerCase(),conflictKeywords);
       if(step) _conflictVotes[step]=(_conflictVotes[step]||0)+1;
     });
@@ -7321,17 +7325,9 @@ function detectConflictPhase(){
     _conflictConfidence=Math.round(100-pct); return 5;
   }
 
-  // === 3. PRICE-BASED FALLBACK ===
-  _conflictSource='Price data (no headlines)';
-  if(p.spyPrice>=695&&p.vix<18){_conflictConfidence=70;return 10;}
-  if(p.spyPrice>=685&&p.vix<22){_conflictConfidence=65;return 9;}
-  if(p.oilPrice>=90&&p.tnx>=4.5){_conflictConfidence=60;return 8;}
-  if(p.vix>=25&&p.vix<35&&p.spyPctFromATH>=5&&p.spyPctFromATH<=12){_conflictConfidence=55;return 7;}
-  if(p.oilPrice>=80&&p.vix>=22){_conflictConfidence=50;return 6;}
-  if(p.vix>=20&&p.vix<25&&p.spyPctFromATH>=2){_conflictConfidence=50;return 5;}
-  if(p.vix>=18&&p.spyPctFromATH>=1){_conflictConfidence=45;return 4;}
-  // Keep current step if no signals override
-  _conflictConfidence=40; return currentConflictStep;
+  // No conflict headlines and no live ceasefire market → no active conflict cycle.
+  // (Price alone can't tell which step of a war we're in, so there is no price fallback.)
+  _conflictSource='No conflict headlines'; _conflictConfidence=0; return 0;
 }
 
 function detectTariffPhase(){
@@ -7429,11 +7425,11 @@ async function fetchHeadlines(){
 
   // Source 1: Google News RSS — all queries IN PARALLEL
   const gnQueries=[
-    {q:'iran+ceasefire+islamabad',label:'GNews/Iran-ceasefire'},
-    {q:'iran+trump+nuclear+deal',label:'GNews/Iran-nuclear'},
-    {q:'iran+talks+vance+witkoff',label:'GNews/Iran-talks'},
-    {q:'tariff+china+trade+deal+2026',label:'GNews/Tariff-China'},
-    {q:'section+301+tariff+eu+india',label:'GNews/Tariff-301'},
+    {q:'military+strikes+escalation+when:3d',label:'GNews/Conflict'},
+    {q:'ceasefire+peace+talks+when:3d',label:'GNews/Ceasefire'},
+    {q:'war+oil+prices+stocks+when:3d',label:'GNews/War-markets'},
+    {q:'tariffs+trade+deal+when:3d',label:'GNews/Tariffs'},
+    {q:'section+301+tariff+when:7d',label:'GNews/Tariff-301'},
   ];
   const gnResults=await Promise.allSettled(gnQueries.map(({q})=>
     fetchWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(
@@ -7463,8 +7459,8 @@ async function fetchHeadlines(){
 
   // Source 2: Reddit r/worldnews + r/stocks (free JSON)
   const redditUrls = [
-    'https://www.reddit.com/r/worldnews/search.json?q=iran+war+trump&sort=new&t=day&limit=10',
-    'https://www.reddit.com/r/stocks/search.json?q=SPY+market+iran&sort=new&t=day&limit=8',
+    'https://www.reddit.com/r/worldnews/search.json?q=war+OR+strikes+OR+ceasefire&sort=new&t=day&limit=10',
+    'https://www.reddit.com/r/stocks/search.json?q=SPY+selloff+OR+crash+OR+rally&sort=new&t=day&limit=8',
   ];
   for(const url of redditUrls) {
     try {
@@ -7507,7 +7503,7 @@ async function fetchHeadlines(){
   if(newsKey) {
     try {
       let resp;
-      const naUrl=`https://newsapi.org/v2/everything?q=iran OR tariff OR "stock market"&language=en&sortBy=publishedAt&pageSize=15&apiKey=${newsKey}`;
+      const naUrl=`https://newsapi.org/v2/everything?q=war OR ceasefire OR tariff OR "stock market"&language=en&sortBy=publishedAt&pageSize=15&apiKey=${newsKey}`;
       try { resp = await fetchWithTimeout(naUrl, 5000); } catch(e) {
         resp = await fetchWithTimeout('https://corsproxy.io/?url='+encodeURIComponent(naUrl), 6000);
       }
@@ -7615,7 +7611,7 @@ async function fetchHeadlines(){
         allHeadlines.map((h, idx) => {
           const ai = groqClassifications[idx] || null;
           // Step badge: prefer AI classification, fall back to keyword match
-          const cStep = ai?.conflictStep || matchKeywords(h.title.toLowerCase(), conflictKeywords);
+          const cStep = ai?.conflictStep || (isConflictHeadline(h.title)?matchKeywords(h.title.toLowerCase(), conflictKeywords):null);
           const tStep = ai?.tariffStep   || matchKeywords(h.title.toLowerCase(), tariffKeywords);
           const step = cStep || tStep;
           const isConflict = !!cStep;
@@ -7665,8 +7661,8 @@ const fetchConflictHeadlines = fetchHeadlines;
 function renderConflictSteps(){
   currentConflictStep=detectConflictPhase();
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  document.getElementById('conflict-phase').textContent='Step '+currentConflictStep+' of 10';
-  document.getElementById('conflict-phase-name').textContent='— '+conflictSteps[currentConflictStep-1].name;
+  document.getElementById('conflict-phase').textContent=currentConflictStep>0?'Step '+currentConflictStep+' of 10':'Dormant';
+  document.getElementById('conflict-phase-name').textContent=currentConflictStep>0?'— '+conflictSteps[currentConflictStep-1].name:'— No active conflict in the headlines. The playbook re-activates when war/escalation headlines appear.';
 
   // Show vote distribution + confidence under the phase header
   const voteEl=document.getElementById('conflict-vote-summary');
@@ -7684,8 +7680,8 @@ function renderConflictSteps(){
   }
   document.getElementById('conflict-steps').innerHTML=conflictSteps.map(s=>{
     const isCurrent=s.step===currentConflictStep;
-    const isPast=s.step<currentConflictStep;
-    const isFuture=s.step>currentConflictStep;
+    const isPast=currentConflictStep>0&&s.step<currentConflictStep;
+    const isFuture=currentConflictStep>0&&s.step>currentConflictStep;
     // Dynamic status: use hardcoded for past steps, auto-generate for current/future
     let status=s.iranStatus, statusDate=s.iranDate;
     if(isCurrent) {
@@ -7736,11 +7732,11 @@ const tariffSteps=[
   {step:9,name:"Futures Gap Up",desc:"Sunday 6PM: Futures open sharply higher on deal optimism. But gains fade into Monday open.",marker:"ES futures +1–2% at Sunday open, then fade by Mon 9:30AM",market:"Gap up that partially fills. Still volatile. Testing conviction.",timing:"Sunday 6PM (week 2)",buy:"Hold — don't chase"},
   {step:10,name:"Administration Reassurance",desc:"Monday: Treasury Secretary/officials appear on TV to reassure markets. 'Progress toward a deal.'",marker:"Bessent, Lutnick on CNBC/Fox Business. Optimistic tone.",market:"Stabilization. VIX starts declining. Bond yields normalize.",timing:"Mon (week 2)",buy:"Confidence building"},
   {step:11,name:"Slow Drip of Progress",desc:"2–4 weeks of various admin officials teasing progress. Market grinds higher on hope.",marker:"'Framework in place,' 'details being finalized,' advisor quotes",market:"Grinding higher. Shorts covering slowly. FOMO building.",timing:"Weeks 2–4",buy:"Hold long positions"},
-  {step:12,name:"Deal Announced → New ATH",desc:"US-China 10% tariff truce extended through Nov 10, 2026. Trump-Xi summit rescheduled for mid-May. Markets repriced on deal. New Section 301 investigations launched (Bangladesh, Cambodia, EU, India — 9 other countries) — next cycle already beginning for new targets.",marker:"US-China tariff truce locked. Trump-Xi summit mid-May. Section 301 probes on EU, India, others starting April 2026.",market:"SPY recovered from tariff lows. VIX compressed. New ATH attempts. Watch Section 301 targets for next cycle.",timing:"Now — Nov 2026 truce, new probes for next targets",buy:"Hold longs. Watch for Step 1 signals on EU/India."},
-  {step:13,name:"Repeat From Step 1",desc:"Cycle starts again with the next target. Section 301 probes on EU, India, Bangladesh, Cambodia + 9 others — public hearing Apr 28. Watch for new tariff announcements after hearing.",marker:"New country/sector targeted. USTR Section 301 public hearing April 28. 'Looking at EU very strongly.'",market:"Markets initially ignore, then the cycle restarts. Watch Friday sessions in late April–May.",timing:"April–May 2026 for new targets",buy:"Reload cash. Wait for Step 5–7 on new targets."},
+  {step:12,name:"Deal Announced → New ATH",desc:"A deal, truce or pause is announced. Markets reprice on relief. Past example: US-China tariff truce (2025), which carried SPY back to new highs.",marker:"'Deal reached,' 'truce extended,' 'tariffs paused.' Summit dates set.",market:"SPY recovers from tariff lows. VIX compresses. New ATH attempts.",timing:"End of the cycle",buy:"Hold longs. Watch for Step 1 signals on the next target."},
+  {step:13,name:"Repeat From Step 1",desc:"The cycle starts again with the next target country or sector (e.g. new Section 301 investigations).",marker:"New country/sector targeted. USTR investigations or hearings. 'Looking at [country] very strongly.'",market:"Markets initially ignore, then the cycle restarts.",timing:"Weeks to months after the last deal",buy:"Reload cash. Wait for Step 5–7 on the new target."},
 ];
 
-var currentTariffStep=12; // var (hoisted): read via typeof before this line runs; // US-China truce through Nov 2026; new Section 301 probes starting
+var currentTariffStep=0; // var (hoisted): read via typeof before this line runs; 0 = dormant until tariff headlines appear
 
 function renderTariffSteps(){
   currentTariffStep=detectTariffPhase();
@@ -7749,7 +7745,7 @@ function renderTariffSteps(){
     document.getElementById('tariff-phase-name').textContent='— '+tariffSteps[currentTariffStep-1].name;
   }else{
     document.getElementById('tariff-phase').textContent='Dormant';
-    document.getElementById('tariff-phase-name').textContent='— No tariff keywords in headlines. Iran conflict is the dominant cycle. Will auto-activate when tariff headlines emerge.';
+    document.getElementById('tariff-phase-name').textContent='— No tariff keywords in headlines. Will auto-activate when tariff headlines emerge.';
   }
   document.getElementById('tariff-steps').innerHTML=tariffSteps.map(s=>{
     const isCurrent=s.step===currentTariffStep;
@@ -7796,7 +7792,7 @@ function checkAlerts() {
     lastScore = score;
   }
   if(document.getElementById('alert-conflict-step')?.checked) {
-    if(currentConflictStep !== lastConflictStep) {
+    if(currentConflictStep !== lastConflictStep && currentConflictStep>0) {
       new Notification('⚡ Conflict Step Changed', {body:'Now at Step '+currentConflictStep+': '+conflictSteps[currentConflictStep-1].name});
       lastConflictStep = currentConflictStep;
     }
@@ -8526,7 +8522,7 @@ function renderBottomPatterns(){
   }
   const rows=patterns.map(p=>{
     const tc=BP_TYPE_COLORS[p.type]||'#94a3b8',tl=BP_TYPE_LABELS[p.type]||p.type;
-    const isNow=p.key==='iran';
+    const isNow=false;
     const r12=p.twelveMonthReturn!==null?'+'+p.twelveMonthReturn+'%':'TBD';
     const r12c=p.twelveMonthReturn!==null?(p.twelveMonthReturn>=50?'#22c55e':'#4ade80'):'#22d3ee';
     const vv=p.day0.vix??'N/A',vc=p.day0.vix?(p.day0.vix>=60?'#ef4444':p.day0.vix>=40?'#f97316':p.day0.vix>=28?'#f59e0b':'#94a3b8'):'#555';
