@@ -2672,53 +2672,61 @@ const pulseState = {
 // ===== INSTRUMENT MAP — structural price levels for 5 instruments =====
 // Updated levels validated against 14 historical bottoms (1987–2026).
 // Each level is a prior ATH zone that acted as support on retests.
+// Structural levels per instrument. Recent levels (current ATH, former ATH, the low between them, 200-DMA)
+// are computed from each instrument's own 2-year daily history by refreshInstrumentStructure(); the
+// older levels below are fixed historical facts that sit outside that window.
 const instrumentMap = {
-  SPY: {
-    ticker: 'SPY', yahoo: 'SPY', priceKey: 'spyPrice',
-    levels: [
-      { price: 781.62, label: 'Current ATH', date: 'Oct 2026' },   // updated live from daily history (refreshHistoryMetrics)
-      { price: 698, label: 'Jan 2026 ATH',   date: 'Jan 2026', retested: 'Nov 2026' },
-      { price: 590, label: 'Mid-2024 ATH',   date: 'Jul 2024' },
-      { price: 480, label: 'Jan 2022 ATH',   date: 'Jan 2022', retested: 'Apr 2025' },
-      { price: 340, label: 'Pre-COVID ATH',  date: 'Feb 2020', retested: 'Oct 2022' },
-    ]
-  },
-  ES: {
-    ticker: 'ES1!', yahoo: 'ES=F', priceKey: 'esPrice',
-    levels: [
-      { price: 7897.5, label: 'Current ATH',        date: 'Oct 2026' },
-      { price: 7093, label: 'Jan 2026 ATH',         date: 'Jan 2026' },
-      { price: 6300, label: '2024 Consolidation',  date: 'Mid-2024', retested: 'Mar 2026' },
-      { price: 5050, label: 'Jan 2022 ATH',         date: 'Jan 2022', retested: 'Apr 2025' },
-    ]
-  },
-  NQ: {
-    ticker: 'NQ1!', yahoo: 'NQ=F', priceKey: 'nqPrice',
-    levels: [
-      { price: 31616.5, label: 'Current ATH',    date: '2026' },
-      { price: 26864, label: 'Jan 2026 ATH',     date: 'Jan 2026' },
-      { price: 23276, label: 'Supertrend Level', date: 'Weekly ST' },
-      { price: 17383, label: 'Structural Low',   date: '2024' },
-    ]
-  },
-  QQQ: {
-    ticker: 'QQQ', yahoo: 'QQQ', priceKey: 'qqqPrice',
-    levels: [
-      { price: 762.86, label: 'Current ATH',            date: '2026' },
-      { price: 637, label: 'Jan 2026 ATH',              date: 'Jan 2026' },
-      { price: 535, label: 'Mid-2024 Range',             date: 'Mid-2024' },
-      { price: 402, label: 'Tariff Low / 2022 ATH Zone', date: 'Jan 2022', retested: 'Apr 2025' },
-    ]
-  },
-  IWM: {
-    ticker: 'IWM', yahoo: 'IWM', priceKey: 'iwmPrice',
-    levels: [
-      { price: 305.18, label: 'Current ATH', date: '2026' },
-      { price: 244, label: '2021 ATH',      date: 'Nov 2021' },
-      { price: 197, label: 'Range Support', date: '2024' },
-    ]
-  }
+  SPY: { ticker:'SPY',  yahoo:'SPY',  priceKey:'spyPrice', deep:[
+      { price: 613, label: 'Feb 2025 ATH',  date: 'Feb 2025', retested: 'Mar 2026' },
+      { price: 480, label: 'Jan 2022 ATH',  date: 'Jan 2022', retested: 'Apr 2025' },
+      { price: 340, label: 'Pre-COVID ATH', date: 'Feb 2020', retested: 'Oct 2022' } ], levels:[] },
+  ES:  { ticker:'ES1!', yahoo:'ES=F', priceKey:'esPrice', deep:[
+      { price: 4818, label: 'Jan 2022 ATH', date: 'Jan 2022', retested: 'Apr 2025' } ], levels:[] },
+  NQ:  { ticker:'NQ1!', yahoo:'NQ=F', priceKey:'nqPrice', deep:[
+      { price: 16767, label: 'Nov 2021 ATH', date: 'Nov 2021', retested: 'Apr 2025' } ], levels:[] },
+  QQQ: { ticker:'QQQ',  yahoo:'QQQ',  priceKey:'qqqPrice', deep:[
+      { price: 408, label: 'Nov 2021 ATH', date: 'Nov 2021', retested: 'Apr 2025' } ], levels:[] },
+  IWM: { ticker:'IWM',  yahoo:'IWM',  priceKey:'iwmPrice', deep:[
+      { price: 244, label: 'Nov 2021 ATH', date: 'Nov 2021' } ], levels:[] },
 };
+// Turn a market-structure object into level rows (newest/highest first), merged with the deep levels
+function applyLiveLevels(key, m){
+  const im=instrumentMap[key]; if(!im) return;
+  const mon=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):'';
+  const live=[];
+  if(m){
+    if(m.ath) live.push({price:m.ath,label:'Current ATH',date:mon(m.athDate),live:true});
+    if(m.formerAth) live.push({price:m.formerAth,label:'Former ATH '+mon(m.formerAthDate),date:mon(m.formerAthDate),live:true,former:true});
+    if(m.priorLow) live.push({price:m.priorLow,label:mon(m.priorLowDate)+' low',date:mon(m.priorLowDate),live:true});
+    if(m.d200) live.push({price:m.d200,label:'200-DMA',date:'live',live:true,ma:true});
+  }
+  const top=live.length?Math.min(...live.filter(l=>!l.ma).map(l=>l.price)):Infinity;
+  im.levels=[...live,...im.deep.filter(d=>d.price<top*0.97)].sort((a,b)=>b.price-a.price);
+  im.structure=m||null;
+}
+// Initial levels before any history loads (SPY from the verified fallback; others deep-only until fetched)
+try{ applyLiveLevels('SPY', LEVELS_FALLBACK); ['ES','NQ','QQQ','IWM'].forEach(k=>applyLiveLevels(k,null)); }catch(e){}
+const INST_STRUCT_KEY='btf-inst-structure';
+let instStruct=null;
+async function refreshInstrumentStructure(force){
+  try{ if(!instStruct) instStruct=JSON.parse(localStorage.getItem(INST_STRUCT_KEY)||'null'); }catch(e){}
+  if(instStruct&&instStruct.by) Object.entries(instStruct.by).forEach(([k,m])=>applyLiveLevels(k,m));
+  if(!force&&instStruct&&Date.now()-instStruct.ts<6*3600e3) return instStruct;
+  const list=[['QQQ','QQQ'],['IWM','IWM'],['ES','ES%3DF'],['NQ','NQ%3DF']];
+  const res=await Promise.allSettled(list.map(([,t])=>fetchYahooDaily(t,'range=2y')));
+  const by={...((instStruct&&instStruct.by)||{})};
+  res.forEach((r,j)=>{
+    if(r.status!=='fulfilled'||!r.value||!r.value.ok||r.value.c.length<220) return;
+    const v=r.value, ser={d:v.t.map(etDate),c:v.c,h:v.h,l:v.l};
+    const m=computeMarketStructure(ser,{sma200:rollingSMA(v.c,200)});
+    if(m){ by[list[j][0]]=m; applyLiveLevels(list[j][0],m); }
+  });
+  instStruct={ts:Date.now(),by};
+  try{ localStorage.setItem(INST_STRUCT_KEY,JSON.stringify(instStruct)); }catch(e){}
+  return instStruct;
+}
+// Levels in the {price,name} shape the confluence/RSI panels use
+function liveLevels(key){ return (instrumentMap[key]?.levels||[]).filter(l=>l.label!=='Current ATH').map(l=>({price:l.price,name:l.label})); }
 
 // Returns {level, distancePct, atSupport} for the nearest structural level BELOW current price.
 // atSupport = within 3% of level. Returns null if no levels below price.
@@ -3855,7 +3863,7 @@ function refreshHistoryMetrics(){
   { let hiI=0; ser.h.forEach((v,k)=>{ if(v!=null&&v>=ser.h[hiI]) hiI=k; });
     let loI=hiI; for(let k=hiI;k<ser.l.length;k++) if(ser.l[k]!=null&&ser.l[k]<ser.l[loI]) loI=k;
     pulseState.athRetest={ath:ser.h[hiI],athDate:ser.d[hiI],low:ser.l[loI],lowDate:ser.d[loI]};
-    try{ const lv=instrumentMap.SPY.levels.find(l=>l.label==='Current ATH'); if(lv&&ser.h[hiI]) lv.price=Math.round(ser.h[hiI]*100)/100; }catch(e){} }
+    try{ if(pulseState.levels) applyLiveLevels('SPY',pulseState.levels); }catch(e){} }
   try{ const prev=parseFloat(localStorage.getItem('btf-spy-ath'))||0; if(hi>prev) localStorage.setItem('btf-spy-ath',String(hi)); }catch(e){}
   pulseState.spy200dma=pre.sma200[i];
   pulseState.spyPct200=m.pct200Now;
@@ -3915,6 +3923,7 @@ function computeMarketStructure(ser,pre){
 // Fallback when daily history hasn't loaded yet (verified Nov 30 2026, TradingView)
 const LEVELS_FALLBACK={ath:781.62,athDate:'2026-10-06',lowSinceAth:686.75,lowSinceAthDate:'2026-11-20',formerAth:697.84,formerAthDate:'2026-01-27',priorLow:629.28,priorLowDate:'2026-03-30',breakoutDate:'2026-04-15',d50:null,d200:null,price:null};
 function mktLevels(){ return pulseState.levels||LEVELS_FALLBACK; }
+try{ if(!instrumentMap.SPY.structure) applyLiveLevels('SPY', LEVELS_FALLBACK); }catch(e){}
 const fmt$=v=>v==null?'—':'$'+(v>=1000?Math.round(v).toLocaleString():v.toFixed(0));
 const fmtMonth=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):'';
 const fmtDay=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
@@ -4040,6 +4049,7 @@ async function updateHistoryLayer(force){
   await refreshDailyHistory(force);
   _hmMemo=''; refreshHistoryMetrics();
   try{ await checkLeadersHoldUp(false); }catch(e){}
+  try{ await refreshInstrumentStructure(false); }catch(e){}
   try{ await refreshMacro(false); }catch(e){}
   try{ await loadBreadth(); }catch(e){}
   _hmMemo=''; refreshHistoryMetrics();
@@ -8096,11 +8106,11 @@ renderBacktest();
 
 // ===== RSI CONFLUENCE PANEL =====
 const RSI_INSTRUMENTS=[
-  {key:'SPY', priceKey:'spyPrice', rsiKey:'rsiSPY',  wRsiKey:'weeklyRsiSPY',  support:480,  supportLabel:'$480 (prior ATH 2021)',    color:'#3b82f6'},
-  {key:'QQQ', priceKey:'qqqPrice', rsiKey:'rsiQQQ',  wRsiKey:'weeklyRsiQQQ',  support:395,  supportLabel:'$395 (prior ATH 2021)',    color:'#8b5cf6'},
-  {key:'IWM', priceKey:'iwmPrice', rsiKey:'rsiIWM',  wRsiKey:'weeklyRsiIWM',  support:170,  supportLabel:'$170 (prior ATH 2021)',    color:'#f59e0b'},
-  {key:'ES=F', priceKey:'esPrice', rsiKey:'rsiES',   wRsiKey:'weeklyRsiES',   support:4700, supportLabel:'~4,700 (prior ATH 2021)', color:'#22c55e'},
-  {key:'NQ=F', priceKey:'nqPrice', rsiKey:'rsiNQ',   wRsiKey:'weeklyRsiNQ',   support:16200,supportLabel:'~16,200 (prior ATH 2021)',color:'#ec4899'},
+  {key:'SPY', priceKey:'spyPrice', rsiKey:'rsiSPY',  wRsiKey:'weeklyRsiSPY',  lk:'SPY',   color:'#3b82f6'},
+  {key:'QQQ', priceKey:'qqqPrice', rsiKey:'rsiQQQ',  wRsiKey:'weeklyRsiQQQ',  lk:'QQQ',   color:'#8b5cf6'},
+  {key:'IWM', priceKey:'iwmPrice', rsiKey:'rsiIWM',  wRsiKey:'weeklyRsiIWM',  lk:'IWM',   color:'#f59e0b'},
+  {key:'ES=F', priceKey:'esPrice', rsiKey:'rsiES',   wRsiKey:'weeklyRsiES',   lk:'ES',  color:'#22c55e'},
+  {key:'NQ=F', priceKey:'nqPrice', rsiKey:'rsiNQ',   wRsiKey:'weeklyRsiNQ',   lk:'NQ', color:'#ec4899'},
 ];
 
 function renderRSIConfluence(){
@@ -8148,7 +8158,9 @@ function renderRSIConfluence(){
     const drColor=dr!=null?(dr<30?'#22c55e':dr<40?'#f59e0b':'rgba(255,255,255,0.5)'):'rgba(255,255,255,0.2)';
     const wrColor=wr!=null?(wr<35?'#22c55e':wr<45?'#f59e0b':'rgba(255,255,255,0.5)'):'rgba(255,255,255,0.2)';
     // Distance from support (positive = above, negative = below/at)
-    const distPct=price!=null?((price-inst.support)/inst.support*100):null;
+    const ns=price!=null?calcNearestSupport(price,instrumentMap[inst.lk]?.levels||[]):null;
+    inst.support=ns?ns.level.price:null; inst.supportLabel=ns?fmt$(ns.level.price).replace(/^\$/,inst.lk==='ES'||inst.lk==='NQ'?'':'$')+' ('+ns.level.label+')':'—';
+    const distPct=price!=null&&inst.support?((price-inst.support)/inst.support*100):null;
     const atSupport=distPct!=null&&distPct>=-1&&distPct<3;
     const distStr=distPct!=null?(distPct>=0?'+':'')+distPct.toFixed(1)+'%':'—';
     const distColor=atSupport?'#22c55e':distPct!=null&&distPct<8?'#f59e0b':'rgba(255,255,255,0.3)';
@@ -9790,19 +9802,19 @@ function calcWeeklySupertrend(closes, atrPeriod=10, factor=3.0) {
 const TRIPLE_INSTRUMENTS=[
   {key:'SPY',  ticker:'SPY',  label:'SPY (S&P ETF)',      color:'#22d3ee', futures:false,
    priceKey:'spyPrice', rsiKey:'rsiSPY', weeklyRsiKey:'weeklyRsiSPY', volKey:'spyVol', avgVolKey:'spy20dAvgVol',
-   levels:[{price:480,name:'Jan 2022 ATH'},{price:565,name:'Mid-2024 ATH'},{price:590,name:'Mid-2024 ATH upper'},{price:610,name:'Sep 2024 ATH zone'}]},
+   get levels(){ return liveLevels('SPY'); }},
   {key:'QQQ',  ticker:'QQQ',  label:'QQQ (Nasdaq ETF)',   color:'#a855f7', futures:false,
    priceKey:'qqqPrice', rsiKey:'rsiQQQ', weeklyRsiKey:'weeklyRsiQQQ', volKey:'qqqVol', avgVolKey:'qqq20dAvgVol',
-   levels:[{price:350,name:'2022 ATH zone'},{price:402,name:'Apr 2025 structural low'},{price:430,name:'Pre-2022 ATH zone'},{price:480,name:'Late-2024 support'}]},
+   get levels(){ return liveLevels('QQQ'); }},
   {key:'IWM',  ticker:'IWM',  label:'IWM (Russell 2000)', color:'#3b82f6', futures:false,
    priceKey:'iwmPrice', rsiKey:'rsiIWM', weeklyRsiKey:'weeklyRsiIWM', volKey:'iwmVol', avgVolKey:'iwm20dAvgVol',
-   levels:[{price:171,name:'Nov 2021 ATH zone'},{price:188,name:'2023 resistance zone'},{price:195,name:'2024 support'}]},
+   get levels(){ return liveLevels('IWM'); }},
   {key:'ES',   ticker:'ES=F', label:'ES1! (S&P Futures)', color:'#22c55e', futures:true,
    priceKey:'esPrice',  rsiKey:'rsiES',  weeklyRsiKey:'weeklyRsiES',  volKey:'esVol',  avgVolKey:'es20dAvgVol',
-   levels:[{price:4818,name:'Jan 2022 ATH zone'},{price:5050,name:'Sep 2024 ATH zone'},{price:5264,name:'Pre-tariff ATH zone'}]},
+   get levels(){ return liveLevels('ES'); }},
   {key:'NQ',   ticker:'NQ=F', label:'NQ1! (Nasdaq Futures)',color:'#f59e0b', futures:true,
    priceKey:'nqPrice',  rsiKey:'rsiNQ',  weeklyRsiKey:'weeklyRsiNQ',  volKey:'nqVol',  avgVolKey:'nq20dAvgVol',
-   levels:[{price:15000,name:'2023 ATH zone'},{price:17383,name:'2024 structural support'},{price:19200,name:'2024 support zone'}]},
+   get levels(){ return liveLevels('NQ'); }},
 ];
 
 function detectTripleConfluence(){
@@ -10409,7 +10421,7 @@ propagateData=function(){_origPropagate();checkAlerts();if(typeof updateZoneSumm
 // pulseState for stop placement, targets ATH, calculates shares/contracts
 // per instrument with scale-in schedule from bottom-type classifier.
 
-const PS_SUPPORTS=[480, 565, 590, 610, 630, 650];
+// Supports come from the live SPY structure (former ATH, prior low, 200-DMA, older ATHs)
 
 const PS_SCALE_TABLE={
   capitulation:     { initial:1.00, schedule:['100% now'] },
@@ -10436,8 +10448,8 @@ function calcPosition(){
   const bottomType=bResult?.type || null;
   const scale=PS_SCALE_TABLE[bottomType] || PS_SCALE_TABLE.stealth;
 
-  const nearestSupport=PS_SUPPORTS.reduce((best,s) =>
-    Math.abs(s-spyPrice)<Math.abs(best-spyPrice) ? s : best);
+  const _ns=calcNearestSupport(spyPrice, instrumentMap.SPY.levels.filter(l=>l.label!=='Current ATH'));
+  const nearestSupport=_ns?_ns.level.price:spyPrice*0.9;
   const stopPrice=nearestSupport*0.97;
   const riskPerShare=spyPrice-stopPrice;
 
