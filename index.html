@@ -11890,63 +11890,40 @@ fetchAllData();
   setInterval(tickClock, 1000);
 
   // ---------- TICKER TAPE ----------
-  // Seed with realistic-ish prices; simulated random-walk to look live.
-  const seeds = [
-    {sym:'SPY',   px: 587.42, scale: 0.0008},
-    {sym:'QQQ',   px: 512.18, scale: 0.0010},
-    {sym:'IWM',   px: 218.74, scale: 0.0012},
-    {sym:'DIA',   px: 432.55, scale: 0.0007},
-    {sym:'VIX',   px:  14.85, scale: 0.0050, integer:false},
-    {sym:'DXY',   px: 104.12, scale: 0.0006},
-    {sym:'/ES',   px: 5872.50, scale: 0.0008, deci:2},
-    {sym:'/NQ',   px: 20485.25, scale: 0.0010, deci:2},
-    {sym:'BTC',   px: 67842, scale: 0.0020, deci:0},
-    {sym:'ETH',   px: 3284.50, scale: 0.0025, deci:2},
-    {sym:'GOLD',  px: 2647.80, scale: 0.0009, deci:2},
-    {sym:'WTI',   px:  78.42, scale: 0.0030, deci:2},
-    {sym:'US10Y', px:   4.28, scale: 0.0040, deci:3, isYield:true},
-    {sym:'US30Y', px:   4.62, scale: 0.0035, deci:3, isYield:true},
-    {sym:'EUR/USD',px: 1.0842, scale: 0.0006, deci:4},
-    {sym:'USD/JPY',px:149.85, scale: 0.0008, deci:2},
-    {sym:'COPPER',px:   4.12, scale: 0.0020, deci:3},
-    {sym:'SILVER',px:  31.24, scale: 0.0025, deci:2}
+  // Live values only — each item is read from pulseState on every refresh; items with no data are hidden.
+  const TAPE=[
+    {sym:'SPY',   px:'spyPrice', ch:'spyChange', deci:2},
+    {sym:'QQQ',   px:'qqqPrice', ch:'qqqChange', deci:2},
+    {sym:'IWM',   px:'iwmPrice', ch:'iwmChange', deci:2},
+    {sym:'VIX',   px:'vix',      ch:'vixChange', deci:2},
+    {sym:'/ES',   px:'esPrice',  ch:'esChange',  deci:2},
+    {sym:'/NQ',   px:'nqPrice',  ch:'nqChange',  deci:2},
+    {sym:'BTC',   px:'btcPrice', ch:'btcChange24h', deci:0},
+    {sym:'GOLD',  px:'goldPrice',ch:null,        deci:2},
+    {sym:'WTI',   px:'oilPrice', ch:'oilChange', deci:2},
+    {sym:'US2Y',  px:'yield2y',  ch:null,        deci:2, pct:true},
+    {sym:'US10Y', px:'tnx',      ch:null,        deci:2, pct:true},
+    {sym:'US30Y', px:'yield30y', ch:null,        deci:2, pct:true},
   ];
-  // open-of-day baseline so deltas stay meaningful
-  seeds.forEach(s => { s.open = s.px; s.deci = s.deci !== undefined ? s.deci : 2; });
-
-  function tickPrice(s){
-    const drift = (Math.random() - 0.5) * 2 * s.scale * s.px;
-    s.px = Math.max(0.0001, s.px + drift);
-    return s;
+  function fmt(v,deci){ return deci===0?Math.round(v).toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:deci,maximumFractionDigits:deci}); }
+  function delta(c){
+    if(c==null||!isFinite(c)) return '';
+    const cls=c>0?'tick-up':c<0?'tick-down':'tick-flat', arrow=c>0?'▲':c<0?'▼':'●', sign=c>0?'+':'';
+    return `<span class="tick-delta ${cls}">${arrow} ${sign}${c.toFixed(2)}%</span>`;
   }
-  function fmt(s){
-    const v = s.px;
-    if(s.deci === 0) return v.toLocaleString('en-US',{maximumFractionDigits:0});
-    return v.toLocaleString('en-US',{minimumFractionDigits:s.deci, maximumFractionDigits:s.deci});
-  }
-  function delta(s){
-    const d = s.px - s.open;
-    const pct = (d / s.open) * 100;
-    const cls = d > 0 ? 'tick-up' : d < 0 ? 'tick-down' : 'tick-flat';
-    const arrow = d > 0 ? '▲' : d < 0 ? '▼' : '●';
-    const sign = d > 0 ? '+' : '';
-    const dStr = s.deci === 0 ? Math.round(d).toLocaleString() : d.toFixed(s.deci);
-    return `<span class="tick-delta ${cls}">${arrow} ${sign}${dStr} (${sign}${pct.toFixed(2)}%)</span>`;
-  }
+  let _tapeSig='';
   function renderTicker(){
     const track = document.getElementById('ticker-track');
-    if(!track) return;
-    const html = seeds.map(s =>
-      `<div class="tick-item"><span class="tick-sym">${s.sym}</span><span class="tick-px">${fmt(s)}</span>${delta(s)}</div>`
-    ).join('');
+    if(!track || typeof pulseState==='undefined') return;
+    const items=TAPE.map(t=>{ const v=pulseState[t.px]; if(v==null||!isFinite(v)) return null;
+      return `<div class="tick-item"><span class="tick-sym">${t.sym}</span><span class="tick-px">${fmt(v,t.deci)}${t.pct?'%':''}</span>${delta(t.ch?pulseState[t.ch]:null)}</div>`; }).filter(Boolean);
+    const html=items.length?items.join(''):'<div class="tick-item"><span class="tick-sym">Loading live quotes…</span></div>';
+    if(html===_tapeSig) return; _tapeSig=html;
     // Duplicate to make the marquee seamless (-50% translate)
     track.innerHTML = html + html;
   }
   renderTicker();
-  setInterval(() => {
-    seeds.forEach(tickPrice);
-    renderTicker();
-  }, 1800);
+  setInterval(renderTicker, 5000);
 
   // ---------- MEGA-HERO sync ----------
   // Mirror the canonical hero-score number into the big display, plus
@@ -12008,20 +11985,11 @@ fetchAllData();
     if(!svg) return;
     const lowEl = document.getElementById('mh-spark-low');
     const highEl = document.getElementById('mh-spark-high');
-    // If we don't have enough real history yet, seed with a believable curve
-    let data = scoreHistory.slice();
-    if(data.length < 6){
-      const target = data[data.length-1] || 5;
-      const seed = [];
-      let v = Math.max(1, Math.min(9, target - 1.5));
-      for(let i=0;i<24;i++){
-        v += (Math.random()-0.5)*0.6;
-        v = Math.max(0, Math.min(10, v));
-        seed.push(v);
-      }
-      seed.push(target);
-      data = seed;
-    }
+    // Real history only: the saved daily ratings (btf-score-history), then this session's readings
+    let data=[];
+    try{ data=JSON.parse(localStorage.getItem('btf-score-history')||'[]').map(e=>e.score).filter(v=>typeof v==='number'); }catch(e){}
+    data=[...data,...scoreHistory].slice(-60);
+    if(data.length<2){ svg.innerHTML=''; if(lowEl) lowEl.textContent=''; if(highEl) highEl.textContent=''; return; }
     const W = 600, H = 56, pad = 4;
     const min = Math.min(...data), max = Math.max(...data);
     const range = (max - min) || 1;
