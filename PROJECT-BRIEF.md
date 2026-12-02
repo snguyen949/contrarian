@@ -10,10 +10,26 @@ verified, what is known to be weak, and the open ideas. Plain text / Markdown.
 
 ---
 
-> **Data**: a file named `btf-data-export-YYYY-MM-DD.json` may accompany this brief. It is the owner's own data
-> (History & Tools › Tools › "Download data for review", or `http://localhost:8787/api/export`): `latest` = the most
-> recent full reading (every input and every signal's score/reading), `dailyRatings` = one rating per trading day,
-> `dailySnapshots` = full readings for the last 30 days, `breadth`, and data-source health. It holds no API keys.
+> **Where the data is**: the owner's own data is in a file in the **same folder as this brief** (the project
+> root), named `btf-data-export-YYYY-MM-DD.json` (the date is the export day; if there are several, use the newest).
+> Open it alongside this brief. It was made with History & Tools › Tools › "Download data for review"
+> (`http://localhost:8787/api/export`). It holds no API keys. Contents:
+> - `about` — one-line description of the file.
+> - `exportedAt`, `version` — when it was made and the server version.
+> - `keysConfigured` — which optional data sources have keys (true/false only).
+> - `latest` — the most recent full reading: `score` (0–10), `label` (verdict), `buyGate`, `regime`, `clusters`
+>   (A–E, 0–1 each; see section 4.1), `bonuses` (each term of the formula in section 4.3), `bearRisk`
+>   (section 4.4), `checklist` (five signs of a bottom), `inputs` (raw market values, e.g. `vix`, `cnnFG`,
+>   `hySpread`, `spyPctFromATH`), and `signals` (all 25 indicators: `id`, `cluster`, `score`, `reading`).
+>   Signal ids match the table in section 4.1 (e.g. `vixTermStructure` = VIX/VIX3M, `spyRsiDepth` = daily RSI).
+> - `dailyRatings` — one row per US trading day since the owner's server started recording: date, score, label,
+>   buy gate, regime, the five cluster values `cl_a`…`cl_e`, bear-risk regime/warnings/stage, SPY and VIX.
+> - `dailySnapshots` — the full `latest`-style reading for each of the last 30 days (`date` + `snapshot`).
+> - `historyStats` — how many ratings are stored and the date range they cover.
+> - `breadth` — S&P 500 breadth computed from all constituents (section 6).
+> - `sources` — health of each data provider (last success/failure, whether a cached copy was served).
+> The recorded history only starts when the owner's local server was first run (late Nov 2026), so it is short;
+> the long-run evidence is in section 9 and in the dashboard's Past Pullbacks tab, which download market history.
 
 ## 1. Purpose in one paragraph
 

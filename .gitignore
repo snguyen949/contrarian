@@ -3,3 +3,6 @@
 data/
 node_modules/
 *.log
+
+# Data exports for review stay on this PC
+btf-data-export-*.json
