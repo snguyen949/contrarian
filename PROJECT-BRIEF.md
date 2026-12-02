@@ -10,6 +10,11 @@ verified, what is known to be weak, and the open ideas. Plain text / Markdown.
 
 ---
 
+> **Data**: a file named `btf-data-export-YYYY-MM-DD.json` may accompany this brief. It is the owner's own data
+> (History & Tools › Tools › "Download data for review", or `http://localhost:8787/api/export`): `latest` = the most
+> recent full reading (every input and every signal's score/reading), `dailyRatings` = one rating per trading day,
+> `dailySnapshots` = full readings for the last 30 days, `breadth`, and data-source health. It holds no API keys.
+
 ## 1. Purpose in one paragraph
 
 A personal decision tool for one investor who buys US stock-market pullbacks (SPY, and by extension
@@ -109,6 +114,7 @@ server/app.js      HTTP server (Node 22+, zero dependencies) on 127.0.0.1:8787
   /api/groq        server-side LLM call for headline classification
   per-host TTL cache in data/cache, serves last good copy up to 7 days when a source is down
   /api/sources /api/health /api/latest /api/engine/run /api/history(.csv) /api/history/import /api/breadth(/run)
+  /api/export      one JSON file of ratings, full readings, breadth and source health (keys scrubbed)
 server/engine.js   headless engine: runs index.html's own script in a Node vm with a stub DOM → identical score
                    to the browser, on a schedule; writes data/latest.json and every snapshot to history
 server/history.js  SQLite (node:sqlite) rating history in data/history.db (JSON-lines fallback); daily = last

@@ -81,6 +81,13 @@ and a **Download CSV** link for Excel. The first time you open the page through 
 browser's own 30-day history is imported for days the engine hasn't covered. Back up the whole
 history by copying `data\history.db`.
 
+## 4e. Exporting your data
+
+**History & Tools › Tools › Download data for review** saves `btf-data-export-<date>.json`: your full rating
+history, the complete inputs and signal readings for the last 30 days, breadth, and data-source status. It's handy
+for a spreadsheet or for another AI to analyse. It contains no API keys (the file only says which keys are set).
+For the raw rating table there's also `http://localhost:8787/api/history.csv?days=36500`.
+
 ## 5. Run it in the background, always on (recommended)
 
 From an **Administrator** PowerShell (right-click PowerShell → *Run as administrator*):

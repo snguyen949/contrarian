@@ -2617,6 +2617,10 @@
         <button onclick="exportDashboard('json')" style="padding:8px 16px;border:1px solid var(--cyan);border-radius:6px;background:rgba(34,211,238,0.1);color:var(--cyan);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--sans)">💾 Export Data (JSON)</button>
       </div>
       <div id="export-status" style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:6px"></div>
+      <div id="export-review" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <a href="/api/export" download style="display:inline-block;padding:8px 16px;border:1px solid var(--green);border-radius:6px;color:var(--green);font-size:11px;font-weight:700;text-decoration:none">⬇ Download data for review (.json)</a>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5">Your full rating history plus every input and signal reading from your data sources — for analysis in a spreadsheet or by another AI. No API keys are included.</div>
+      </div>
     </div>
 
     <!-- Backtest -->
@@ -3422,6 +3426,8 @@ function showSection(sec){ const b=[...document.querySelectorAll('.tab-btn:not(.
   document.querySelectorAll('.tab-btn:not(.grp-btn)').forEach(b=>b.addEventListener('click',()=>_navSync(b.dataset.tab)));
   _navApply('today');
 })();
+// Data export for review (local server only)
+try{ if(LOCAL_MODE&&!(window.BTF_LOCAL&&window.BTF_LOCAL.headless)){ const e=document.getElementById('export-review'); if(e) e.style.display=''; } }catch(e){}
 // Panels that only fill in with an API key you haven't added: hidden, with one line naming the keys
 function hideKeyPanels(){
   const box=document.getElementById('tab-pulse'); if(!box||typeof box.querySelector!=='function') return;

@@ -331,6 +331,25 @@ const server = http.createServer(async (req, res) => {
       log('history', `imported ${added} day(s) from browser history`);
       return send(res, 200, 'application/json', JSON.stringify({ added }));
     }
+    if (url.pathname === '/api/export') {
+      // Everything the dashboard has computed from your data sources, in one file for review or analysis.
+      // Contains readings and ratings only: API keys are never stored in these, and any key value is scrubbed anyway.
+      const since = d => new Date(Date.now() - d * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      const bundle = {
+        about: 'BTF contrarian dashboard data export. latest = most recent full reading (every input and signal); dailyRatings = one rating per trading day (summary columns); dailySnapshots = full readings, one per day, for the last 30 days; breadth = S&P 500 breadth from all constituents; sources = data-source health. See PROJECT-BRIEF.md for what each field means.',
+        exportedAt: new Date().toISOString(), version: VERSION,
+        keysConfigured: keyStatus(),
+        latest: engine ? engine.latest() : null,
+        engine: engine ? engine.status() : null,
+        dailyRatings: history ? history.daily(since(36500)) : [],
+        dailySnapshots: history && history.dailyFull ? history.dailyFull(since(30)) : [],
+        historyStats: history ? history.stats() : null,
+        breadth: breadth ? breadth.result() : null,
+        sources: [...health.entries()].map(([host, h]) => ({ host, ...h })).sort((a, b) => a.host.localeCompare(b.host)),
+      };
+      const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      return send(res, 200, 'application/json', redact(JSON.stringify(bundle, null, 1)), { 'Content-Disposition': `attachment; filename="btf-data-export-${day}.json"` });
+    }
     if (url.pathname === '/api/breadth') {
       return send(res, 200, 'application/json', JSON.stringify({ result: breadth ? breadth.result() : null, status: breadth ? breadth.status() : { off: true } }));
     }

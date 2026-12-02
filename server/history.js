@@ -61,6 +61,12 @@ async function openSqlite(file, log) {
       return db.prepare(`SELECT ${SUMMARY.join(',')} FROM ratings WHERE ts >= ? ORDER BY ts DESC LIMIT ?`).all(fromIso, limit).reverse();
     },
     snapshot(id) { const r = db.prepare('SELECT json FROM ratings WHERE id = ?').get(id); return r && r.json ? JSON.parse(r.json) : null; },
+    // Full snapshot (every input and signal reading) for each day's last valid rating — kept for the last 30 days
+    dailyFull(fromDate) {
+      return db.prepare(`SELECT et_date, json FROM ratings WHERE id IN
+        (SELECT MAX(id) FROM ratings WHERE valid = 1 AND json IS NOT NULL AND et_date >= ? GROUP BY et_date) ORDER BY et_date`).all(fromDate)
+        .map(r => ({ date: r.et_date, snapshot: JSON.parse(r.json) }));
+    },
     stats() {
       const r = db.prepare("SELECT COUNT(*) n, SUM(valid) v, MIN(ts) first, MAX(ts) last, COUNT(DISTINCT et_date) days FROM ratings").get();
       let size = 0; try { size = fs.statSync(file).size; } catch {}
@@ -80,6 +86,7 @@ function openJsonl(file, log) {
     daily(fromDate) { const by = new Map(); for (const r of read()) if (r.valid && r.et_date >= fromDate) by.set(r.et_date, r); return [...by.values()].sort((a, b) => a.et_date.localeCompare(b.et_date)); },
     range(fromIso, limit) { return read().filter(r => r.ts >= fromIso).slice(-limit); },
     snapshot() { return null; },
+    dailyFull() { return []; },
     stats() { const a = read(); return { rows: a.length, validRows: a.filter(r => r.valid).length, days: new Set(a.map(r => r.et_date)).size, first: a[0]?.ts ?? null, last: a.at(-1)?.ts ?? null, bytes: (() => { try { return fs.statSync(file).size; } catch { return 0; } })() }; },
     close() {},
   };
