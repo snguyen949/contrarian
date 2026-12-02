@@ -408,6 +408,49 @@
 
   /* Panel cards */
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+  /* ===== TODAY TAB + ⓘ explanations ===== */
+  #tab-today .td-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:14px}
+  #tab-today .td-hero{padding:22px 24px}
+  #tab-today .td-verdict{font:800 34px/1.1 var(--sans);letter-spacing:.02em}
+  #tab-today .td-score{margin-top:6px;font:14px var(--mono);color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #tab-today .td-score b{font-size:20px}
+  #tab-today .td-gate{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin-left:8px}
+  #tab-today .td-why{margin:12px 0 0;font:15px/1.6 var(--sans);color:var(--text);max-width:820px}
+  #tab-today .td-h{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  #tab-today .td-dim{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  #tab-today .td-sub{color:var(--muted);font:13px var(--sans)}
+  #tab-today .td-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  #tab-today .td-part{border:1px solid var(--border);border-radius:8px;padding:12px;font:12px/1.5 var(--sans);color:var(--text)}
+  #tab-today .td-part-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  #tab-today .td-part-n{font-weight:700;font-size:13px}
+  #tab-today .td-pill{margin-left:auto;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;border:1px solid;border-radius:20px;padding:1px 8px}
+  #tab-today .td-bar{position:relative;height:8px;border-radius:4px;background:var(--border);overflow:hidden;margin-bottom:8px}
+  #tab-today .td-bar>div{height:100%;border-radius:4px}
+  #tab-today .td-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--muted);opacity:.5}
+  #tab-today .td-lead{margin-bottom:4px}
+  #tab-today .td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  #tab-today .td-grid .td-card{margin-bottom:0}
+  #tab-today .td-grid{margin-bottom:14px}
+  #tab-today .td-row{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  #tab-today .td-big{font:800 22px var(--sans)}
+  #tab-today .td-list{list-style:none;margin:0;padding:0;font:12.5px/1.8 var(--sans);color:var(--text)}
+  #tab-today .td-lv{display:grid;grid-template-columns:80px 1fr auto;gap:10px;padding:6px 8px;border-bottom:1px solid var(--border);font:12.5px var(--sans);color:var(--text)}
+  #tab-today .td-lv.now{background:rgba(34,211,238,0.08);border-radius:6px;font-weight:700;color:var(--cyan)}
+  #tab-today .td-lv-p{font-family:var(--mono)}
+  #tab-today .td-chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font:14px var(--mono);color:var(--text)}
+  #tab-today .td-chg .td-dim{font:11px var(--sans)}
+  #tab-today .td-more{font:12px var(--sans);color:var(--muted);padding:4px 2px 12px}
+  #tab-today .td-more a{color:var(--cyan);text-decoration:none}
+  .ib{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:italic 700 10px Georgia,serif;cursor:pointer;padding:0;flex-shrink:0;vertical-align:middle;margin-left:4px}
+  .ib:hover,.ib:focus-visible{border-color:var(--cyan);color:var(--cyan);outline:none}
+  .ib-pop{position:absolute;z-index:10000;background:var(--bg);border:1px solid var(--border-accent,var(--border));border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,0.45);font:12.5px/1.55 var(--sans);color:var(--text)}
+  .ib-pop .ib-h{font-weight:800;font-size:14px}
+  .ib-pop .ib-t{color:var(--muted);font-size:11px;margin-bottom:8px}
+  .ib-pop p{margin:0 0 6px}
+  .sig-plain{display:block;font-size:10px;color:var(--muted);font-weight:400}
+  html,body{overflow-x:clip}
+  @media (max-width:600px){ #tab-today .td-verdict{font-size:28px} #tab-today .td-card{padding:14px} }
+
   .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; font-weight: 700; }
 
   /* Bar charts */
@@ -1775,7 +1818,8 @@
 
   <!-- Tabs -->
   <div class="tabs" style="overflow-x:auto;flex-wrap:nowrap">
-    <button class="tab-btn active" data-tab="pulse">Daily Pulse</button>
+    <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="pulse">Daily Pulse</button>
     <button class="tab-btn" data-tab="sentiment">Sentiment</button>
     <button class="tab-btn" data-tab="retest">ATH Retest</button>
     <button class="tab-btn" data-tab="levels">Levels</button>
@@ -1784,8 +1828,13 @@
     <button class="tab-btn" data-tab="tools">Tools</button>
   </div>
 
+  <!-- ============ TODAY TAB (plain-English summary) ============ -->
+  <div id="tab-today" class="tab-panel active">
+    <div id="today-root"><div class="td-card"><div class="td-sub">Loading market data…</div></div></div>
+  </div>
+
   <!-- ============ DAILY PULSE TAB ============ -->
-  <div id="tab-pulse" class="tab-panel active">
+  <div id="tab-pulse" class="tab-panel">
 
     <!-- Mega Hero Score -->
     <section id="mega-hero" class="mh-mid">
@@ -2815,6 +2864,159 @@ function buyGateOpen(cm){
   return cm.A>0.5 && cm.B>0.5 && (cm.C>0.5 || cm.D>0.5 || cm.E>0.5);
 }
 
+// ===== PLAIN-ENGLISH GLOSSARY =====
+// One entry per metric: plain name, the technical name, and three short lines — what it is,
+// why it matters at bottoms, and what reading counts toward a buy. Shown by every ⓘ button.
+const METRIC_INFO = {
+  // The five parts of the score
+  A:{name:'Investor fear',tech:'Cluster A · Fear',what:'Surveys and sentiment gauges: are investors scared?',why:'Big bottoms happen when almost everyone is pessimistic — there is nobody left to sell.',buy:'Lit when the most fearful gauge in the group reaches its panic level (e.g. CNN Fear & Greed ≤ 14).'},
+  B:{name:'Market panic',tech:'Cluster B · Volatility',what:'Option prices and the VIX: is panic priced into the market?',why:'Fear in surveys is cheap; fear people pay for in options is real. Spikes mark the emotional peak of a selloff.',buy:'Lit when the VIX reaches ~35 or short-term fear jumps above 3-month fear.'},
+  C:{name:'Forced selling',tech:'Cluster C · Flows & positioning',what:'Volume, put buying, fund-manager exposure, cash and breadth: has everyone already sold?',why:'Lows form when sellers are exhausted — heavy volume, managers in cash, few stocks still in uptrends.',buy:'Lit by any one of: volume 2× normal, put/call ≥ 1.2, managers ≤ 40% invested, a cash surge, or ≤ 30% of stocks above their 200-day average.'},
+  D:{name:'Credit & economic stress',tech:'Cluster D · Credit',what:'Bond markets and financial conditions: is there real damage, or just nerves?',why:'When credit stress spikes and then eases, it usually marks the worst of a crisis. No credit stress = a shallower dip.',buy:'Lit by junk-bond spreads ≥ 5%, tight financial conditions, an inverted curve or a 10%+ drop from the high.'},
+  E:{name:'Selling exhaustion',tech:'Cluster E · Exhaustion',what:'How stretched the selloff got: oversold momentum, distance below trend, fading panic, capitulation volume.',why:'Bottoms need a washout. These measure whether selling has run its course. The score uses the two strongest readings.',buy:'Lit when SPY is deeply oversold (daily RSI ≤ 25 or weekly ≤ 33), 8%+ below its 200-day average, or the VIX has fallen 30% from a spike.'},
+  gate:{name:'Buy gate',tech:'A + B + (C or D or E)',what:'The minimum set of conditions before the dashboard will call a buy.',why:'Requiring fear and panic together, plus one sign of forced selling, credit stress or exhaustion, filters out ordinary dips.',buy:'Open when Investor fear AND Market panic are lit, plus at least one of the other three.'},
+  bear:{name:'Bear-market risk',tech:'5 recession / trend warnings',what:'Five checks that separate a normal pullback from a possible multi-year bear market: a falling 200-day average, a recent yield-curve inversion, rising unemployment, widening junk-bond spreads, and the Fed hiking or panic-cutting.',why:'Buying every dip works in corrections but gets trapped in bear markets (2000–02, 2008, 2022).',buy:'With 3+ warnings the dashboard buys in thirds: ⅓ at the signal, ⅓ when credit heals, ⅓ when the trend repairs.'},
+  // Individual signals
+  cnnFG:{name:'Investor fear index',tech:'CNN Fear & Greed',what:'CNN\'s 0–100 gauge built from 7 market measures (momentum, new highs vs lows, put/call, junk-bond demand, VIX, safe-haven demand, breadth).',why:'Readings this low only happen near real panics — it fell to low single digits in Mar 2020 and Apr 2025.',buy:'≤ 14 lights it fully.'},
+  cryptoFG:{name:'Crypto fear index',tech:'Crypto Fear & Greed (alternative.me)',what:'The same idea for crypto, 0–100.',why:'Crypto is the most speculative asset; extreme fear there often coincides with broad risk-off selling.',buy:'≤ 15.'},
+  aaii:{name:'Individual-investor bears',tech:'AAII Bearish %',what:'Weekly survey: the share of individual investors expecting stocks to fall over the next 6 months. Long-run average ~31%.',why:'Retail pessimism peaks near lows: 70% in Mar 2009, 62% in Apr 2025.',buy:'≥ 50%.'},
+  stockTwits:{name:'Social-media bears',tech:'StockTwits Bear %',what:'Share of SPY posts on StockTwits tagged bearish.',why:'A fast, crowd-level read of retail mood.',buy:'≥ 55% bearish.'},
+  polyRecession:{name:'Recession betting odds',tech:'Polymarket',what:'Prediction-market odds that the US enters a recession.',why:'When the crowd bets heavily on recession, much of the bad news is already in prices.',buy:'≥ 50%.'},
+  vixTermStructure:{name:'Short-term vs 3-month fear',tech:'VIX ÷ VIX3M',what:'Compares expected volatility over the next month with the next three months. Normally below 1.',why:'Above 1 ("backwardation") means traders panic about the next few weeks — this clusters at panic lows (2015, 2018, 2020, 2024, 2025).',buy:'Above 1.0.'},
+  vix:{name:'Volatility index',tech:'VIX',what:'The price of S&P 500 options, read as expected swings over the next 30 days. Normal: 12–20.',why:'Panic lows push it far up: 82 in Mar 2020, 60 intraday in Apr 2025, 65 intraday in Aug 2024.',buy:'≥ 35.'},
+  skew:{name:'Crash-insurance demand',tech:'Cboe SKEW',what:'How expensive far out-of-the-money puts (crash insurance) are versus normal options.',why:'During a selloff, a low SKEW means hedges have already been used or sold — fear is exhausting rather than building.',buy:'Below 120.'},
+  spyVolSpike:{name:'Selling volume',tech:'SPY volume ÷ 20-day average',what:'Today\'s SPY volume compared with its normal level.',why:'2× normal volume on a down day signals forced selling — margin calls and liquidation — often the panic low itself (Apr 7, 2025).',buy:'≥ 2×.'},
+  putcall:{name:'Put buying',tech:'Put/Call ratio',what:'Bearish put options bought for every call option.',why:'Heavy put buying = heavy hedging and pessimism, which unwinds into rallies.',buy:'≥ 1.2.'},
+  naaim:{name:'Fund-manager exposure',tech:'NAAIM Exposure Index',what:'Weekly survey of active managers\' stock exposure (100 = fully invested).',why:'When managers have already sold down, there is little selling left — and lots of cash to come back.',buy:'≤ 40.'},
+  moneyMarket:{name:'Cash piling up',tech:'Money-market fund assets (13 weeks)',what:'How fast money is flowing into money-market funds.',why:'A surge means investors fled to cash. That cash is future buying power.',buy:'≥ +8% in 13 weeks.'},
+  breadth200:{name:'Stocks in uptrends',tech:'% of S&P 500 above 200-day average',what:'The share of S&P 500 stocks trading above their own long-term average.',why:'A broad washout — few stocks left in uptrends — is typical of real lows, not shallow dips.',buy:'≤ 30%.'},
+  nfci:{name:'Financial stress index',tech:'Chicago Fed NFCI',what:'Weekly measure of credit, funding and risk conditions. 0 = average.',why:'Above 0 means money is getting harder to borrow — real stress, not just nerves.',buy:'Above 0.'},
+  hySpreads:{name:'Junk-bond stress',tech:'High-yield (HY) spread',what:'The extra yield investors demand to hold risky company bonds instead of Treasuries. Normal: ~3–4%.',why:'Spikes mark credit fear: ~11% in 2020, ~6% in 2022, ~4.6% in Apr 2025. A spike that then eases often marks the low.',buy:'≥ 5% (500 bps).'},
+  igSpreads:{name:'Quality-bond stress',tech:'Investment-grade (IG) spread',what:'The same extra yield for safer, investment-grade companies.',why:'When even quality borrowers are stressed, the selloff is serious.',buy:'≥ 1.5% (150 bps).'},
+  yieldCurve:{name:'Yield curve',tech:'10-year minus 2-year Treasury',what:'Long-term minus short-term interest rates. Normally positive.',why:'Negative ("inverted") means the bond market expects a slowdown and rate cuts.',buy:'≤ −0.5%.'},
+  spyDrawdown:{name:'Drop from the high',tech:'SPY % below all-time high',what:'How far SPY is below its all-time high.',why:'10% is a correction; most buyable lows in the dataset were 10–35% down.',buy:'≥ 10%.'},
+  tripleConfluence:{name:'Multi-market support test',tech:'Triple Confluence',what:'SPY, QQQ, IWM and S&P/Nasdaq futures checked together: at support, oversold, and on heavy volume.',why:'When several markets hit support and wash out at once, the low is broad-based.',buy:'≥ 1 market with all three, or ≥ 3 with two. Adds a bonus to the score.'},
+  geoCatalyst:{name:'Conflict-resolution odds',tech:'Prediction-market ceasefire odds',what:'Odds of a ceasefire or deal while SPY is well off its high.',why:'A resolution can trigger a sharp relief rally (Apr 2026 ceasefire).',buy:'Odds ≥ 45% with SPY ≥ 8% off its high. Adds a bonus to the score.'},
+  spyBelow200:{name:'Distance below trend',tech:'SPY vs 200-day average',what:'How far SPY is below its 200-day moving average (deepest of the last 10 sessions).',why:'Stretching far below the long-term trend is typical of washouts.',buy:'≥ 8% below.'},
+  spyRsiDepth:{name:'Daily oversold gauge',tech:'RSI(14), daily',what:'0–100 momentum gauge. Below 30 = oversold. Uses the lowest reading of the last 10 sessions.',why:'Deep oversold readings mark selling climaxes.',buy:'≤ 25.'},
+  spyWeeklyRsi:{name:'Weekly oversold gauge',tech:'RSI(14), weekly',what:'The same gauge on weekly bars (lowest of the last 3 weeks).',why:'Weekly readings this low are rare — they happen in real corrections and bear-market lows, not routine dips.',buy:'≤ 33.'},
+  vixDecay:{name:'Fear fading after a spike',tech:'VIX decay from peak',what:'How far the VIX has fallen from a recent spike above 28.',why:'Panic peaking and fading is often the first sign the low is in.',buy:'VIX down 30%+ from a 28+ peak.'},
+  capitulationBottom:{name:'Capitulation day',tech:'Capitulation volume (Coulling)',what:'A down day on 2× normal volume, confirmed by a wide range and a close well off the lows.',why:'The classic washout: retail panic-sells and big buyers absorb it.',buy:'Volume ≥ 2× plus confirmations.'},
+};
+function infoBtn(key){ return METRIC_INFO[key]?`<button type="button" class="ib" data-info="${key}" aria-label="What is ${METRIC_INFO[key].name}?">i</button>`:''; }
+// One popover for the whole page
+(function(){
+  if(typeof document==='undefined'||typeof document.addEventListener!=='function'||typeof window.addEventListener!=='function'||(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) return;
+  let pop=null;
+  const close=()=>{ if(pop){ pop.remove(); pop=null; } };
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('.ib');
+    if(!b){ if(pop&&!pop.contains(e.target)) close(); return; }
+    e.preventDefault(); e.stopPropagation();
+    const k=b.dataset.info, m=METRIC_INFO[k]; if(!m) return;
+    if(pop&&pop.dataset.k===k){ close(); return; }
+    close();
+    pop=document.createElement('div'); pop.className='ib-pop'; pop.dataset.k=k;
+    pop.innerHTML=`<div class="ib-h">${m.name}</div><div class="ib-t">${m.tech}</div>
+      <p><b>What it is.</b> ${m.what}</p><p><b>Why it matters.</b> ${m.why}</p><p><b>Buy signal.</b> ${m.buy}</p>`;
+    document.body.appendChild(pop);
+    const r=b.getBoundingClientRect(), w=Math.min(320,window.innerWidth-32);
+    pop.style.width=w+'px';
+    pop.style.left=Math.max(16,Math.min(window.innerWidth-w-16,r.left+window.scrollX-w/2+8))+'px';
+    pop.style.top=(r.bottom+window.scrollY+8)+'px';
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  window.addEventListener('resize',close);
+})();
+
+// ===== TODAY TAB =====
+// One screen: the verdict in plain words, the five parts of the score, bear-market risk,
+// where SPY sits against its levels, and what changed since the last trading day.
+const TODAY_PARTS=['A','B','C','D','E'];
+function _todayState(v){ return v>=0.75?['Lit','var(--green)']:v>0.5?['Lit','var(--green)']:v>=0.25?['Building','var(--amber)']:v>0?['Faint','var(--muted)']:['Quiet','var(--muted)']; }
+function renderToday(){
+  const root=document.getElementById('today-root'); if(!root||root.style===undefined) return;
+  const p=pulseState, cm=p.scoreClusterMax||{}, score=p.score;
+  if(score==null){ root.innerHTML='<div class="td-card"><div class="td-sub">Loading market data…</div></div>'; return; }
+  const gate=!!p.scoreBuyGate, br=p.bearRisk, L=(typeof mktLevels==='function')?mktLevels():{};
+  const lit=TODAY_PARTS.filter(k=>(cm[k]||0)>0.5);
+  // --- verdict
+  let verdict, vcol;
+  if(gate&&score>=7&&br&&br.regime==='high'){ verdict='BUY ⅓ STARTER'; vcol='var(--amber)'; }
+  else if(gate&&score>=7){ verdict='BUY'; vcol='var(--green)'; }
+  else if(score>=5){ verdict='GET READY'; vcol='var(--amber)'; }
+  else { verdict='WAIT'; vcol='var(--muted)'; }
+  const dd=p.spyPctFromATH, ath=(typeof spyATH==='function')?spyATH():null;
+  const ddTxt=dd!=null?(dd<0.5?'SPY is at its all-time high':`SPY is ${dd.toFixed(1)}% below its all-time high${ath?' ('+fmt$(ath)+')':''}`):'SPY\'s distance from its high is loading';
+  const name=k=>METRIC_INFO[k].name.toLowerCase();
+  let why;
+  if(gate) why=`The buy conditions are met: ${lit.map(name).join(', ')}.`;
+  else{
+    const need=[]; if(!((cm.A||0)>0.5)) need.push(name('A')); if(!((cm.B||0)>0.5)) need.push(name('B'));
+    if(!['C','D','E'].some(k=>(cm[k]||0)>0.5)) need.push('one of: '+['C','D','E'].map(name).join(' / '));
+    why=lit.length?`Lit so far: ${lit.map(name).join(', ')}. Still needed for a buy: ${need.join('; ')}.`:`None of the five bottom conditions is lit yet. A buy needs ${need.join('; ')}.`;
+  }
+  const brTxt=br&&br.regime==='high'?' Bear-market risk is high, so any buy would be staged in thirds.':'';
+  // --- five parts
+  const parts=TODAY_PARTS.map(k=>{
+    const v=cm[k]||0, [st,col]=_todayState(v);
+    const mem=signals.filter(s=>s.cluster===k).map(s=>{ let sc=0,r=null; try{ sc=Math.max(0,Math.min(1,s.score()||0)); r=s.reading(); }catch(e){} return {s,sc,r}; });
+    const withData=mem.filter(m=>m.r!=null&&m.r!=='');
+    const top=[...withData].sort((a,b)=>b.sc-a.sc)[0];
+    const lead=top?`${METRIC_INFO[top.s.id]?.name||top.s.name}: <b>${typeof top.r==='number'?top.r.toFixed(2):top.r}</b> <span class="td-dim">(buy at ${top.s.threshold})</span>`:'<span class="td-dim">No data yet</span>';
+    return `<div class="td-part">
+      <div class="td-part-h"><span class="td-part-n">${METRIC_INFO[k].name}</span>${infoBtn(k)}<span class="td-pill" style="color:${col};border-color:${col}">${st}</span></div>
+      <div class="td-bar"><div style="width:${Math.round(v*100)}%;background:${col}"></div><span class="td-mark" title="lit above 50%"></span></div>
+      <div class="td-lead">${lead}</div>
+      <div class="td-dim">${withData.length}/${mem.length} indicators reporting</div>
+    </div>`;
+  }).join('');
+  // --- bear-market risk
+  let bearHtml='<div class="td-dim">Needs the local server for unemployment, yield-curve and credit data.</div>';
+  if(br&&br.warns){
+    const seen=new Set(), ws=br.warns.filter(w=>!seen.has(w.id)&&seen.add(w.id));
+    const bcol=br.regime==='high'?'var(--red)':br.regime==='normal'?'var(--green)':'var(--muted)';
+    bearHtml=`<div class="td-row"><span class="td-big" style="color:${bcol}">${br.regime==='high'?'High':br.regime==='normal'?'Low':'Unknown'}</span><span class="td-dim">${br.count} of ${br.known} warnings on${br.known<5?' ('+(5-br.known)+' not loaded)':''}</span></div>
+      <div class="td-dim" style="font-size:11px;margin-bottom:4px"><span style="color:var(--red)">●</span> warning on &nbsp; <span style="color:var(--green)">●</span> clear &nbsp; ○ no data</div>
+      <ul class="td-list">${ws.map(w=>`<li><span style="color:${!w.known?'var(--muted)':w.on?'var(--red)':'var(--green)'}">${!w.known?'○':'●'}</span> ${w.label}${w.known&&w.detail?`<span class="td-dim"> — ${w.detail}</span>`:''}</li>`).join('')}</ul>`;
+  }
+  // --- levels ladder
+  const price=p.spyPrice;
+  const lv=((typeof instrumentMap!=='undefined'&&instrumentMap.SPY&&instrumentMap.SPY.levels)||[]).filter(l=>!price||l.price>price*0.7);
+  const plain=l=>l.label==='Current ATH'?'All-time high':l.label==='200-DMA'?'200-day average (long-term trend)':/^Former ATH/.test(l.label)?l.label.replace('Former ATH','Former high,')+' — first support':/low$/.test(l.label)?l.label.replace(' low',' pullback low'):l.label;
+  const rows=[...lv.map(l=>({p:l.price,t:plain(l)})),...(price?[{p:price,t:'SPY now',now:true}]:[])].sort((a,b)=>b.p-a.p);
+  const ladder=rows.map(r=>`<div class="td-lv${r.now?' now':''}"><span class="td-lv-p">${fmt$(r.p)}</span><span class="td-lv-t">${r.t}</span><span class="td-dim">${r.now||!price?'':((r.p/price-1)*100>=0?'+':'')+((r.p/price-1)*100).toFixed(1)+'%'}</span></div>`).join('');
+  // --- what changed since the previous trading day
+  let changed='<div class="td-dim">Builds up after the first full day of readings.</div>';
+  try{
+    const h=JSON.parse(localStorage.getItem('btf-score-history')||'[]'); const prev=h.length>=2?h[h.length-2]:null;
+    if(prev){
+      const d=(a,b,dp,pre='',suf='')=>a==null||b==null?'':`${pre}${a.toFixed(dp)}${suf} <span class="td-dim">(${(a-b>=0?'+':'')+(a-b).toFixed(dp)})</span>`;
+      const items=[['Score',d(score,prev.score,1)],['VIX',d(p.vix,prev.vix,1)],['SPY',price&&prev.spyPrice?`${fmt$(price)} <span class="td-dim">(${((price/prev.spyPrice-1)*100>=0?'+':'')}${((price/prev.spyPrice-1)*100).toFixed(1)}%)</span>`:''],['Fear & Greed',d(p.cnnFG??p.cryptoFG??null,prev.fng,0)]].filter(x=>x[1]);
+      const flips=prev.cl?TODAY_PARTS.filter(k=>((prev.cl[k]||0)>0.5)!==((cm[k]||0)>0.5)).map(k=>`${METRIC_INFO[k].name} ${(cm[k]||0)>0.5?'turned on':'turned off'}`):[];
+      changed=`<div class="td-chg">${items.map(([k,v])=>`<div><span class="td-dim">${k}</span><br>${v}</div>`).join('')}</div>
+        <div class="td-dim" style="margin-top:6px">vs ${new Date(prev.timestamp).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${flips.length?' · <b style="color:var(--text)">'+flips.join(' · ')+'</b>':' · no part of the score turned on or off'}</div>`;
+    }
+  }catch(e){}
+  root.innerHTML=`
+    <div class="td-card td-hero">
+      <div class="td-verdict" style="color:${vcol}">${verdict}</div>
+      <div class="td-score"><b>${score.toFixed(1)}</b><span class="td-dim"> / 10</span> <span class="td-gate" style="color:${gate?'var(--green)':'var(--muted)'}">Buy gate ${gate?'open':'closed'}</span>${infoBtn('gate')}</div>
+      <p class="td-why">${ddTxt}. ${why}${brTxt}</p>
+    </div>
+    <div class="td-card">
+      <div class="td-h">The five things a bottom needs <span class="td-dim">· ${lit.length} of 5 lit</span></div>
+      <div class="td-parts">${parts}</div>
+    </div>
+    <div class="td-grid">
+      <div class="td-card"><div class="td-h">Bear-market risk ${infoBtn('bear')}</div>${bearHtml}</div>
+      <div class="td-card"><div class="td-h">Where SPY is</div>${ladder||'<div class="td-dim">Loading levels…</div>'}</div>
+    </div>
+    <div class="td-card"><div class="td-h">What changed since the last trading day</div>${changed}</div>
+    <div class="td-more">Want more? <a href="#" data-goto="pulse">Every signal (Daily Pulse)</a> · <a href="#" data-goto="sentiment">Compare to past pullbacks</a> · <a href="#" data-goto="retest">Levels chart</a> · <a href="#" data-goto="history">Rating history</a></div>`;
+  root.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const b=document.querySelector('.tab-btn[data-tab="'+a.dataset.goto+'"]'); if(b){ b.click(); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY-10}); } });
+}
+
 // ===== DYNAMIC PRICE ANCHORS =====
 // SPY all-time high from daily history (or the last persisted high). Returns null until one of those is
 // known — never an invented number; callers show "—" / skip the logic instead.
@@ -3136,7 +3338,7 @@ function recalcScore(){
     return `<div class="sig-row">
       <div class="sig-dot" style="background:${sc>=0.75?'#22c55e':sc>=0.5?'#f59e0b':sc>0?'#f97316':'rgba(255,255,255,0.1)'};${sc>=0.75?'box-shadow:0 0 8px #22c55e60':''}"></div>
       <div class="sig-info">
-        <span class="sig-name"><span class="cluster-badge cluster-${s.cluster}">${s.cluster}</span>${s.name}</span>
+        <span class="sig-name"><span class="cluster-badge cluster-${s.cluster}">${s.cluster}</span>${METRIC_INFO[s.id]?METRIC_INFO[s.id].name:s.name}${infoBtn(s.id)}<span class="sig-plain">${s.name}</span></span>
         <span class="sig-thresh">${s.threshold}</span>
       </div>
       <div class="sig-val" style="color:${col}">${arrow}${r!==null?r:'--'}${statusBadge}</div>
@@ -5987,6 +6189,7 @@ function propagateData(){
   // Refresh Sentiment tab cards
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
   if(typeof renderSentimentComparisons==='function') renderSentimentComparisons();
+  try{ if(typeof renderToday==='function') renderToday(); }catch(e){ console.warn('[today]',e); }
   if(typeof renderBacktest==='function') renderBacktest();
 
   // Re-render crisis detail if Iran is selected
@@ -11467,6 +11670,7 @@ function recordScoreHistory(){
     vix:pulseState.vix,
     spyPrice:pulseState.spyPrice,
     fng:pulseState.cnnFG ?? pulseState.cryptoFG ?? null,
+    cl:pulseState.scoreClusterMax?{...pulseState.scoreClusterMax}:null,
   };
   // One entry per trading day (the day's latest reading), so the velocity bonus compares the last
   // 5 days rather than the last 5 refreshes — same meaning whether refreshes come every 5 min or hourly.
