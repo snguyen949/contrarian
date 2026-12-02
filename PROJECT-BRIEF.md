@@ -28,7 +28,7 @@ verified, what is known to be weak, and the open ideas. Plain text / Markdown.
 > - `historyStats` — how many ratings are stored and the date range they cover.
 > - `breadth` — S&P 500 breadth computed from all constituents (section 6).
 > - `sources` — health of each data provider (last success/failure, whether a cached copy was served).
-> The recorded history only starts when the owner's local server was first run (late Nov 2026), so it is short;
+> The recorded history only starts when the owner's local server was first run (see `historyStats`), so it is short;
 > the long-run evidence is in section 9 and in the dashboard's Past Pullbacks tab, which download market history.
 
 ## 1. Purpose in one paragraph
