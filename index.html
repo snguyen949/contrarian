@@ -409,38 +409,84 @@
   /* Panel cards */
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
   /* ===== TODAY TAB + ⓘ explanations ===== */
-  #tab-today .td-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:14px}
-  #tab-today .td-hero{padding:22px 24px}
-  #tab-today .td-verdict{font:800 34px/1.1 var(--sans);letter-spacing:.02em}
-  #tab-today .td-score{margin-top:6px;font:14px var(--mono);color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #tab-today .td{font-family:var(--sans);color:var(--text)}
+  #tab-today .td-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+  #tab-today .td-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;font-size:13px}
+  #tab-today .td-mode{font:700 12px var(--mono);letter-spacing:.12em}
+  #tab-today .td-dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+  #tab-today .td-live .td-dot{background:var(--green);animation:tdPing 1.6s infinite}
+  #tab-today .td-seg{margin-left:auto;display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  #tab-today .td-seg button{font:600 12px var(--sans);padding:10px 16px;min-height:40px;border:0;cursor:pointer;background:transparent;color:var(--muted)}
+  #tab-today .td-seg button.on{background:var(--border);color:var(--text)}
+  #tab-today .td-row2{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+  #tab-today .td-hero{flex:1 1 380px;display:flex;flex-direction:column;align-items:center;margin-bottom:0;padding:18px 20px 20px}
+  #tab-today .td-side{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+  #tab-today .td-side .td-card{margin-bottom:0}
+  #tab-today .td-gauge{width:100%;max-width:400px;height:auto}
+  #tab-today .g-z0,#tab-today .g-z1,#tab-today .g-z2{fill:none;stroke-width:24}
+  #tab-today .g-z0{stroke:var(--border)} #tab-today .g-z1{stroke:rgba(251,191,36,.25)} #tab-today .g-z2{stroke:rgba(74,222,128,.25)}
+  #tab-today .g-fill{fill:none;stroke-width:8;stroke-linecap:round}
+  #tab-today .g-t{font:11px var(--sans);fill:var(--muted)} #tab-today .g-amber{fill:var(--amber)} #tab-today .g-green{fill:var(--green)}
+  #tab-today .g-needle{stroke:var(--text);stroke-width:4;stroke-linecap:round;transform-origin:200px 200px}
+  #tab-today .g-hub{fill:var(--text)}
+  #tab-today .td-live .g-needle{transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+  #tab-today .td-verdict{font:800 38px/1.1 var(--sans);letter-spacing:.02em;margin-top:2px;text-align:center}
+  #tab-today .td-score{margin-top:6px;font:14px var(--mono);display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
   #tab-today .td-score b{font-size:20px}
   #tab-today .td-gate{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin-left:8px}
-  #tab-today .td-why{margin:12px 0 0;font:15px/1.6 var(--sans);color:var(--text);max-width:820px}
-  #tab-today .td-h{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  #tab-today .td-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #tab-today .td-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:12px}
+  #tab-today .td-num{font:700 28px var(--mono);margin:4px 0}
+  #tab-today .td-chg{font:13px var(--mono)}
+  #tab-today .td-up{animation:tdUp 1.3s ease-out} #tab-today .td-down{animation:tdDown 1.3s ease-out}
+  #tab-today .td-why{margin:0;font:15px/1.65 var(--sans)}
+  #tab-today .td-h{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #tab-today .td-hint{margin-left:auto;font-size:12px}
   #tab-today .td-dim{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
-  #tab-today .td-sub{color:var(--muted);font:13px var(--sans)}
-  #tab-today .td-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  #tab-today .td-part{border:1px solid var(--border);border-radius:8px;padding:12px;font:12px/1.5 var(--sans);color:var(--text)}
-  #tab-today .td-part-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-  #tab-today .td-part-n{font-weight:700;font-size:13px}
-  #tab-today .td-pill{margin-left:auto;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;border:1px solid;border-radius:20px;padding:1px 8px}
-  #tab-today .td-bar{position:relative;height:8px;border-radius:4px;background:var(--border);overflow:hidden;margin-bottom:8px}
-  #tab-today .td-bar>div{height:100%;border-radius:4px}
+  #tab-today .td-small{font-size:11px;margin-top:6px}
+  #tab-today .td-mono{font-family:var(--mono)}
+  #tab-today .td-parts-wrap{margin-bottom:0}
+  #tab-today .td-chips{flex:1 1 340px;display:flex;flex-direction:column;gap:8px}
+  #tab-today .td-chip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;text-align:left;font:600 14px var(--sans)}
+  #tab-today .td-chip:hover{border-color:var(--border-accent,var(--muted))}
+  #tab-today .td-chip.sel{border-color:var(--cyan);background:rgba(103,232,249,.06)}
+  #tab-today .td-pill{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;border:1px solid;border-radius:20px;padding:1px 8px}
+  #tab-today .td-bar{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+  #tab-today .td-fill{display:block;height:100%;border-radius:4px;width:0}
+  #tab-today .td-live .td-fill{transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .6s}
+  #tab-today .td-live .td-fill.lit{animation:tdGlow 2.4s infinite}
   #tab-today .td-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--muted);opacity:.5}
-  #tab-today .td-lead{margin-bottom:4px}
-  #tab-today .td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-  #tab-today .td-grid .td-card{margin-bottom:0}
-  #tab-today .td-grid{margin-bottom:14px}
-  #tab-today .td-row{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  #tab-today .td-detail{flex:999 1 420px;min-width:0;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font:14px/1.6 var(--sans)}
+  #tab-today .td-detail p{margin:6px 0}
+  #tab-today .td-dh{font-size:16px}
+  #tab-today .td-inds{margin-top:10px;border-top:1px solid var(--border)}
+  #tab-today .td-ind{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+  #tab-today .td-ind-v{font:600 13px var(--mono);text-align:right}
+  #tab-today .td-ind-b{font-size:12px;text-align:right}
+  #tab-today .td-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+  #tab-today .td-grid3 .td-card{margin-bottom:0}
+  #tab-today .td-classic .td-feedcard{display:none}
+  #tab-today .td-ev{display:grid;grid-template-columns:44px 64px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.45}
+  #tab-today .td-ev.new{animation:tdIn .45s ease-out}
+  #tab-today .td-tag{font:700 10px var(--sans);letter-spacing:.06em;padding-top:2px}
+  #tab-today #td-feed{max-height:300px;overflow-y:auto}
+  #tab-today .td-rowb{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
   #tab-today .td-big{font:800 22px var(--sans)}
-  #tab-today .td-list{list-style:none;margin:0;padding:0;font:12.5px/1.8 var(--sans);color:var(--text)}
-  #tab-today .td-lv{display:grid;grid-template-columns:80px 1fr auto;gap:10px;padding:6px 8px;border-bottom:1px solid var(--border);font:12.5px var(--sans);color:var(--text)}
-  #tab-today .td-lv.now{background:rgba(34,211,238,0.08);border-radius:6px;font-weight:700;color:var(--cyan)}
+  #tab-today .td-list{list-style:none;margin:0;padding:0;font:13px/1.8 var(--sans)}
+  #tab-today .td-lv{display:grid;grid-template-columns:72px 1fr auto;gap:10px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:13px}
+  #tab-today .td-lv.now{background:rgba(103,232,249,.08);border-radius:6px;font-weight:700;color:var(--cyan)}
   #tab-today .td-lv-p{font-family:var(--mono)}
-  #tab-today .td-chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font:14px var(--mono);color:var(--text)}
-  #tab-today .td-chg .td-dim{font:11px var(--sans)}
-  #tab-today .td-more{font:12px var(--sans);color:var(--muted);padding:4px 2px 12px}
+  #tab-today .td-chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font:14px var(--mono)}
+  #tab-today .td-chgrid .td-dim{font:11px var(--sans)}
+  #tab-today .td-more{font-size:12px;color:var(--muted);padding:4px 2px 12px}
   #tab-today .td-more a{color:var(--cyan);text-decoration:none}
+  @keyframes tdPing{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+  @keyframes tdUp{0%{background:rgba(74,222,128,.28)}100%{background:var(--surface)}}
+  @keyframes tdDown{0%{background:rgba(248,113,113,.28)}100%{background:var(--surface)}}
+  @keyframes tdGlow{0%,100%{box-shadow:0 0 0 rgba(74,222,128,0)}50%{box-shadow:0 0 12px rgba(74,222,128,.6)}}
+  @keyframes tdIn{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ #tab-today *{animation:none !important;transition:none !important} }
+  @media (max-width:600px){ #tab-today .td-verdict{font-size:30px} #tab-today .td-card{padding:14px} #tab-today .td-ind{grid-template-columns:minmax(0,1fr) auto} #tab-today .td-ind-b{grid-column:1/-1;text-align:left} #tab-today .td-hint{margin-left:0} }
   .ib{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:italic 700 10px Georgia,serif;cursor:pointer;padding:0;flex-shrink:0;vertical-align:middle;margin-left:4px}
   .ib:hover,.ib:focus-visible{border-color:var(--cyan);color:var(--cyan);outline:none}
   .ib-pop{position:absolute;z-index:10000;background:var(--bg);border:1px solid var(--border-accent,var(--border));border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,0.45);font:12.5px/1.55 var(--sans);color:var(--text)}
@@ -2930,91 +2976,185 @@ function infoBtn(key){ return METRIC_INFO[key]?`<button type="button" class="ib"
 })();
 
 // ===== TODAY TAB =====
-// One screen: the verdict in plain words, the five parts of the score, bear-market risk,
-// where SPY sits against its levels, and what changed since the last trading day.
+// Gauge + verdict, live SPY/VIX, the five parts (tap one to see what it means and what drives it),
+// a feed of real changes, bear-market risk, levels, and what changed since the last trading day.
+// Live mode: motion, a feed, and an "updated" clock. Classic: the same content, still.
 const TODAY_PARTS=['A','B','C','D','E'];
-function _todayState(v){ return v>=0.75?['Lit','var(--green)']:v>0.5?['Lit','var(--green)']:v>=0.25?['Building','var(--amber)']:v>0?['Faint','var(--muted)']:['Quiet','var(--muted)']; }
-function renderToday(){
-  const root=document.getElementById('today-root'); if(!root||root.style===undefined) return;
-  const p=pulseState, cm=p.scoreClusterMax||{}, score=p.score;
-  if(score==null){ root.innerHTML='<div class="td-card"><div class="td-sub">Loading market data…</div></div>'; return; }
-  const gate=!!p.scoreBuyGate, br=p.bearRisk, L=(typeof mktLevels==='function')?mktLevels():{};
-  const lit=TODAY_PARTS.filter(k=>(cm[k]||0)>0.5);
-  // --- verdict
-  let verdict, vcol;
-  if(gate&&score>=7&&br&&br.regime==='high'){ verdict='BUY ⅓ STARTER'; vcol='var(--amber)'; }
-  else if(gate&&score>=7){ verdict='BUY'; vcol='var(--green)'; }
-  else if(score>=5){ verdict='GET READY'; vcol='var(--amber)'; }
-  else { verdict='WAIT'; vcol='var(--muted)'; }
-  const dd=p.spyPctFromATH, ath=(typeof spyATH==='function')?spyATH():null;
-  const ddTxt=dd!=null?(dd<0.5?'SPY is at its all-time high':`SPY is ${dd.toFixed(1)}% below its all-time high${ath?' ('+fmt$(ath)+')':''}`):'SPY\'s distance from its high is loading';
-  const name=k=>METRIC_INFO[k].name.toLowerCase();
-  let why;
-  if(gate) why=`The buy conditions are met: ${lit.map(name).join(', ')}.`;
-  else{
-    const need=[]; if(!((cm.A||0)>0.5)) need.push(name('A')); if(!((cm.B||0)>0.5)) need.push(name('B'));
-    if(!['C','D','E'].some(k=>(cm[k]||0)>0.5)) need.push('one of: '+['C','D','E'].map(name).join(' / '));
-    why=lit.length?`Lit so far: ${lit.map(name).join(', ')}. Still needed for a buy: ${need.join('; ')}.`:`None of the five bottom conditions is lit yet. A buy needs ${need.join('; ')}.`;
-  }
-  const brTxt=br&&br.regime==='high'?' Bear-market risk is high, so any buy would be staged in thirds.':'';
-  // --- five parts
-  const parts=TODAY_PARTS.map(k=>{
-    const v=cm[k]||0, [st,col]=_todayState(v);
-    const mem=signals.filter(s=>s.cluster===k).map(s=>{ let sc=0,r=null; try{ sc=Math.max(0,Math.min(1,s.score()||0)); r=s.reading(); }catch(e){} return {s,sc,r}; });
-    const withData=mem.filter(m=>m.r!=null&&m.r!=='');
-    const top=[...withData].sort((a,b)=>b.sc-a.sc)[0];
-    const lead=top?`${METRIC_INFO[top.s.id]?.name||top.s.name}: <b>${typeof top.r==='number'?top.r.toFixed(2):top.r}</b> <span class="td-dim">(buy at ${top.s.threshold})</span>`:'<span class="td-dim">No data yet</span>';
-    return `<div class="td-part">
-      <div class="td-part-h"><span class="td-part-n">${METRIC_INFO[k].name}</span>${infoBtn(k)}<span class="td-pill" style="color:${col};border-color:${col}">${st}</span></div>
-      <div class="td-bar"><div style="width:${Math.round(v*100)}%;background:${col}"></div><span class="td-mark" title="lit above 50%"></span></div>
-      <div class="td-lead">${lead}</div>
-      <div class="td-dim">${withData.length}/${mem.length} indicators reporting</div>
-    </div>`;
-  }).join('');
-  // --- bear-market risk
-  let bearHtml='<div class="td-dim">Needs the local server for unemployment, yield-curve and credit data.</div>';
-  if(br&&br.warns){
-    const seen=new Set(), ws=br.warns.filter(w=>!seen.has(w.id)&&seen.add(w.id));
-    const bcol=br.regime==='high'?'var(--red)':br.regime==='normal'?'var(--green)':'var(--muted)';
-    bearHtml=`<div class="td-row"><span class="td-big" style="color:${bcol}">${br.regime==='high'?'High':br.regime==='normal'?'Low':'Unknown'}</span><span class="td-dim">${br.count} of ${br.known} warnings on${br.known<5?' ('+(5-br.known)+' not loaded)':''}</span></div>
-      <div class="td-dim" style="font-size:11px;margin-bottom:4px"><span style="color:var(--red)">●</span> warning on &nbsp; <span style="color:var(--green)">●</span> clear &nbsp; ○ no data</div>
-      <ul class="td-list">${ws.map(w=>`<li><span style="color:${!w.known?'var(--muted)':w.on?'var(--red)':'var(--green)'}">${!w.known?'○':'●'}</span> ${w.label}${w.known&&w.detail?`<span class="td-dim"> — ${w.detail}</span>`:''}</li>`).join('')}</ul>`;
-  }
-  // --- levels ladder
-  const price=p.spyPrice;
-  const lv=((typeof instrumentMap!=='undefined'&&instrumentMap.SPY&&instrumentMap.SPY.levels)||[]).filter(l=>!price||l.price>price*0.7);
-  const plain=l=>l.label==='Current ATH'?'All-time high':l.label==='200-DMA'?'200-day average (long-term trend)':/^Former ATH/.test(l.label)?l.label.replace('Former ATH','Former high,')+' — first support':/low$/.test(l.label)?l.label.replace(' low',' pullback low'):l.label;
-  const rows=[...lv.map(l=>({p:l.price,t:plain(l)})),...(price?[{p:price,t:'SPY now',now:true}]:[])].sort((a,b)=>b.p-a.p);
-  const ladder=rows.map(r=>`<div class="td-lv${r.now?' now':''}"><span class="td-lv-p">${fmt$(r.p)}</span><span class="td-lv-t">${r.t}</span><span class="td-dim">${r.now||!price?'':((r.p/price-1)*100>=0?'+':'')+((r.p/price-1)*100).toFixed(1)+'%'}</span></div>`).join('');
-  // --- what changed since the previous trading day
-  let changed='<div class="td-dim">Builds up after the first full day of readings.</div>';
-  try{
-    const h=JSON.parse(localStorage.getItem('btf-score-history')||'[]'); const prev=h.length>=2?h[h.length-2]:null;
-    if(prev){
-      const d=(a,b,dp,pre='',suf='')=>a==null||b==null?'':`${pre}${a.toFixed(dp)}${suf} <span class="td-dim">(${(a-b>=0?'+':'')+(a-b).toFixed(dp)})</span>`;
-      const items=[['Score',d(score,prev.score,1)],['VIX',d(p.vix,prev.vix,1)],['SPY',price&&prev.spyPrice?`${fmt$(price)} <span class="td-dim">(${((price/prev.spyPrice-1)*100>=0?'+':'')}${((price/prev.spyPrice-1)*100).toFixed(1)}%)</span>`:''],['Fear & Greed',d(p.cnnFG??p.cryptoFG??null,prev.fng,0)]].filter(x=>x[1]);
-      const flips=prev.cl?TODAY_PARTS.filter(k=>((prev.cl[k]||0)>0.5)!==((cm[k]||0)>0.5)).map(k=>`${METRIC_INFO[k].name} ${(cm[k]||0)>0.5?'turned on':'turned off'}`):[];
-      changed=`<div class="td-chg">${items.map(([k,v])=>`<div><span class="td-dim">${k}</span><br>${v}</div>`).join('')}</div>
-        <div class="td-dim" style="margin-top:6px">vs ${new Date(prev.timestamp).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${flips.length?' · <b style="color:var(--text)">'+flips.join(' · ')+'</b>':' · no part of the score turned on or off'}</div>`;
+const TODAY_W=[0.17,0.30,0.21,0.17,0.15];
+function _todayState(v){ return v>0.5?['Lit','var(--green)']:v>=0.25?['Building','var(--amber)']:v>0?['Faint','var(--muted)']:['Quiet','var(--muted)']; }
+const _td={built:false,sel:null,last:null,lastAt:0,timer:null};
+function todayMode(){ try{ return localStorage.getItem('btf-view-mode')||'live'; }catch(e){ return 'live'; } }
+function setTodayMode(m){ try{ localStorage.setItem('btf-view-mode',m); }catch(e){} _td.built=false; renderToday(); }
+function _etTime(){ try{ return new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false}); }catch(e){ return ''; } }
+function _todayVerdict(score,gate,br){
+  if(gate&&score>=7&&br&&br.regime==='high') return ['BUY ⅓ STARTER','var(--amber)'];
+  if(gate&&score>=7) return ['BUY','var(--green)'];
+  if(score>=5) return ['GET READY','var(--amber)'];
+  return ['WAIT','var(--muted)'];
+}
+// Feed: compares this reading with the previous one and records what actually changed (kept per ET day)
+function _todayFeed(snap){
+  const day=(()=>{ try{ return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}); }catch(e){ return ''; } })();
+  let st={day,items:[],prev:null};
+  try{ const s=JSON.parse(localStorage.getItem('btf-today-feed')||'null'); if(s) st=s; }catch(e){}
+  if(st.day!==day){ st.day=day; st.items=[]; }
+  const prev=st.prev, ev=[];
+  if(prev){
+    const t=_etTime(), add=(tag,color,text)=>ev.push({t,tag,color,text});
+    if(prev.verdict!==snap.verdict) add('RATING','var(--cyan)',`Rating changed: ${prev.verdict} → ${snap.verdict}`);
+    if(prev.gate!==snap.gate) add('GATE',snap.gate?'var(--green)':'var(--muted)',`Buy gate ${snap.gate?'opened':'closed'}`);
+    TODAY_PARTS.forEach((k,i)=>{ const a=prev.cl[i]>0.5,b=snap.cl[i]>0.5; if(a!==b) add('PART',b?'var(--green)':'var(--muted)',`${METRIC_INFO[k].name} turned ${b?'on':'off'}`); });
+    if(prev.vix!=null&&snap.vix!=null) [20,25,30,35,45].forEach(L=>{ if(prev.vix<L&&snap.vix>=L) add('FEAR','var(--red)',`VIX rose above ${L} (${snap.vix.toFixed(1)})`); else if(prev.vix>=L&&snap.vix<L) add('FEAR','var(--green)',`VIX fell below ${L} (${snap.vix.toFixed(1)})`); });
+    if(prev.spy!=null&&snap.spy!=null){
+      (snap.levels||[]).forEach(l=>{ if(prev.spy>=l.p&&snap.spy<l.p) add('LEVEL','var(--red)',`SPY fell below ${l.t} (${fmt$(l.p)})`); else if(prev.spy<l.p&&snap.spy>=l.p) add('LEVEL','var(--green)',`SPY rose above ${l.t} (${fmt$(l.p)})`); });
     }
-  }catch(e){}
-  root.innerHTML=`
-    <div class="td-card td-hero">
-      <div class="td-verdict" style="color:${vcol}">${verdict}</div>
-      <div class="td-score"><b>${score.toFixed(1)}</b><span class="td-dim"> / 10</span> <span class="td-gate" style="color:${gate?'var(--green)':'var(--muted)'}">Buy gate ${gate?'open':'closed'}</span>${infoBtn('gate')}</div>
-      <p class="td-why">${ddTxt}. ${why}${brTxt}</p>
+    if(prev.bear!=null&&snap.bear!=null&&prev.bear!==snap.bear) add('RISK',snap.bear>prev.bear?'var(--red)':'var(--green)',`Bear-market warnings ${snap.bear>prev.bear?'rose':'fell'} to ${snap.bear} of 5`);
+  }
+  st.items=[...ev.reverse(),...st.items].slice(0,30); st.prev=snap;
+  try{ localStorage.setItem('btf-today-feed',JSON.stringify(st)); }catch(e){}
+  return {items:st.items,fresh:ev.length};
+}
+function _gaugeArc(a,b,R){ const pt=v=>{ const t=Math.PI*(1-v/10); return [(200+R*Math.cos(t)).toFixed(1),(200-R*Math.sin(t)).toFixed(1)]; }; const p=pt(a),q=pt(b); return `M${p[0]},${p[1]} A${R},${R} 0 0 1 ${q[0]},${q[1]}`; }
+function _todayBuild(root,live){
+  root.innerHTML=`<div class="td ${live?'td-live':'td-classic'}">
+    <div class="td-top">
+      <span class="td-dot"></span><b class="td-mode">${live?'LIVE':'CLASSIC'}</b><span class="td-dim" id="td-clock"></span>
+      <div class="td-seg" role="group" aria-label="View mode"><button type="button" data-mode="live" class="${live?'on':''}">Live</button><button type="button" data-mode="classic" class="${live?'':'on'}">Classic</button></div>
+    </div>
+    <div class="td-row2">
+      <div class="td-card td-hero">
+        <svg viewBox="0 0 400 225" class="td-gauge" role="img" aria-label="Contrarian score gauge, 0 to 10">
+          <path d="${_gaugeArc(0,5,160)}" class="g-z0"/><path d="${_gaugeArc(5,7,160)}" class="g-z1"/><path d="${_gaugeArc(7,10,160)}" class="g-z2"/>
+          <path id="td-arc" d="" class="g-fill"/>
+          <text x="40" y="222" class="g-t">0</text><text x="352" y="222" class="g-t">10</text>
+          <text x="${(200+182*Math.cos(Math.PI*0.4)).toFixed(0)}" y="${(200-182*Math.sin(Math.PI*0.4)-4).toFixed(0)}" class="g-t g-amber" text-anchor="middle">GET READY</text>
+          <text x="${(200+182*Math.cos(Math.PI*0.15)).toFixed(0)}" y="${(200-182*Math.sin(Math.PI*0.15)-4).toFixed(0)}" class="g-t g-green" text-anchor="middle">BUY</text>
+          <line id="td-needle" x1="200" y1="200" x2="72" y2="200" class="g-needle"/><circle cx="200" cy="200" r="9" class="g-hub"/>
+        </svg>
+        <div class="td-verdict" id="td-verdict">—</div>
+        <div class="td-score"><b id="td-score">—</b><span class="td-dim"> / 10</span><span class="td-gate" id="td-gate"></span>${infoBtn('gate')}</div>
+      </div>
+      <div class="td-side">
+        <div class="td-tiles">
+          <div class="td-tile" id="td-spy"><div class="td-dim">SPY</div><div class="td-num" id="td-spy-v">—</div><div class="td-chg" id="td-spy-c"></div></div>
+          <div class="td-tile" id="td-vix"><div class="td-dim">VIX · fear gauge ${infoBtn('vix')}</div><div class="td-num" id="td-vix-v">—</div><div class="td-chg" id="td-vix-c"></div></div>
+        </div>
+        <div class="td-card"><p class="td-why" id="td-why"></p></div>
+      </div>
     </div>
     <div class="td-card">
-      <div class="td-h">The five things a bottom needs <span class="td-dim">· ${lit.length} of 5 lit</span></div>
-      <div class="td-parts">${parts}</div>
+      <div class="td-h">The five things a bottom needs <span class="td-dim" id="td-litcount"></span><span class="td-dim td-hint">Tap one to see what it means</span></div>
+      <div class="td-row2 td-parts-wrap">
+        <div class="td-chips" id="td-chips">${TODAY_PARTS.map(k=>`<button type="button" class="td-chip" data-part="${k}">
+          <span class="td-chip-n">${METRIC_INFO[k].name}</span><span class="td-pill" id="td-st-${k}"></span>
+          <span class="td-bar"><span class="td-fill" id="td-fill-${k}"></span><span class="td-mark"></span></span></button>`).join('')}</div>
+        <div class="td-detail" id="td-detail"></div>
+      </div>
     </div>
-    <div class="td-grid">
-      <div class="td-card"><div class="td-h">Bear-market risk ${infoBtn('bear')}</div>${bearHtml}</div>
-      <div class="td-card"><div class="td-h">Where SPY is</div>${ladder||'<div class="td-dim">Loading levels…</div>'}</div>
+    <div class="td-grid3">
+      <div class="td-card td-feedcard"><div class="td-h">Live feed</div><div id="td-feed"></div></div>
+      <div class="td-card"><div class="td-h">Bear-market risk ${infoBtn('bear')}</div><div id="td-bear"></div></div>
+      <div class="td-card"><div class="td-h">Where SPY is</div><div id="td-ladder"></div></div>
     </div>
-    <div class="td-card"><div class="td-h">What changed since the last trading day</div>${changed}</div>
-    <div class="td-more">Want more? <a href="#" data-goto="pulse">Every signal (Daily Pulse)</a> · <a href="#" data-goto="sentiment">Compare to past pullbacks</a> · <a href="#" data-goto="retest">Levels chart</a> · <a href="#" data-goto="history">Rating history</a></div>`;
+    <div class="td-card"><div class="td-h">What changed since the last trading day</div><div id="td-changed"></div></div>
+    <div class="td-more">Want more? <a href="#" data-goto="pullbacks">Compare to past pullbacks</a> · <a href="#" data-goto="pulse">Every signal (Daily Pulse)</a> · <a href="#" data-goto="retest">Levels chart</a> · <a href="#" data-goto="history">Rating history</a></div>
+  </div>`;
+  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setTodayMode(b.dataset.mode));
+  root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ _td.sel=b.dataset.part; _td.picked=true; _todayDetail(); _todayChipSel(); });
   root.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const b=document.querySelector('.tab-btn[data-tab="'+a.dataset.goto+'"]'); if(b){ b.click(); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY-10}); } });
+  if(_td.timer) clearInterval(_td.timer);
+  _td.timer=setInterval(_todayClock,1000);
+  _td.built=true;
+}
+function _todayClock(){
+  const el=document.getElementById('td-clock'); if(!el) return;
+  const live=todayMode()==='live', ago=_td.lastAt?Math.round((Date.now()-_td.lastAt)/1000):null;
+  const agoT=ago==null?'waiting for data':ago<60?`updated ${ago}s ago`:`updated ${Math.round(ago/60)} min ago`;
+  let next='';
+  try{ if(typeof _arNextAt!=='undefined'&&_arNextAt){ const r=Math.max(0,_arNextAt-Date.now()); next=` · next update in ${Math.floor(r/60000)}:${String(Math.floor(r%60000/1000)).padStart(2,'0')}`; } else next=' · auto-refresh is off (Daily Pulse tab)'; }catch(e){}
+  el.textContent=live?agoT+next:'Still view, no motion · '+agoT+next;
+}
+function _todayChipSel(){ document.querySelectorAll('#td-chips .td-chip').forEach(b=>b.classList.toggle('sel',b.dataset.part===_td.sel)); }
+function _todayDetail(){
+  const el=document.getElementById('td-detail'); if(!el) return;
+  const k=_td.sel, m=METRIC_INFO[k], cm=pulseState.scoreClusterMax||{};
+  const mem=signals.filter(s=>s.cluster===k).map(s=>{ let sc=0,r=null; try{ sc=Math.max(0,Math.min(1,s.score()||0)); r=s.reading(); }catch(e){} return {s,sc,r}; }).sort((a,b)=>b.sc-a.sc);
+  const rows=mem.map(({s,sc,r})=>`<div class="td-ind"><span class="td-ind-n">${METRIC_INFO[s.id]?.name||s.name}${infoBtn(s.id)}</span>
+    <span class="td-ind-v" style="color:${sc>0.5?'var(--green)':sc>=0.25?'var(--amber)':'var(--text)'}">${r==null||r===''?'<span class="td-dim">no data</span>':typeof r==='number'?r.toFixed(2):r}</span>
+    <span class="td-dim td-ind-b">buy at ${s.threshold}</span></div>`).join('');
+  const [st,col]=_todayState(cm[k]||0);
+  el.innerHTML=`<div class="td-dh"><b>${m.name}</b> <span style="color:${col}">· ${st} (${Math.round((cm[k]||0)*100)}%)</span></div>
+    <p>${m.what} ${m.why}</p><p class="td-dim">${m.buy}</p><div class="td-inds">${rows}</div>`;
+}
+function renderToday(){
+  const root=document.getElementById('today-root'); if(!root||typeof root.querySelector!=='function') return;
+  const p=pulseState, cm=p.scoreClusterMax||{}, score=p.score, live=todayMode()==='live';
+  if(score==null){ if(!_td.built) root.innerHTML='<div class="td-card"><div class="td-dim">Loading market data…</div></div>'; return; }
+  if(!_td.built||!root.querySelector('.td')) _todayBuild(root,live);
+  const gate=!!p.scoreBuyGate, br=p.bearRisk, $=id=>document.getElementById(id);
+  const [verdict,vcol]=_todayVerdict(score,gate,br);
+  const lit=TODAY_PARTS.filter(k=>(cm[k]||0)>0.5);
+  // gauge + verdict
+  $('td-needle').style.transform=`rotate(${Math.max(0,Math.min(10,score))/10*180}deg)`;
+  $('td-arc').setAttribute('d',_gaugeArc(0,Math.max(0.05,Math.min(10,score)),160));
+  $('td-arc').style.stroke=score>=7?'var(--green)':score>=5?'var(--amber)':'var(--muted)';
+  $('td-verdict').textContent=verdict; $('td-verdict').style.color=vcol;
+  $('td-score').textContent=score.toFixed(1);
+  $('td-gate').textContent='Buy gate '+(gate?'open':'closed'); $('td-gate').style.color=gate?'var(--green)':'var(--muted)';
+  // tiles (flash on change in Live mode)
+  const tile=(id,val,txt,chg,upGood)=>{ const t=$(id); if(!t) return; const v=$(id+'-v'), c=$(id+'-c');
+    const old=parseFloat(t.dataset.v); if(live&&!isNaN(old)&&val!=null&&val!==old){ t.classList.remove('td-up','td-down'); void t.offsetWidth; t.classList.add(val>old?'td-up':'td-down'); }
+    t.dataset.v=val??''; v.textContent=txt;
+    c.textContent=chg==null?'':(chg>=0?'▲ +':'▼ ')+chg.toFixed(2)+'%'; c.style.color=chg==null?'':((chg>=0)===upGood?'var(--green)':'var(--red)'); };
+  tile('td-spy',p.spyPrice,p.spyPrice?'$'+p.spyPrice.toFixed(2):'—',p.spyChange,true);
+  tile('td-vix',p.vix,p.vix!=null?p.vix.toFixed(2):'—',p.vixChange,false);
+  // why sentence
+  const dd=p.spyPctFromATH, ath=(typeof spyATH==='function')?spyATH():null, nm=k=>METRIC_INFO[k].name.toLowerCase();
+  const ddTxt=dd!=null?(dd<0.5?'SPY is at its all-time high':`SPY is ${dd.toFixed(1)}% below its all-time high${ath?' ('+fmt$(ath)+')':''}`):'SPY\'s distance from its high is loading';
+  let why;
+  if(gate) why=`The buy conditions are met: ${lit.map(nm).join(', ')}.`;
+  else{ const need=[]; if(!((cm.A||0)>0.5)) need.push(nm('A')); if(!((cm.B||0)>0.5)) need.push(nm('B'));
+    if(!['C','D','E'].some(k=>(cm[k]||0)>0.5)) need.push('one of '+['C','D','E'].map(nm).join(' / '));
+    why=lit.length?`Lit so far: ${lit.map(nm).join(', ')}. Still needed for a buy: ${need.join('; ')}.`:`None of the five bottom conditions is lit yet. A buy needs ${need.join('; ')}.`; }
+  $('td-why').textContent=`${ddTxt}. ${why}${br&&br.regime==='high'?' Bear-market risk is high, so any buy would be staged in thirds.':''}`;
+  // five parts
+  $('td-litcount').textContent=`· ${lit.length} of 5 lit`;
+  TODAY_PARTS.forEach(k=>{ const v=cm[k]||0, [st,col]=_todayState(v), f=$('td-fill-'+k), s=$('td-st-'+k);
+    f.style.width=Math.round(v*100)+'%'; f.style.background=col; f.classList.toggle('lit',v>0.5);
+    s.textContent=st; s.style.color=col; s.style.borderColor=col; });
+  if(!_td.picked){ _td.sel=TODAY_PARTS.slice().sort((a,b)=>(cm[b]||0)-(cm[a]||0))[0]; }
+  _todayChipSel(); _todayDetail();
+  // levels
+  const price=p.spyPrice;
+  const lv=((typeof instrumentMap!=='undefined'&&instrumentMap.SPY&&instrumentMap.SPY.levels)||[]).filter(l=>!price||l.price>price*0.7);
+  const plain=l=>l.label==='Current ATH'?'All-time high':l.label==='200-DMA'?'200-day average':/^Former ATH/.test(l.label)?l.label.replace('Former ATH','former high,')+' (support)':/low$/.test(l.label)?l.label.replace(' low',' pullback low'):l.label;
+  const lvRows=lv.map(l=>({p:l.price,t:plain(l)}));
+  const rows=[...lvRows,...(price?[{p:price,t:'SPY now',now:true}]:[])].sort((a,b)=>b.p-a.p);
+  $('td-ladder').innerHTML=rows.map(r=>`<div class="td-lv${r.now?' now':''}"><span class="td-lv-p">${fmt$(r.p)}</span><span>${r.t}</span><span class="td-dim">${r.now||!price?'':((r.p/price-1)*100>=0?'+':'')+((r.p/price-1)*100).toFixed(1)+'%'}</span></div>`).join('')||'<div class="td-dim">Loading levels…</div>';
+  // bear-market risk
+  let bearHtml='<div class="td-dim">Needs the local server for unemployment, yield-curve and credit data.</div>';
+  if(br&&br.warns){ const seen=new Set(), ws=br.warns.filter(w=>!seen.has(w.id)&&seen.add(w.id));
+    const bcol=br.regime==='high'?'var(--red)':br.regime==='normal'?'var(--green)':'var(--muted)';
+    bearHtml=`<div class="td-rowb"><span class="td-big" style="color:${bcol}">${br.regime==='high'?'High':br.regime==='normal'?'Low':'Unknown'}</span><span class="td-dim">${br.count} of ${br.known} warnings on</span></div>
+      <ul class="td-list">${ws.map(w=>`<li><span style="color:${!w.known?'var(--muted)':w.on?'var(--red)':'var(--green)'}">${!w.known?'○':'●'}</span> ${w.label}</li>`).join('')}</ul>
+      <div class="td-dim td-small"><span style="color:var(--red)">●</span> warning on · <span style="color:var(--green)">●</span> clear · ○ no data</div>`; }
+  $('td-bear').innerHTML=bearHtml;
+  // feed (real changes between readings)
+  // Only compare complete readings (price history + bear-risk loaded), so page-load partial data never shows up as a change
+  const ready=!!(p.levels&&p.bearRisk&&p.spyPrice);
+  const fd=ready?_todayFeed({verdict,gate,cl:TODAY_PARTS.map(k=>+(cm[k]||0).toFixed(3)),vix:p.vix??null,spy:price??null,bear:br&&br.known?br.count:null,levels:lvRows.filter(l=>l.t!=='All-time high')}):{items:(()=>{ try{ return (JSON.parse(localStorage.getItem('btf-today-feed')||'null')||{}).items||[]; }catch(e){ return []; } })(),fresh:0};
+  $('td-feed').innerHTML=fd.items.length?fd.items.map((e,i)=>`<div class="td-ev${live&&i<fd.fresh?' new':''}"><span class="td-dim td-mono">${e.t}</span><span class="td-tag" style="color:${e.color}">${e.tag}</span><span>${e.text}</span></div>`).join('')
+    :'<div class="td-dim">Quiet so far today. Rating changes, parts turning on or off, VIX crossing 20/25/30/35 and SPY crossing a key level will appear here.</div>';
+  // what changed since the previous trading day
+  let changed='<div class="td-dim">Builds up after the first full day of readings.</div>';
+  try{ const h=JSON.parse(localStorage.getItem('btf-score-history')||'[]'); const prev=h.length>=2?h[h.length-2]:null;
+    if(prev){ const d=(a,b,dp)=>a==null||b==null?'':`${a.toFixed(dp)} <span class="td-dim">(${(a-b>=0?'+':'')+(a-b).toFixed(dp)})</span>`;
+      const items=[['Score',d(score,prev.score,1)],['VIX',d(p.vix,prev.vix,1)],['SPY',price&&prev.spyPrice?`${fmt$(price)} <span class="td-dim">(${((price/prev.spyPrice-1)*100>=0?'+':'')}${((price/prev.spyPrice-1)*100).toFixed(1)}%)</span>`:''],['Fear & Greed',d(p.cnnFG??p.cryptoFG??null,prev.fng,0)]].filter(x=>x[1]);
+      const flips=prev.cl?TODAY_PARTS.filter(k=>((prev.cl[k]||0)>0.5)!==((cm[k]||0)>0.5)).map(k=>`${METRIC_INFO[k].name} ${(cm[k]||0)>0.5?'turned on':'turned off'}`):[];
+      changed=`<div class="td-chgrid">${items.map(([k,v])=>`<div><span class="td-dim">${k}</span><br>${v}</div>`).join('')}</div>
+        <div class="td-dim" style="margin-top:6px">vs ${new Date(prev.timestamp).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${flips.length?' · <b style="color:var(--text)">'+flips.join(' · ')+'</b>':' · no part of the score turned on or off'}</div>`; } }catch(e){}
+  $('td-changed').innerHTML=changed;
+  _td.lastAt=Date.now(); _todayClock();
 }
 
 // ===== DYNAMIC PRICE ANCHORS =====
