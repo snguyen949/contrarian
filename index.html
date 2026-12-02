@@ -408,6 +408,52 @@
 
   /* Panel cards */
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+
+  /* ===== PAST PULLBACKS TAB ===== */
+  #tab-pullbacks .pb{font-family:var(--sans);color:var(--text)}
+  #tab-pullbacks .pb-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+  #tab-pullbacks .pb-h{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #tab-pullbacks .pb-dim{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:12px}
+  #tab-pullbacks .mono{font-family:var(--mono)}
+  #tab-pullbacks .pb-tablewrap{overflow-x:auto}
+  #tab-pullbacks .pb-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+  #tab-pullbacks .pb-table th{text-align:left;font:600 11px var(--sans);color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border)}
+  #tab-pullbacks .pb-table td{padding:9px 10px;border-bottom:1px solid var(--border)}
+  #tab-pullbacks .pb-table tbody tr{cursor:pointer}
+  #tab-pullbacks .pb-table td.g{color:var(--green) !important;font-weight:700}
+  #tab-pullbacks .pb-table td.r{color:var(--red) !important}
+  #tab-pullbacks .pb-table tbody tr:hover{background:rgba(255,255,255,.03)}
+  #tab-pullbacks .pb-table tr.now td{background:rgba(103,232,249,.06)}
+  #tab-pullbacks .pb-table tr.now td:nth-child(2){color:var(--cyan)}
+  #tab-pullbacks .pb-table tr.sel td{background:rgba(103,232,249,.12)}
+  #tab-pullbacks .pb-table tr:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+  #tab-pullbacks .pb-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+  #tab-pullbacks .pb-rwrap{display:flex;flex-wrap:wrap;gap:16px}
+  #tab-pullbacks .pb-chart{flex:999 1 520px;min-width:0}
+  #tab-pullbacks .pb-daterow{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:15px}
+  #tab-pullbacks .pb-lowtag{font:700 10px var(--sans);letter-spacing:.08em;color:#f87171;border:1px solid #f87171;border-radius:20px;padding:1px 8px}
+  #tab-pullbacks .pb-svg{width:100%;height:auto;display:block;margin:6px 0}
+  #tab-pullbacks .pb-ax{font:10px var(--mono);fill:var(--muted)}
+  #tab-pullbacks input[type=range]{width:100%;accent-color:var(--cyan);min-height:36px}
+  #tab-pullbacks .pb-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #tab-pullbacks .pb-play{min-width:90px;min-height:40px;border-radius:10px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font:700 13px var(--sans);cursor:pointer}
+  #tab-pullbacks .pb-cards{flex:1 1 330px;min-width:0;display:flex;flex-direction:column;gap:8px}
+  #tab-pullbacks .pb-cardh,#tab-pullbacks .pb-m{display:grid;grid-template-columns:minmax(0,1fr) 80px 70px;gap:8px;align-items:center}
+  #tab-pullbacks .pb-cardh{font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 12px}
+  #tab-pullbacks .pb-m{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  #tab-pullbacks .pb-m.lit{border-color:var(--green)}
+  #tab-pullbacks .pb-mn{font-weight:600;font-size:13px}
+  #tab-pullbacks .pb-mv{font-weight:700;text-align:right}
+  #tab-pullbacks .pb-m.lit .pb-mv{color:var(--green) !important}
+  #tab-pullbacks .pb-m .pb-dim.mono{text-align:right}
+  #tab-pullbacks .pb-litline{font-size:13px;padding:4px 2px}
+  #tab-pullbacks .pb-p{margin:0;font-size:14px;line-height:1.6}
+  #tab-pullbacks .pb-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 18px;font-size:14px;line-height:1.55}
+  #tab-pullbacks .pb-det{border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+  #tab-pullbacks .pb-det>summary{cursor:pointer;padding:12px 14px;font:600 13px var(--sans);list-style-position:inside}
+  #tab-pullbacks .pb-det[open]>summary{border-bottom:1px solid var(--border)}
+  #tab-pullbacks .pb-det>.panel{margin:0 !important;border:0 !important}
+  @media (max-width:600px){ #tab-pullbacks .pb-card{padding:14px} }
   /* ===== TODAY TAB + ⓘ explanations ===== */
   #tab-today .td{font-family:var(--sans);color:var(--text)}
   #tab-today .td-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:14px}
@@ -1865,6 +1911,7 @@
   <!-- Tabs -->
   <div class="tabs" style="overflow-x:auto;flex-wrap:nowrap">
     <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="pullbacks" onclick="setTimeout(openPullbacks,10)">Past Pullbacks</button>
     <button class="tab-btn" data-tab="pulse">Daily Pulse</button>
     <button class="tab-btn" data-tab="sentiment">Sentiment</button>
     <button class="tab-btn" data-tab="retest">ATH Retest</button>
@@ -1877,6 +1924,16 @@
   <!-- ============ TODAY TAB (plain-English summary) ============ -->
   <div id="tab-today" class="tab-panel active">
     <div id="today-root"><div class="td-card"><div class="td-sub">Loading market data…</div></div></div>
+  </div>
+
+  <!-- ============ PAST PULLBACKS TAB ============ -->
+  <div id="tab-pullbacks" class="tab-panel">
+    <div class="pb">
+      <div class="pb-card"><div class="pb-h">Every major low vs now <span class="pb-dim">· tap a row to replay it day by day</span></div><div id="pb-table"></div></div>
+      <div class="pb-card" id="pb-replay"><div class="pb-dim">Open a row above to replay it.</div></div>
+      <div class="pb-card" id="pb-story"></div>
+      <div class="pb-card"><div class="pb-h">More reference</div><div class="pb-dim" style="margin-bottom:8px">The detailed studies and checklists, gathered here from the other tabs. Click a title to open it.</div><div id="pb-ref"></div></div>
+    </div>
   </div>
 
   <!-- ============ DAILY PULSE TAB ============ -->
@@ -3156,6 +3213,166 @@ function renderToday(){
   $('td-changed').innerHTML=changed;
   _td.lastAt=Date.now(); _todayClock();
 }
+
+// ===== PAST PULLBACKS TAB =====
+// Every major low next to "Now" with the same columns, and a day-by-day replay of any of them built from
+// real S&P 500 / VIX daily history (downloaded once a day, kept in this browser).
+// Approximate low dates; the replay snaps to the lowest close within ±10 sessions.
+const PB_LOWS={bm87:'1987-10-19',ltcm:'1998-10-08',sept11:'2001-09-21',dotcom:'2002-10-09',gfc:'2009-03-09',flash:'2010-07-02',eudebt:'2011-10-03',
+  china15:'2015-08-25',volmag:'2018-02-08',q418:'2018-12-24',covid:'2020-03-23',inflation:'2022-10-12',yen:'2024-08-05',tariff:'2025-04-08',iran:'2026-03-30'};
+const PB_KEY='btf-pb-hist';
+const _pb={hist:null,loading:null,sel:'now',i:null,playing:false,timer:null,win:null,built:false};
+async function pbLoadHist(){
+  if(_pb.hist) return _pb.hist;
+  try{ const c=JSON.parse(localStorage.getItem(PB_KEY)||'null'); if(c&&Date.now()-c.ts<20*3600e3){ _pb.hist=c; return c; } }catch(e){}
+  if(_pb.loading) return _pb.loading;
+  _pb.loading=(async()=>{
+    const now=Math.floor(Date.now()/1000);
+    const [spx,vix]=await Promise.all([fetchYahooDaily('%5EGSPC','period1=473385600&period2='+now),fetchYahooDaily('%5EVIX','period1=631152000&period2='+now)]);
+    _pb.loading=null;
+    if(!spx.ok||spx.c.length<5000) return null;
+    const vb={}; if(vix.ok) vix.t.forEach((t,i)=>vb[etDate(t)]=vix.c[i]);
+    const r=x=>x==null?null:Math.round(x*100)/100;
+    const h={ts:Date.now(),d:[],c:[],l:[],v:[],x:[]};
+    spx.t.forEach((t,i)=>{ const d=etDate(t); h.d.push(d); h.c.push(r(spx.c[i])); h.l.push(r(spx.l[i])); h.v.push(spx.v[i]?Math.round(spx.v[i]/1e6):null); h.x.push(vb[d]!=null?r(vb[d]):null); });
+    try{ localStorage.setItem(PB_KEY,JSON.stringify(h)); }catch(e){}
+    _pb.hist=h; return h;
+  })();
+  return _pb.loading;
+}
+// Peak-to-trough: the highest close since the index was last below this low (the standard drawdown).
+function _pbPeak(h,L){ let m=h.c[L]; for(let j=L-1;j>=0&&h.c[j]>=h.c[L];j--) if(h.c[j]>m) m=h.c[j]; return m; }
+function _pbIdx(h,date){ let lo=0,hi=h.d.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(h.d[m]<date) lo=m+1; else hi=m; } return lo; }
+// Per-low numbers computed from the history: the low itself, drop from the 52-week high, returns after, months back to the old high
+function pbStats(h,id){
+  if(!PB_LOWS[id]||PB_LOWS[id]<h.d[260]) return null;          // low is earlier than the downloaded history
+  const i0=_pbIdx(h,PB_LOWS[id]); let L=i0;
+  for(let k=Math.max(0,i0-10);k<=Math.min(h.c.length-1,i0+10);k++) if(h.c[k]<h.c[L]) L=k;
+  const hi=_pbPeak(h,L);                                         // drop and recovery measured peak-to-trough
+  const f=n=>L+n<h.c.length?(h.c[L+n]/h.c[L]-1)*100:null;
+  let back=null; for(let k=L+1;k<h.c.length;k++) if(h.c[k]>=hi){ back=k; break; }
+  const months=back!=null?(new Date(h.d[back])-new Date(h.d[L]))/(30.44*864e5):null;
+  return {L,peak:hi,date:h.d[L],close:h.c[L],drop:(h.c[L]/hi-1)*100,r3:f(63),r12:f(252),months};
+}
+const _pbPct=x=>x==null?'—':(x>0?'+':'')+x.toFixed(0)+'%';
+const _pbMonths=m=>m==null?'not yet':m<1?Math.max(1,Math.round(m*4.35))+' wk':m<24?Math.round(m)+' mo':(m/12).toFixed(1)+' yr';
+function _pbDay(d){ return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}); }
+function renderPullbacks(){
+  const root=document.getElementById('tab-pullbacks'); if(!root||typeof root.querySelector!=='function'||!document.getElementById('pb-table')) return;
+  const h=_pb.hist, p=pulseState;
+  const rows=[{id:'now',name:'Now',date:'Today',drop:p.spyPctFromATH!=null?-p.spyPctFromATH:null,vix:p.vixDecay&&p.vixDecay.peak?p.vixDecay.peak:p.vix,fg:p.cnnFG,aaii:p.aaiiBear,r3:null,r12:null,months:null,now:true},
+    ...crisisData.slice().sort((a,b)=>(PB_LOWS[b.id]||'').localeCompare(PB_LOWS[a.id]||'')).map(c=>{ const s=h&&PB_LOWS[c.id]?pbStats(h,c.id):null;
+      return {id:c.id,name:c.name,date:s?_pbDay(s.date):c.date,drop:s?s.drop:(typeof c.drawdown==='number'?-c.drawdown:null),vix:c.vixPeak,fg:c.fearGreed,aaii:c.aaiiBearish,r3:s?s.r3:null,r12:s?s.r12:null,months:s?s.months:null,c}; })];
+  const col=(v,t)=>v==null||typeof v!=='number'?'':v>=t?'g':'';
+  const th=(label,key)=>`<th>${label}${key?infoBtn(key):''}</th>`;
+  const table=`<div class="pb-tablewrap"><table class="pb-table"><thead><tr><th>Low</th><th>Event</th>${th('Drop','spyDrawdown')}${th('VIX peak','vix')}${th('Fear &amp; Greed','cnnFG')}${th('AAII bears','aaii')}<th>3 mo later</th><th>12 mo later</th><th>Back to the old high</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="${r.now?'now ':''}${_pb.sel===r.id?'sel':''}" data-pb="${r.id}" tabindex="0">
+      <td class="mono">${r.date}</td><td><b>${r.name}</b></td>
+      <td class="mono ${r.drop!=null&&r.drop<=-10?'r':''}">${r.drop==null?'—':r.drop.toFixed(1)+'%'}</td>
+      <td class="mono ${col(r.vix,35)}">${typeof r.vix==='number'?r.vix.toFixed(0):'—'}</td>
+      <td class="mono ${typeof r.fg==='number'&&r.fg<=14?'g':''}">${typeof r.fg==='number'?r.fg:'—'}</td>
+      <td class="mono ${col(r.aaii,50)}">${typeof r.aaii==='number'?r.aaii.toFixed(0)+'%':'—'}</td>
+      <td class="mono ${r.r3!=null?(r.r3>=0?'g':'r'):''}">${r.now?'—':_pbPct(r.r3)}</td>
+      <td class="mono ${r.r12!=null?(r.r12>=0?'g':'r'):''}">${r.now?'—':_pbPct(r.r12)}</td>
+      <td>${r.now?'—':_pbMonths(r.months)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="pb-note">Green = at the dashboard's buy level (VIX ≥ 35, Fear &amp; Greed ≤ 14, AAII bears ≥ 50%). Drop = peak-to-trough: S&amp;P 500 closing low vs the highest close before it (Now: SPY vs its all-time high); returns are from the closing low; "back to the old high" = time until the S&amp;P 500 closed above that peak again. VIX is the intraday peak (VXO before 1990). ${h?'History through '+_pbDay(h.d[h.d.length-1])+'.':'Loading S&amp;P 500 history…'}</div>`;
+  document.getElementById('pb-table').innerHTML=table;
+  root.querySelectorAll('[data-pb]').forEach(tr=>{ const go=()=>pbSelect(tr.dataset.pb); tr.onclick=e=>{ if(e.target.closest('.ib')) return; go(); }; tr.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+  if(!_pb.win) pbSelect(_pb.sel,true); else pbDrawStory();
+}
+function pbSelect(id,quiet){
+  _pb.sel=id; _pb.playing=false; if(_pb.timer){ clearInterval(_pb.timer); _pb.timer=null; }
+  const h=_pb.hist;
+  document.querySelectorAll('#pb-table tr[data-pb]').forEach(tr=>tr.classList.toggle('sel',tr.dataset.pb===id));
+  if(!h){ const el=document.getElementById('pb-replay'); if(el) el.innerHTML='<div class="pb-dim">Downloading S&amp;P 500 and VIX history (once a day)…</div>'; _pb.win=null; pbDrawStory(); return; }
+  let a,b,L;
+  if(id==='now'){ b=h.c.length-1; a=Math.max(0,b-120); L=a; for(let k=a;k<=b;k++) if(h.c[k]<h.c[L]) L=k; }
+  else { const s=pbStats(h,id); L=s.L; a=Math.max(260,L-45); b=Math.min(h.c.length-1,L+65); }
+  const rsi=wilderRSI(h.c.slice(Math.max(0,a-300),b+1)).slice(-(b-a+1));
+  let peak=0; if(id==='now'){ for(let j=0;j<=b;j++) if(h.c[j]>peak) peak=h.c[j]; } else peak=pbStats(h,id).peak;
+  _pb.win={a,b,L,rsi,peak}; _pb.i=todayMode()==='live'&&!quiet?0:(id==='now'?b-a:L-a);
+  pbDrawReplay(true); pbDrawStory();
+  if(todayMode()==='live'&&!quiet) pbPlay(true);
+}
+function pbPlay(on){
+  _pb.playing=on; if(_pb.timer){ clearInterval(_pb.timer); _pb.timer=null; }
+  if(on){ const n=_pb.win.b-_pb.win.a; if(_pb.i>=n) _pb.i=0; _pb.timer=setInterval(()=>{ if(_pb.i>=n){ pbPlay(false); return; } _pb.i++; pbDrawReplay(false); },180); }
+  pbDrawReplay(false);
+}
+// The five checks at day k, computed the way the dashboard computes them live
+function _pbMetrics(h,k,rsiV,peak){
+  let hi=peak||0; if(!peak) for(let j=0;j<=k;j++) if(h.c[j]>hi) hi=h.c[j];
+  let vs=0,vn=0; for(let j=Math.max(0,k-20);j<k;j++) if(h.v[j]){ vs+=h.v[j]; vn++; }
+  let pk=null; for(let j=Math.max(0,k-10);j<=k;j++) if(h.x[j]!=null) pk=Math.max(pk??0,h.x[j]);
+  const fade=pk!=null&&pk>=28&&h.x[k]!=null?(1-h.x[k]/pk)*100:null;
+  return {drop:(h.c[k]/hi-1)*100,vix:h.x[k],vol:h.v[k]&&vn?h.v[k]/(vs/vn):null,rsi:rsiV,fade};
+}
+function pbDrawReplay(full){
+  const el=document.getElementById('pb-replay'), h=_pb.hist, w=_pb.win; if(!el||!h||!w) return;
+  const n=w.b-w.a, i=Math.max(0,Math.min(n,_pb.i)), k=w.a+i;
+  const W=760,H=250,pl=48,pr=12,top=16,ch=170;
+  let mn=Infinity,mx=0; for(let j=w.a;j<=w.b;j++){ mn=Math.min(mn,h.c[j]); mx=Math.max(mx,h.c[j]); }
+  const X=j=>pl+(j-w.a)/Math.max(1,n)*(W-pl-pr), Y=v=>top+(mx-v)/((mx-mn)||1)*ch;
+  const path=to=>{ let s=''; for(let j=w.a;j<=to;j++) s+=(j===w.a?'M':'L')+X(j).toFixed(1)+','+Y(h.c[j]).toFixed(1); return s; };
+  const m=_pbMetrics(h,k,w.rsi[i],w.peak), now=_pbMetrics(h,h.c.length-1,null,null);
+  const nowRsi=(()=>{ const r=wilderRSI(h.c.slice(-300)); return r[r.length-1]; })();
+  const name=_pb.sel==='now'?'The current pullback (last 6 months)':(crisisData.find(c=>c.id===_pb.sel)||{}).name;
+  const cards=[['spyDrawdown','Drop from the peak','10% or more',m.drop,v=>v.toFixed(1)+'%',v=>v<=-10,now.drop],
+    ['vix','Volatility index (VIX)','35 or higher',m.vix,v=>v.toFixed(1),v=>v>=35,now.vix],
+    ['spyVolSpike','Selling volume vs 20-day average','2× or more',m.vol,v=>v.toFixed(1)+'×',v=>v>=2,now.vol],
+    ['spyRsiDepth','Daily oversold gauge (RSI)','25 or lower',m.rsi,v=>v.toFixed(0),v=>v<=25,nowRsi],
+    ['vixDecay','Fear fading after a spike','VIX 30% off a 28+ peak',m.fade,v=>v.toFixed(0)+'% off',v=>v>=30,now.fade]];
+  const lit=cards.filter(c=>c[3]!=null&&c[5](c[3])).length;
+  const vb=[]; for(let j=w.a;j<=w.b;j++){ const v=h.x[j]; if(v==null) continue; const bh=Math.min(60,v)/60*46; vb.push(`<rect x="${(X(j)-1.5).toFixed(1)}" y="${(H-14-bh).toFixed(1)}" width="3" height="${bh.toFixed(1)}" fill="${j>k?'var(--border)':v>=35?'#f87171':'#4b5563'}"/>`); }
+  const yt=[mn,(mn+mx)/2,mx].map(v=>`<text x="${pl-6}" y="${(Y(v)+4).toFixed(1)}" class="pb-ax" text-anchor="end">${Math.round(v).toLocaleString()}</text>`).join('');
+  const live=todayMode()==='live';
+  el.innerHTML=`<div class="pb-h">${name} <span class="pb-dim">· day ${i+1} of ${n+1}</span></div>
+    <div class="pb-rwrap"><div class="pb-chart">
+      <div class="pb-daterow"><b>${_pbDay(h.d[k])}</b><span class="mono">S&amp;P 500 ${h.c[k].toLocaleString(undefined,{maximumFractionDigits:0})}</span>${k===w.L&&_pb.sel!=='now'?'<span class="pb-lowtag">THE LOW</span>':''}</div>
+      <svg viewBox="0 0 ${W} ${H}" class="pb-svg" role="img" aria-label="S&amp;P 500 and VIX around ${name}">
+        ${yt}<path d="${path(w.b)}" fill="none" stroke="var(--border)" stroke-width="2"/>
+        <path d="${path(k)}" fill="none" stroke="var(--cyan)" stroke-width="2.4" stroke-linejoin="round"/>
+        ${_pb.sel!=='now'?`<line x1="${X(w.L).toFixed(1)}" x2="${X(w.L).toFixed(1)}" y1="${top}" y2="${top+ch}" stroke="#f87171" stroke-dasharray="3 3" opacity=".6"/>`:''}
+        <line x1="${X(k).toFixed(1)}" x2="${X(k).toFixed(1)}" y1="${top}" y2="${H-14}" stroke="var(--cyan)" opacity=".35"/>
+        <circle cx="${X(k).toFixed(1)}" cy="${Y(h.c[k]).toFixed(1)}" r="5" fill="var(--cyan)"/>${vb.join('')}
+        <text x="${pl}" y="${H-1}" class="pb-ax">VIX bars below (red = 35+)${_pb.sel!=='now'?' · dashed line = the low':''}</text>
+      </svg>
+      <input type="range" min="0" max="${n}" value="${i}" id="pb-slider" aria-label="Replay day">
+      <div class="pb-ctl"><button type="button" id="pb-play" class="pb-play">${_pb.playing?'Pause':'Play'}</button>
+        <span class="pb-dim">${live?'Drag to any day, or press Play':'Classic: drag the slider to inspect any day'}</span></div>
+    </div>
+    <div class="pb-cards"><div class="pb-cardh"><span>Signal (buy level)</span><span>Then</span><span>Now</span></div>
+      ${cards.map(([key,nm,rule,v,fmt,ok,nv])=>{ const on=v!=null&&ok(v); return `<div class="pb-m${on?' lit':''}"><div><div class="pb-mn">${nm}${infoBtn(key)}</div><div class="pb-dim">${rule}</div></div>
+        <div class="mono pb-mv" style="${on?'color:var(--green)':''}">${v==null?'—':fmt(v)}</div><div class="mono pb-dim">${nv==null?'—':fmt(nv)}</div></div>`; }).join('')}
+      <div class="pb-litline"><b>${lit} of 5</b> at their buy level on ${_pbDay(h.d[k])}.</div>
+    </div></div>`;
+  const sl=document.getElementById('pb-slider'); if(sl) sl.oninput=e=>{ _pb.i=+e.target.value; if(_pb.playing) pbPlay(false); else pbDrawReplay(false); };
+  const pl2=document.getElementById('pb-play'); if(pl2) pl2.onclick=()=>pbPlay(!_pb.playing);
+}
+function pbDrawStory(){
+  const el=document.getElementById('pb-story'); if(!el) return;
+  if(_pb.sel==='now'){ el.innerHTML=`<div class="pb-h">The current pullback</div><p class="pb-p">The row and replay above use today's live numbers. Compare its column values with the past lows: the buy-level cells turn green, and the replay's "Then / Now" columns line each signal up against today.</p>`; return; }
+  const c=crisisData.find(x=>x.id===_pb.sel); if(!c){ el.innerHTML=''; return; }
+  const s=_pb.hist&&PB_LOWS[c.id]?pbStats(_pb.hist,c.id):null;
+  const item=(k,v)=>v?`<div class="pb-si"><div class="pb-dim">${k}</div><div>${v}</div></div>`:'';
+  el.innerHTML=`<div class="pb-h">${c.name} <span class="pb-dim">· ${s?_pbDay(s.date):c.date}</span></div>
+    <div class="pb-story">${item('What caused it',c.catalyst)}${item('What ended it',c.resolution)}${item('The Fed',c.fedResponse)}${item('Jobs',c.laborMarket)}${item('Oil',c.oilContext)}
+    ${item('Back to the old high',c.timeToATH)}${item('Did buying the fear pay?',c.contrariansRight===true?'Yes — buyers near the low were well ahead a year later.':c.contrariansRight===false?'No — the low was undercut.':'')}</div>`;
+}
+// Historical panels from other tabs live here now, each folded under its title
+function pbMoveReference(){
+  const box=document.getElementById('pb-ref'); if(!box||box.dataset.done) return; box.dataset.done='1';
+  const ids=['replay-panel','ftd-study-panel','coulling-matrix','volume-bars','headline-cards','backtest-results','bottom-patterns-results','crisis-detail'];
+  ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; const panel=el.classList.contains('panel')?el:el.closest('.panel'); if(!panel||panel.closest('#pb-ref')) return;
+    const names={'replay-panel':'Past major lows since 1990 — measured from real data','ftd-study-panel':'Follow-through days 1991–2025 — bottom or bear rally?','crisis-detail':'Crisis deep dive'};
+    const t=names[id]||(panel.querySelector('.panel-title')||{}).textContent||id;
+    const d=document.createElement('details'); d.className='pb-det';
+    const sm=document.createElement('summary'); sm.textContent=t.replace(/\s+/g,' ').trim().replace(/^[^A-Za-z0-9]+/,'').slice(0,90); d.appendChild(sm);
+    panel.parentNode.insertBefore(d,panel); d.appendChild(panel); box.appendChild(d); });
+}
+function openPullbacks(){ renderPullbacks(); if(!_pb.hist) pbLoadHist().then(h=>{ if(h){ _pb.win=null; renderPullbacks(); } else { const el=document.getElementById('pb-replay'); if(el) el.innerHTML='<div class="pb-dim">Couldn\'t download the S&amp;P 500 history — the data source may be down. The table still shows the stored figures.</div>'; } }); }
+try{ if(typeof document!=='undefined'&&typeof document.createElement==='function'&&!(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) pbMoveReference(); }catch(e){ console.warn('[pullbacks] move',e); }
 
 // ===== DYNAMIC PRICE ANCHORS =====
 // SPY all-time high from daily history (or the last persisted high). Returns null until one of those is
@@ -6330,6 +6547,7 @@ function propagateData(){
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
   if(typeof renderSentimentComparisons==='function') renderSentimentComparisons();
   try{ if(typeof renderToday==='function') renderToday(); }catch(e){ console.warn('[today]',e); }
+  try{ if(typeof _pb!=='undefined'&&_pb.hist&&typeof renderPullbacks==='function') renderPullbacks(); }catch(e){ console.warn('[pullbacks]',e); }
   if(typeof renderBacktest==='function') renderBacktest();
 
   // Re-render crisis detail if Iran is selected
