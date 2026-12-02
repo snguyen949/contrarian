@@ -409,6 +409,20 @@
   /* Panel cards */
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
 
+  /* ===== MAIN NAV: 4 tabs + section pills ===== */
+  .subnav{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 18px}
+  .subnav:empty{display:none}
+  .subnav button{font:600 12px var(--sans);padding:8px 14px;min-height:36px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+  .subnav button:hover{color:var(--text)}
+  .subnav button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .keyhint{font:12px var(--sans);color:var(--muted);margin:0 0 14px;padding:10px 14px;border:1px dashed var(--border);border-radius:8px}
+  #tab-pulse #mega-hero{display:none}
+  .btfd-hero-logo{padding:14px 24px !important;gap:18px !important;align-items:center !important}
+  .btfd-hero-photo{width:76px !important;height:76px !important;flex:0 0 76px !important}
+  .btfd-hero-wordmark{font-size:clamp(34px,5vw,58px) !important;margin:0 !important}
+  .btfd-hero-sub{display:none}
+  @media (max-width:720px){ .btfd-hero-logo{padding:10px 12px !important} .btfd-hero-photo{width:56px !important;height:56px !important;flex:0 0 56px !important} .subnav{margin-top:-6px} }
+
   /* ===== PAST PULLBACKS TAB ===== */
   #tab-pullbacks .pb{font-family:var(--sans);color:var(--text)}
   #tab-pullbacks .pb-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:14px}
@@ -1910,16 +1924,25 @@
 
   <!-- Tabs -->
   <div class="tabs" style="overflow-x:auto;flex-wrap:nowrap">
-    <button class="tab-btn active" data-tab="today">Today</button>
-    <button class="tab-btn" data-tab="pullbacks" onclick="setTimeout(openPullbacks,10)">Past Pullbacks</button>
-    <button class="tab-btn" data-tab="pulse">Daily Pulse</button>
-    <button class="tab-btn" data-tab="sentiment">Sentiment</button>
-    <button class="tab-btn" data-tab="retest">ATH Retest</button>
-    <button class="tab-btn" data-tab="levels">Levels</button>
-    <button class="tab-btn" data-tab="cycles">Cycles</button>
-    <button class="tab-btn" data-tab="history" onclick="setTimeout(renderHistoryTab,10)">History</button>
+    <!-- Four main tabs; each one's data-tab is the section it currently shows (set by the nav code) -->
+    <button class="tab-btn grp-btn active" data-group="today" data-tab="today">Today</button>
+    <button class="tab-btn grp-btn" data-group="pullbacks" data-tab="pullbacks">Past Pullbacks</button>
+    <button class="tab-btn grp-btn" data-group="plan" data-tab="retest">Levels &amp; Plan</button>
+    <button class="tab-btn grp-btn" data-group="more" data-tab="history">History &amp; Tools</button>
+    <!-- One button per section, hidden; links and older code switch sections through these -->
+    <div hidden>
+    <button class="tab-btn" data-tab="today">Summary</button>
+    <button class="tab-btn" data-tab="pullbacks">Every low &amp; replay</button>
+    <button class="tab-btn" data-tab="pulse">Every signal</button>
+    <button class="tab-btn" data-tab="sentiment">Fear vs past crises</button>
+    <button class="tab-btn" data-tab="retest">ATH retest</button>
+    <button class="tab-btn" data-tab="levels">Levels &amp; scenarios</button>
+    <button class="tab-btn" data-tab="cycles">Event cycles</button>
+    <button class="tab-btn" data-tab="history">Rating history</button>
     <button class="tab-btn" data-tab="tools">Tools</button>
+    </div>
   </div>
+  <div class="subnav" id="subnav" role="group" aria-label="Sections"></div>
 
   <!-- ============ TODAY TAB (plain-English summary) ============ -->
   <div id="tab-today" class="tab-panel active">
@@ -3114,11 +3137,11 @@ function _todayBuild(root,live){
       <div class="td-card"><div class="td-h">Where SPY is</div><div id="td-ladder"></div></div>
     </div>
     <div class="td-card"><div class="td-h">What changed since the last trading day</div><div id="td-changed"></div></div>
-    <div class="td-more">Want more? <a href="#" data-goto="pullbacks">Compare to past pullbacks</a> · <a href="#" data-goto="pulse">Every signal (Daily Pulse)</a> · <a href="#" data-goto="retest">Levels chart</a> · <a href="#" data-goto="history">Rating history</a></div>
+    <div class="td-more">Want more? <a href="#" data-goto="pullbacks">Compare to past pullbacks</a> · <a href="#" data-goto="pulse">Every signal</a> · <a href="#" data-goto="retest">Levels chart</a> · <a href="#" data-goto="history">Rating history</a></div>
   </div>`;
   root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setTodayMode(b.dataset.mode));
   root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{ _td.sel=b.dataset.part; _td.picked=true; _todayDetail(); _todayChipSel(); });
-  root.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const b=document.querySelector('.tab-btn[data-tab="'+a.dataset.goto+'"]'); if(b){ b.click(); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY-10}); } });
+  root.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); showSection(a.dataset.goto); const t=document.querySelector('.tabs'); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-10}); });
   if(_td.timer) clearInterval(_td.timer);
   _td.timer=setInterval(_todayClock,1000);
   _td.built=true;
@@ -3128,7 +3151,7 @@ function _todayClock(){
   const live=todayMode()==='live', ago=_td.lastAt?Math.round((Date.now()-_td.lastAt)/1000):null;
   const agoT=ago==null?'waiting for data':ago<60?`updated ${ago}s ago`:`updated ${Math.round(ago/60)} min ago`;
   let next='';
-  try{ if(typeof _arNextAt!=='undefined'&&_arNextAt){ const r=Math.max(0,_arNextAt-Date.now()); next=` · next update in ${Math.floor(r/60000)}:${String(Math.floor(r%60000/1000)).padStart(2,'0')}`; } else next=' · auto-refresh is off (Daily Pulse tab)'; }catch(e){}
+  try{ if(typeof _arNextAt!=='undefined'&&_arNextAt){ const r=Math.max(0,_arNextAt-Date.now()); next=` · next update in ${Math.floor(r/60000)}:${String(Math.floor(r%60000/1000)).padStart(2,'0')}`; } else next=' · auto-refresh is off (Today › Every signal)'; }catch(e){}
   el.textContent=live?agoT+next:'Still view, no motion · '+agoT+next;
 }
 function _todayChipSel(){ document.querySelectorAll('#td-chips .td-chip').forEach(b=>b.classList.toggle('sel',b.dataset.part===_td.sel)); }
@@ -3373,6 +3396,44 @@ function pbMoveReference(){
 }
 function openPullbacks(){ renderPullbacks(); if(!_pb.hist) pbLoadHist().then(h=>{ if(h){ _pb.win=null; renderPullbacks(); } else { const el=document.getElementById('pb-replay'); if(el) el.innerHTML='<div class="pb-dim">Couldn\'t download the S&amp;P 500 history — the data source may be down. The table still shows the stored figures.</div>'; } }); }
 try{ if(typeof document!=='undefined'&&typeof document.createElement==='function'&&!(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) pbMoveReference(); }catch(e){ console.warn('[pullbacks] move',e); }
+
+// ===== MAIN NAV: 4 tabs, each with section pills =====
+const NAV_GROUPS={today:[['today','Summary'],['pulse','Every signal']],
+  pullbacks:[['pullbacks','Every low & replay'],['sentiment','Fear vs past crises']],
+  plan:[['retest','ATH retest'],['levels','Levels & scenarios'],['cycles','Event cycles']],
+  more:[['history','Rating history'],['tools','Tools']]};
+const NAV_EXTRAS={pullbacks:()=>setTimeout(()=>{ try{ openPullbacks(); }catch(e){} },10),history:()=>setTimeout(()=>{ try{ renderHistoryTab(); }catch(e){} },10)};
+function _navGroupOf(sec){ return Object.keys(NAV_GROUPS).find(g=>NAV_GROUPS[g].some(x=>x[0]===sec))||'today'; }
+function _navSync(sec){ setTimeout(()=>_navApply(sec),0); }   // after the section switch has run
+function _navApply(sec){
+  const g=_navGroupOf(sec);
+  document.querySelectorAll('.grp-btn').forEach(b=>{ const on=b.dataset.group===g; b.classList.toggle('active',on); if(on) b.dataset.tab=sec; });
+  const sn=document.getElementById('subnav'); if(!sn) return;
+  sn.innerHTML=NAV_GROUPS[g].map(([k,l])=>`<button type="button" data-sec="${k}" class="${k===sec?'on':''}" aria-pressed="${k===sec}">${l}</button>`).join('');
+  sn.querySelectorAll('button').forEach(b=>b.onclick=()=>showSection(b.dataset.sec));
+  try{ const m=JSON.parse(localStorage.getItem('btf-nav')||'{}'); m[g]=sec; localStorage.setItem('btf-nav',JSON.stringify(m)); }catch(e){}
+  if(NAV_EXTRAS[sec]) NAV_EXTRAS[sec]();
+}
+function showSection(sec){ const b=[...document.querySelectorAll('.tab-btn:not(.grp-btn)')].find(x=>x.dataset.tab===sec); if(b) b.click(); }
+(function(){
+  if(typeof document==='undefined'||typeof document.querySelectorAll!=='function'||(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) return;
+  let mem={}; try{ mem=JSON.parse(localStorage.getItem('btf-nav')||'{}'); }catch(e){}
+  document.querySelectorAll('.grp-btn').forEach(b=>{ const g=b.dataset.group; if(mem[g]&&NAV_GROUPS[g].some(x=>x[0]===mem[g])&&g!=='today') b.dataset.tab=mem[g]; b.addEventListener('click',()=>_navSync(b.dataset.tab)); });
+  document.querySelectorAll('.tab-btn:not(.grp-btn)').forEach(b=>b.addEventListener('click',()=>_navSync(b.dataset.tab)));
+  _navApply('today');
+})();
+// Panels that only fill in with an API key you haven't added: hidden, with one line naming the keys
+function hideKeyPanels(){
+  const box=document.getElementById('tab-pulse'); if(!box||typeof box.querySelector!=='function') return;
+  const need=[['technicals-panel','Alpha Vantage','technical indicators'],['fred-panel','FRED','macro data'],['news-panel','NewsAPI','headline doom meter']];
+  const missing=[];
+  need.forEach(([id,key,what])=>{ const el=document.getElementById(id); if(!el) return; const panel=el.closest('.panel');
+    const empty=/Enter .* API key above/.test(el.textContent||''); if(panel) panel.style.display=empty?'none':''; if(empty) missing.push(`${what} (${key})`); });
+  let hint=document.getElementById('key-hint');
+  if(!hint){ hint=document.createElement('div'); hint.id='key-hint'; hint.className='keyhint'; const anchor=document.getElementById('signal-breakdown'); const pnl=anchor&&anchor.closest('.panel'); if(pnl) pnl.parentNode.insertBefore(hint,pnl.nextSibling); else box.appendChild(hint); }
+  hint.style.display=missing.length?'':'none';
+  hint.textContent=missing.length?`Hidden until you add an API key: ${missing.join(', ')}. ${LOCAL_MODE?'Put keys in the .env file on your PC.':'Add keys under API Keys above.'}`:'';
+}
 
 // ===== DYNAMIC PRICE ANCHORS =====
 // SPY all-time high from daily history (or the last persisted high). Returns null until one of those is
@@ -4793,7 +4854,7 @@ function renderBearRisk(){
     <div class="ac-section-title" style="margin:12px 0 6px">Buying plan</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${ladder}</div>
     <p style="font-size:11px;color:rgba(255,255,255,0.55);margin:8px 0 0">${now}</p>
-    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:8px 0 0;line-height:1.5">Evidence: 39 follow-through days 1991–2025 (History tab). In the high-risk regime, waiting for credit + trend confirmation avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — the staged plan keeps a third in from near the low. Small sample; thresholds chosen in-sample.</p>`;
+    <p style="font-size:9px;color:rgba(255,255,255,0.22);margin:8px 0 0;line-height:1.5">Evidence: 39 follow-through days 1991–2025 (Past Pullbacks › More reference). In the high-risk regime, waiting for credit + trend confirmation avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — the staged plan keeps a third in from near the low. Small sample; thresholds chosen in-sample.</p>`;
 }
 
 // Compute contrarian score for a historical data point (mirrors live signal set)
@@ -6547,6 +6608,7 @@ function propagateData(){
   if(typeof renderSentimentSnapshots==='function') renderSentimentSnapshots();
   if(typeof renderSentimentComparisons==='function') renderSentimentComparisons();
   try{ if(typeof renderToday==='function') renderToday(); }catch(e){ console.warn('[today]',e); }
+  try{ if(typeof hideKeyPanels==='function') hideKeyPanels(); }catch(e){}
   try{ if(typeof _pb!=='undefined'&&_pb.hist&&typeof renderPullbacks==='function') renderPullbacks(); }catch(e){ console.warn('[pullbacks]',e); }
   if(typeof renderBacktest==='function') renderBacktest();
 
@@ -10723,7 +10785,7 @@ function _drawRatingHistory(el){
     <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-top:8px">${st.rows||0} ratings over ${st.days||0} day(s) since ${st.first?st.first.slice(0,10):'—'} · stored on this PC in data/history.${j.kind==='sqlite'?'db':'jsonl'}${kb?' ('+kb+')':''} · nothing is uploaded</div>`;
 }
 
-// ===== PAST LOWS REPLAY (History tab) =====
+// ===== PAST LOWS REPLAY (Past Pullbacks › More reference) =====
 // Major lows = lowest close within ±40 sessions and ≥10% below the 52-week high (S&P 500, since 1990).
 // Lows are picked with hindsight, so this is a description of past bottoms, not a forward test —
 // the forward test is the follow-through-day study below.
@@ -10741,7 +10803,7 @@ function renderReplayPanel(){
   }
   const rows=cached.rows, done=rows.filter(r=>r.r250!=null);
   try{ const hi=done.filter(r=>r.e>=0.6), lo=done.filter(r=>r.e<0.6), g=document.getElementById('guide-exh-stat');
-    if(g) g.textContent=`In the past-lows replay (History tab, data through ${cached.through}), lows with Exhaustion ≥ 60% were higher a year later ${hi.filter(r=>r.r250>0).length} of ${hi.length} times; below 60%, ${lo.filter(r=>r.r250>0).length} of ${lo.length}.`; }catch(e){}
+    if(g) g.textContent=`In the past-lows replay (Past Pullbacks › More reference, data through ${cached.through}), lows with Exhaustion ≥ 60% were higher a year later ${hi.filter(r=>r.r250>0).length} of ${hi.length} times; below 60%, ${lo.filter(r=>r.r250>0).length} of ${lo.length}.`; }catch(e){}
   const rc=x=>x==null?'rgba(255,255,255,0.3)':x>0?'#22c55e':'#ef4444';
   // Today vs past lows: share of past lows that were at least as extreme
   const p=pulseState, pct=(vals,v,lowerIsExtreme)=>{ if(v==null||!vals.length) return null; return Math.round(vals.filter(x=>lowerIsExtreme?x<=v:x>=v).length/vals.length*100); };
@@ -11605,7 +11667,7 @@ function detectRegime(){
       regime:'CRISIS',color:'#ef4444',icon:'🔴',label:'CRISIS ACTIVE',
       subtitle:'SPY -'+drawdown.toFixed(1)+'% from ATH · VIX '+vix.toFixed(1)+' · Score '+score.toFixed(1),
       focusTab:'pulse',
-      advice:'Focus on: Conviction Meter · Bottom State · Triple Confluence'
+      advice:'Look at: Today › the five parts · Past Pullbacks › how this compares'
     };
   }
 
@@ -11617,7 +11679,7 @@ function detectRegime(){
       regime:'RECOVERY',color:'#22c55e',icon:'🟢',label:'RECOVERY PHASE',
       subtitle:'Score peaked '+peakScore+' → '+fromPeak+' · SPY -'+distFromATH.toFixed(1)+'% from ATH · Fear exhausting',
       focusTab:'pulse',
-      advice:'Focus on: Follow-Through Grade · Pattern Match · Position Sizing'
+      advice:'Look at: Today › Every signal (follow-through, position size) · Past Pullbacks › replay'
     };
   }
 
@@ -11627,7 +11689,7 @@ function detectRegime(){
       regime:'BULL',color:'#3b82f6',icon:'🔵',label:'BULL TREND',
       subtitle:(distFromATH<1?'AT ATH':distFromATH.toFixed(1)+'% from ATH')+' · VIX '+vix.toFixed(1),
       focusTab:'retest',
-      advice:'Focus on: ATH Retest zones · Where next support lives'
+      advice:'Look at: Levels & Plan › ATH retest and next support'
     };
   }
 
@@ -11636,7 +11698,7 @@ function detectRegime(){
     regime:'RANGE',color:'#f59e0b',icon:'🟡',label:'RANGE / CONSOLIDATION',
     subtitle:distFromATH.toFixed(1)+'% from ATH · VIX '+vix.toFixed(1)+' · Watching for breakout or breakdown',
     focusTab:'squeeze',
-    advice:'Focus on: Squeeze Gauge · Key Levels · Cycle Trackers'
+    advice:'Look at: Levels & Plan › scenarios and key levels'
   };
 }
 
@@ -12752,7 +12814,7 @@ fetchAllData();
     </table>
 
     <h3><span class="cluster-badge ce">E</span> Cluster E — Exhaustion &nbsp;<small style="color:rgba(255,255,255,0.3);font-size:10px">Weight 15%</small></h3>
-    <p>Measures how stretched the selloff got, from daily price history. Unlike A–D it averages its <strong>two</strong> strongest signals, because one depth reading alone isn't enough. Each signal remembers the last 10 sessions, so the washout still counts during the bounce that confirms it. <span id="guide-exh-stat">Run the past-lows replay (History tab) to see how lows with Exhaustion ≥ 60% did a year later.</span></p>
+    <p>Measures how stretched the selloff got, from daily price history. Unlike A–D it averages its <strong>two</strong> strongest signals, because one depth reading alone isn't enough. Each signal remembers the last 10 sessions, so the washout still counts during the bounce that confirms it. <span id="guide-exh-stat">Run the past-lows replay (Past Pullbacks › More reference) to see how lows with Exhaustion ≥ 60% did a year later.</span></p>
     <table>
       <tr><th>Signal</th><th>Strong Buy Zone</th><th>Why It Matters</th></tr>
       <tr><td>SPY vs 200-DMA</td><td>≥ 8% below</td><td>How far price is stretched below its long-term trend</td></tr>
@@ -12776,7 +12838,7 @@ fetchAllData();
       <li><strong>0–2 warnings (normal correction):</strong> 21% traps — standard playbook, buy on Exhaustion + follow-through.</li>
       <li><strong>3+ warnings (bear-market risk):</strong> 60% traps — buy in three stages: ⅓ on the setup, ⅔ once junk spreads are ≥15% off their peak, full once the S&amp;P is back above a non-falling 200-day. The verdict changes to <em>BUY ⅓ STARTER</em>.</li>
     </ul>
-    <p>Waiting for credit + trend avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — that's why the first third goes in early. Macro data comes from FRED and needs the local server. Full evidence: History tab.</p>
+    <p>Waiting for credit + trend avoided every 2000–02 and 2008 trap but entered the 2020 and 2025 recoveries 11–24% higher — that's why the first third goes in early. Macro data comes from FRED and needs the local server. Full evidence: Past Pullbacks › More reference.</p>
 
     <h2 id="g-state">3 — Bottom State Machine</h2>
     <table>
