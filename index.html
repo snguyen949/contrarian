@@ -12523,29 +12523,58 @@ fetchAllData();
   setAutoRefreshMode(saved);
 })();
 
-// ===== AUTO-UPDATE NOTICE (local server) =====
-// The server pulls new versions from GitHub by itself; when the page file changes, offer a reload.
+// ===== UPDATES (local server) =====
+// The server checks GitHub and reports new versions; nothing installs until you click Install here.
+// After an install that changed this page, offer a reload. All text is set with textContent.
 (function(){
   if(!LOCAL_MODE||(window.BTF_LOCAL&&window.BTF_LOCAL.headless)) return;
-  let base=null, shown=false;
+  let base=null, bar=null, dismissed=null, timer=null, pending=false, shownTarget=null;
+  const css='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0f172a;border:1px solid rgba(34,211,238,0.4);color:#e2e8f0;padding:12px 14px;border-radius:10px;font:13px var(--sans,sans-serif);box-shadow:0 8px 30px rgba(0,0,0,0.5);width:min(560px,calc(100% - 32px))';
+  const btnCss=c=>`padding:7px 14px;min-height:36px;border-radius:6px;border:1px solid ${c};background:transparent;color:${c};font-weight:700;cursor:pointer`;
+  const el=(tag,text,style)=>{ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(style) e.style.cssText=style; return e; };
+  function show(build){ if(bar) bar.remove(); bar=el('div',null,css); bar.setAttribute('role','status'); build(bar); document.body.appendChild(bar); }
+  function hide(){ if(bar){ bar.remove(); bar=null; } }
+  function offer(u){
+    show(b=>{
+      const head=el('div',null,'display:flex;gap:10px;align-items:center;flex-wrap:wrap');
+      head.append(el('b',`Update available — ${u.count} change${u.count===1?'':'s'}`));
+      const row=el('div',null,'margin-left:auto;display:flex;gap:8px');
+      const det=el('button','Details',btnCss('#94a3b8')), later=el('button','Later',btnCss('#94a3b8')), inst=el('button','Install',btnCss('#22d3ee'));
+      row.append(det,later,inst); head.append(row); b.append(head);
+      const list=el('div',null,'display:none;margin-top:10px;max-height:220px;overflow:auto;font-size:12px;line-height:1.5;color:#cbd5e1');
+      (u.commits||[]).forEach(c=>list.append(el('div',`${c.date||''} · ${c.title||''}`)));
+      if(u.count>(u.commits||[]).length) list.append(el('div',`…and ${u.count-(u.commits||[]).length} more`));
+      list.append(el('div',`Files: ${(u.files||[]).slice(0,12).join(', ')}${(u.files||[]).length>12?' …':''}`,'margin-top:6px;color:#94a3b8'));
+      if(u.serverChanged) list.append(el('div','The server will restart itself (a few seconds).','color:#fbbf24'));
+      if(u.launcherChanged) list.append(el('div','Includes a launcher change: run scripts\\restart.ps1 (or reboot) afterwards for it to take effect.','color:#fbbf24'));
+      b.append(list);
+      det.onclick=()=>{ list.style.display=list.style.display==='none'?'block':'none'; };
+      later.onclick=()=>{ dismissed=u.target; hide(); };
+      inst.onclick=async()=>{
+        if(!confirm(`Install ${u.count} update${u.count===1?'':'s'} from GitHub now?`)) return;
+        inst.disabled=true; inst.textContent='Installing…';
+        try{ const r=await fetch('/api/update/install',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+          if(!r.ok){ const j=await r.json().catch(()=>({})); inst.textContent='Install'; inst.disabled=false; alert('Could not install: '+(j.error||r.status)); return; } }
+        catch(e){ /* the server may be restarting — keep polling */ }
+        pending=true; clearInterval(timer); timer=setInterval(poll,5000);
+      };
+    });
+  }
   async function poll(){
     try{
-      const h=await (await fetch('/api/health',{cache:'no-store'})).json();
-      if(base==null){ base=h.pageMtime; return; }
-      if(!shown&&h.pageMtime&&h.pageMtime!==base){
-        shown=true;
-        const u=h.update&&h.update.state==='updated'?h.update:null;
-        const d=document.createElement('div');
-        d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0f172a;border:1px solid rgba(34,211,238,0.4);color:#e2e8f0;padding:10px 14px;border-radius:10px;font:12px var(--sans,sans-serif);display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,0.5);max-width:calc(100% - 32px)';
-        const msg=document.createElement('span'); msg.textContent='Dashboard updated'+(u&&u.subject?': '+u.subject:'')+'.';
-        const btn=document.createElement('button'); btn.textContent='Reload';
-        btn.style.cssText='padding:5px 12px;border-radius:6px;border:1px solid #22d3ee;background:rgba(34,211,238,0.15);color:#22d3ee;font-weight:700;cursor:pointer';
-        btn.onclick=()=>location.reload();
-        d.append(msg,btn); document.body.appendChild(d);
+      const h=await (await fetch('/api/health',{cache:'no-store'})).json(), u=h.update||{};
+      if(base==null) base=h.pageMtime;
+      if(h.pageMtime&&h.pageMtime!==base){
+        clearInterval(timer); timer=setInterval(poll,120000);
+        return show(b=>{ b.append(el('span',`Dashboard updated${u.subject?': '+u.subject:''}. `)); const r=el('button','Reload',btnCss('#22d3ee')+';margin-left:8px'); r.onclick=()=>location.reload(); b.append(r); });
       }
+      if(u.state==='available'&&!pending&&u.target!==dismissed){ if(!bar||shownTarget!==u.target){ offer(u); shownTarget=u.target; } }
+      else if(u.state==='installing'){ shownTarget=null; show(b=>b.append(el('span','Installing the update…'))); }
+      else if(u.state==='updated'&&pending){ pending=false; clearInterval(timer); timer=setInterval(poll,120000); show(b=>{ b.append(el('span','Update installed. ')); const r=el('button','Reload',btnCss('#22d3ee')+';margin-left:8px'); r.onclick=()=>location.reload(); b.append(r); }); }
+      else if(u.state==='error'&&pending){ pending=false; show(b=>b.append(el('span','Update problem: '+(u.error||'unknown')+' — details in data\\server.log'))); }
     }catch(e){}
   }
-  poll(); setInterval(poll,120000);
+  poll(); timer=setInterval(poll,120000);
 })();
 </script>
 

@@ -124,7 +124,8 @@ panic not lit). Bear-market risk: low (about 2 of 5 warnings in recent readings)
 
 ```
 index.html (≈13k lines, one file: UI + all scoring logic, runs in a browser)
-server/server.js   launcher: runs app.js as a child, restarts it on crash, auto-updates from GitHub every 15 min
+server/server.js   launcher: runs app.js as a child, restarts it on crash, checks GitHub every 15 min and installs
+                   an update only when the owner clicks Install in the dashboard (exactly the version shown)
 server/app.js      HTTP server (Node 22+, zero dependencies) on 127.0.0.1:8787
   /api/relay       allow-listed proxy to data providers; injects API keys from .env (browser only sees "FROM_ENV")
   /api/groq        server-side LLM call for headline classification
@@ -179,7 +180,9 @@ Every metric has an ⓘ popover: what it is, why it matters at bottoms, what rea
   TradingView): every tab, no page errors, phone width (390 px) without horizontal scroll.
 - **Parity**: browser score vs headless-engine score must match exactly (last check: 3.013 both, all 25 signals
   identical).
-- Updater tested against a fake GitHub remote (pull, restart on server changes, refuses when files were edited locally).
+- Updater tested against a fake GitHub remote: offers but never installs on its own, installs exactly the version shown
+  on click, restarts on server changes, refuses when files were edited locally; the Install endpoint rejects other
+  websites, disguised Host headers (DNS rebinding) and non-JSON requests.
 
 ## 9. Findings: did the metrics align at past lows? (analysis done 2026-12-02)
 Method: real daily data (S&P 500, SPY volume, VIX, VIX3M, ICE BofA HY spread) from TradingView; for each low, the

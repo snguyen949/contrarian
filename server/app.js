@@ -331,6 +331,19 @@ const server = http.createServer(async (req, res) => {
       log('history', `imported ${added} day(s) from browser history`);
       return send(res, 200, 'application/json', JSON.stringify({ added }));
     }
+    if (url.pathname === '/api/update/install') {
+      // Install the update the dashboard showed you. Only from this dashboard itself: the request must be a JSON
+      // POST whose Origin and Host are this local server (other websites can't send that without a preflight,
+      // which this server never answers).
+      const okHost = h => [`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(String(h || '').toLowerCase());
+      const origin = req.headers.origin;
+      if (req.method !== 'POST') return send(res, 405, 'application/json', '{"error":"POST only"}');
+      if (!okHost(req.headers.host) || !origin || !okHost(origin.replace(/^http:\/\//, ''))) return send(res, 403, 'application/json', '{"error":"only this dashboard can install updates"}');
+      if (!/^application\/json/i.test(req.headers['content-type'] || '')) return send(res, 415, 'application/json', '{"error":"JSON only"}');
+      if (!process.send) return send(res, 409, 'application/json', '{"error":"start the dashboard with server/server.js to install updates"}');
+      process.send({ type: 'install-update' });
+      return send(res, 202, 'application/json', '{"ok":true}');
+    }
     if (url.pathname === '/api/export') {
       // Everything the dashboard has computed from your data sources, in one file for review or analysis.
       // Contains readings and ratings only: API keys are never stored in these, and any key value is scrubbed anyway.

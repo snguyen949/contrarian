@@ -106,31 +106,27 @@ Because the PC stays on 24/7, stop it from sleeping (plugged in):
 powercfg /change standby-timeout-ac 0
 ```
 
-## Updating (automatic)
+## Updating (you click Install)
 
-The server updates itself. Every 15 minutes it checks GitHub, downloads any new version of the
-dashboard and:
+The server checks GitHub every 15 minutes. When there's a new version, the dashboard shows an
+**Update available** banner: **Details** lists each change and the files it touches, **Later** hides it, and
+**Install** downloads exactly the version you were shown — nothing newer, and nothing without your click.
 
-- **page changes** — open browser tabs show a *Dashboard updated — Reload* banner; the server engine
-  picks the new page up by itself.
-- **server changes** — the server restarts itself (a few seconds).
+- **Page changes**: after installing, click **Reload**. The 24/7 engine picks up the new page by itself.
+- **Server changes**: the server restarts itself (a few seconds).
+- **Launcher changes** (`server\server.js`): the banner says so; run `scripts\restart.ps1` from an
+  Administrator PowerShell (or reboot) afterwards.
 
-It never touches `.env` or `data\` (they are not on GitHub), and it skips the update — with a note in
-`data\server.log` — if a file in the folder was edited on this PC. Settings in `.env`:
-`AUTO_UPDATE=off` turns it off, `AUTO_UPDATE_MINUTES=60` checks less often.
+It never touches `.env`, `data\` or `brain\` (they are not on GitHub), and it won't install over files you edited
+on this PC (it tells you to run `git stash` then `git pull`). Settings in `.env`: `AUTO_UPDATE=off` stops checking;
+`AUTO_UPDATE=auto` installs by itself (the old behaviour; not recommended); `AUTO_UPDATE_MINUTES=60` checks less
+often. Only the dashboard itself can press Install — requests from other websites are refused.
 
-This needs the folder to be a git checkout (`git clone`, step 2). To update by hand instead:
+To update by hand instead:
 
 ```powershell
 cd $HOME\contrarian
 git pull
-```
-
-If you ever update `server\server.js` by hand (the launcher itself), restart once from an
-Administrator PowerShell:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
 ```
 
 ## Troubleshooting

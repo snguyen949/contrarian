@@ -15,7 +15,7 @@ senior software engineer at the same time.
    The brief's opening note explains every field.
 3. Code: `index.html` (UI and all scoring logic; the `signals` array, `computeClusterMax`, `buyGateOpen`,
    `recalcScore`, `computeBearRisk`, `computeMarketStructure`), and `server/` (`app.js` relay/cache/API,
-   `engine.js` headless scoring, `history.js`, `breadth.js`, `server.js` launcher and auto-updater).
+   `engine.js` headless scoring, `history.js`, `breadth.js`, `server.js` launcher and click-to-install updater).
 
 **Ground rules**
 - Do not invent market data or results. If a conclusion needs data you don't have, say what data, where to get
@@ -93,9 +93,9 @@ senior software engineer at the same time.
 22. Test strategy: today there are syntax checks, a load harness, Playwright runs with simulated data, and a
     browser-vs-engine parity check. What's missing (unit tests for each signal, golden snapshots, data-contract
     tests)?
-23. The server auto-updates by fast-forwarding from GitHub `main` every 15 minutes, so code pushed to `main` runs
-    on the owner's PC. Assess the risk (e.g. a compromised account) and propose mitigations that keep it simple
-    (e.g. signed tags, opt-in update windows, a separate release branch).
+23. The server checks GitHub `main` every 15 minutes and installs only when the owner clicks Install (exactly the
+    version shown). Assess the remaining risk (e.g. a compromised account) and propose simple mitigations
+    (e.g. signed tags, a separate release branch).
 24. Security of the local relay (allowlisted hosts, keys added server-side, localhost only, keys scrubbed from
     logs and exports). Anything missing?
 
@@ -146,5 +146,5 @@ For each: does it solve the problem, what evidence supports it, risks, effort (S
 - Scraped sources are fragile. Stale copies can be served for up to 7 days.
 - The YTD chart's score is a partial reconstruction, not the real rating.
 - Three bottom checklists overlap. Historical crisis-table scores are hand estimates.
-- Engineering: one ~13,000-line file; scoring is tested by parity and harness, not unit tests; auto-update trusts
-  GitHub `main`.
+- Engineering: one ~13,000-line file; scoring is tested by parity and harness, not unit tests; updates come from
+  GitHub `main` (installed on click).
