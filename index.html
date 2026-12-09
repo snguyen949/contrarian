@@ -2973,6 +2973,7 @@ const CLUSTER_NAMES = {A:'Fear', B:'Vol', C:'Flow', D:'Credit', E:'Exhaustion'};
 const BASE_CLUSTER_WEIGHTS = { A:0.17, B:0.30, C:0.21, D:0.17, E:0.15 };
 function computeClusterMax(){
   const cm = {A:0, B:0, C:0, D:0, E:0};
+  let bNoSkew = 0;
   const eScores = [];
   signals.forEach(s=>{
     if(!s.cluster || cm[s.cluster]===undefined) return;
@@ -2980,18 +2981,22 @@ function computeClusterMax(){
     try { sc = Math.max(0, Math.min(1, s.score() || 0)); } catch(e) {}
     if(s.cluster==='E') eScores.push(sc);
     else if(sc > cm[s.cluster]) cm[s.cluster] = sc;
+    if(s.cluster==='B' && s.id!=='skew' && sc > bNoSkew) bNoSkew = sc;
   });
   eScores.sort((a,b)=>b-a);
   cm.E = ((eScores[0]||0) + (eScores[1]||0)) / 2;
+  cm._bNoSkew = bNoSkew;
   return cm;
 }
 function rawClusterScore(cm){
   const w = _clusterWeights();
   return CLUSTERS.reduce((sum,k)=>sum + (cm[k]||0)*(w[k]||0), 0);
 }
-// BUY gate: Fear + Vol must fire, plus at least one of Flow / Credit / Exhaustion
+// BUY gate: Fear + Vol must fire, plus at least one of Flow / Credit / Exhaustion.
+// Vol (B) requires VIX or VIX/VIX3M — SKEW alone is permissive, not a panic signal.
 function buyGateOpen(cm){
-  return cm.A>0.5 && cm.B>0.5 && (cm.C>0.5 || cm.D>0.5 || cm.E>0.5);
+  const bGate = (cm._bNoSkew != null ? cm._bNoSkew : cm.B) > 0.5;
+  return cm.A>0.5 && bGate && (cm.C>0.5 || cm.D>0.5 || cm.E>0.5);
 }
 
 // ===== PLAIN-ENGLISH GLOSSARY =====
@@ -3219,7 +3224,7 @@ function renderToday(){
   let bearHtml='<div class="td-dim">Needs the local server for unemployment, yield-curve and credit data.</div>';
   if(br&&br.warns){ const seen=new Set(), ws=br.warns.filter(w=>!seen.has(w.id)&&seen.add(w.id));
     const bcol=br.regime==='high'?'var(--red)':br.regime==='normal'?'var(--green)':'var(--muted)';
-    bearHtml=`<div class="td-rowb"><span class="td-big" style="color:${bcol}">${br.regime==='high'?'High':br.regime==='normal'?'Low':'Unknown'}</span><span class="td-dim">${br.count} of ${br.known} warnings on</span></div>
+    bearHtml=`<div class="td-rowb"><span class="td-big" style="color:${bcol}">${br.regimeAssumed?'High (assumed)':br.regime==='high'?'High':br.regime==='normal'?'Low':'Unknown'}</span><span class="td-dim">${br.count} of ${br.known} warnings on</span></div>
       <ul class="td-list">${ws.map(w=>`<li><span style="color:${!w.known?'var(--muted)':w.on?'var(--red)':'var(--green)'}">${!w.known?'○':'●'}</span> ${w.label}</li>`).join('')}</ul>
       <div class="td-dim td-small"><span style="color:var(--red)">●</span> warning on · <span style="color:var(--green)">●</span> clear · ○ no data</div>`; }
   $('td-bear').innerHTML=bearHtml;
@@ -4818,21 +4823,22 @@ function computeBearRisk(ser,pre){
   if(S.Y10&&S.Y10.length) pulseState.yield10y=S.Y10[S.Y10.length-1][1];
   if(S.MMF&&S.MMF.length>14){ const now=S.MMF[S.MMF.length-1], ago=S.MMF[S.MMF.length-14]; pulseState.moneyMarketChg13w=(now[1]/ago[1]-1)*100; pulseState.moneyMarket=(now[1]/1000).toFixed(2); }
   const known=warns.filter(w=>w.known).length, count=warns.filter(w=>w.on).length;
-  const regime=known<4?'unknown':count>=3?'high':'normal';
+  const regime=known<4?'high':count>=3?'high':'normal';
+  const regimeAssumed=known<4;
   const trend={on:!!(s0&&s20&&ser.c[i]>s0&&s0>=s20),detail:s0?`SPY $${ser.c[i].toFixed(2)} vs 200-day $${s0.toFixed(2)} (${s0>=s20?'flat/rising':'falling'})`:'needs daily history'};
   // Is there a buyable setup? (an active pullback with Exhaustion, capitulation or a follow-through day)
   const bc=pulseState.bottomChecklist; let eVal=0; try{ eVal=computeClusterMax().E; }catch(e){}
   const setup=!!(bc&&bc.active&&!bc.undercut&&(eVal>=0.6||bc.signs[0].status==='yes'||bc.signs[4].status==='yes'));
   let stage=0;
   if(setup) stage = regime==='high' ? (healing&&healing.on ? (trend.on?3:2) : 1) : 3;
-  return {warns,count,known,regime,healing,trend,setup,stage,eVal,missingMacro:Object.keys(MACRO_SERIES).filter(k=>!S[k])};
+  return {warns,count,known,regime,regimeAssumed,healing,trend,setup,stage,eVal,missingMacro:Object.keys(MACRO_SERIES).filter(k=>!S[k])};
 }
 function renderBearRisk(){
   const el=document.getElementById('bear-risk-panel'); if(!el) return;
   const br=pulseState.bearRisk; if(!br){ el.style.display='none'; return; }
   el.style.display='block';
   const rCol=br.regime==='high'?'#ef4444':br.regime==='normal'?'#22c55e':'#94a3b8';
-  const rLab=br.regime==='high'?'BEAR-MARKET RISK':br.regime==='normal'?'NORMAL CORRECTION RISK':'INCOMPLETE DATA';
+  const rLab=br.regimeAssumed?'ASSUMED HIGH — INCOMPLETE DATA':br.regime==='high'?'BEAR-MARKET RISK':br.regime==='normal'?'NORMAL CORRECTION RISK':'INCOMPLETE DATA';
   const wRows=br.warns.map(w=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(255,255,255,0.05)">
       <span style="width:18px;text-align:center;color:rgba(255,255,255,0.35)">${!w.known?'❔':w.on?'⚠️':'○'}</span>
       <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:${!w.known?'rgba(255,255,255,0.4)':w.on?'#f97316':'rgba(255,255,255,0.75)'}">${w.label}</div>
@@ -4851,7 +4857,7 @@ function renderBearRisk(){
   el.innerHTML=`
     <div class="panel-title">🐻 Bear-Market Risk <span style="font-size:9px;font-family:var(--mono);color:${rCol}">${br.count}/${br.known} warnings</span></div>
     <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 6px"><span style="font-size:17px;font-weight:800;color:${rCol}">${rLab}</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.45)">${br.regime==='high'?'3+ warnings: 60% of past follow-through days here were traps':br.regime==='normal'?'0–2 warnings: 21% of past follow-through days were traps, mostly shallow':'Needs 4 of 5 inputs'}</span></div>
+      <span style="font-size:11px;color:rgba(255,255,255,0.45)">${br.regimeAssumed?'Not enough data to tell — defaulting to staged (cautious)':br.regime==='high'?'3+ warnings: 60% of past follow-through days here were traps':br.regime==='normal'?'0–2 warnings: 21% of past follow-through days were traps, mostly shallow':'Needs 4 of 5 inputs'}</span></div>
     ${br.missingMacro.length?`<p style="font-size:10px;color:#f59e0b;margin:0 0 6px">${LOCAL_MODE?'FRED data not loaded yet ('+br.missingMacro.join(', ')+') — retrying hourly.':'Macro data needs the local server (FRED blocks browser requests). Run start-dashboard.bat and open http://localhost:8787.'}</p>`:''}
     ${wRows}
     <div class="ac-section-title" style="margin:12px 0 2px">Confirmations that separated real bottoms from bear rallies</div>
