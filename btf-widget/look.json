@@ -1,0 +1,59 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "Buy score 0 to 10 as a number and gauge, regime label BUY or WATCH or WAIT, plus and minus buttons to set the score, last updated relative time",
+  "asked": "",
+  "theme": false,
+  "build": "water",
+  "things": ["fear gauge", "barometer", "buy signal light", "market floor", "shield", "thermometer"],
+  "ideas": [
+    {
+      "name": "Fear Gauge",
+      "body": "A circular capacity gauge ring fills clockwise with the score. Teal at high scores, amber at medium, muted at low. Bold number centered inside the ring. Regime label below.",
+      "holds": "Ring fill is score over 10, number inside is the score, label below is regime",
+      "detail": "No chart history, no individual signals breakdown",
+      "own": false,
+      "ground": ["#0C1A2B", "#14B8A6", "#F59E0B", "#F0F7F7", "#0C1A2B"],
+      "type": "default",
+      "rows": "Score gauge with regime and updated time",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Rising Bars",
+      "body": "10 thin vertical bars side by side. Filled bars in teal, empty ones faint. The filled count is the score. Bold number to the left of the bars.",
+      "holds": "Filled bar count is the score, number is the score, text is the regime",
+      "detail": "No ring, no chart",
+      "own": false,
+      "ground": ["#0E1A26", "#0D9488", "#334155", "#F0F8F8", "#0E1A26"],
+      "type": "rounded",
+      "rows": "Bars beside number and regime label",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Pulse Field",
+      "body": "Full-bleed background that shifts from deep slate at 0 through warm amber at 5 to rich green at 10. White bold number centered. Small regime pill.",
+      "holds": "Background hue is the score level, number is the score, pill text is the regime",
+      "detail": "No graphic element beyond color",
+      "own": false,
+      "ground": ["#14532D", "#FFFFFF", "#D97706", "#F0FDF4", "#14532D"],
+      "type": "default",
+      "rows": "Centered number over regime label",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Clean Card",
+      "body": "White card, dark ink, large score number top left, thin linear progress bar in teal below, regime in gray text, no motif",
+      "holds": "Number is the score, bar fill is score over 10, text is the regime",
+      "detail": "No graphic motif",
+      "own": false,
+      "ground": ["#FFFFFF", "#0D9488", "#1A1A2E", "#111118", "#FFFFFF"],
+      "type": "default",
+      "rows": "Score number, bar, regime, updated time stacked",
+      "fit": 3,
+      "calm": true
+    }
+  ]
+}

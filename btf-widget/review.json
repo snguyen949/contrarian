@@ -1,0 +1,12 @@
+{
+  "checked": [
+    { "point": 1, "pass": true, "note": "Score 0-10, plus/minus buttons, BUY/WATCH/WAIT regime present in all families" },
+    { "point": 2, "pass": true, "note": "Clock Monday Dec 14 2026 — weekday labels correct, relative time correct" },
+    { "point": 3, "pass": true, "note": "Score 0 initial, 6 after 6 taps — consistent across all 4 families, bar 60% matches 6/10" },
+    { "point": 4, "pass": true, "note": "BTF Score label, regime icon+text, day labels on week bars — all clear" },
+    { "point": 5, "pass": true, "note": "Progress bar 60% matches score 6, weekly bars show correct values" },
+    { "point": 6, "pass": true, "note": "After 6 up taps: score 6, WATCH, all families agree, no skip or double count" },
+    { "point": 7, "pass": true, "note": "Regime thresholds 7-10 BUY, 4-6 WATCH, 0-3 WAIT match user's BTF dashboard" }
+  ],
+  "issues": []
+}

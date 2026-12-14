@@ -1,0 +1,18 @@
+{"skill": "73843462.b5ad920c", "harness": "1.1", 
+  "name": "BTF Score",
+  "prompt": "contrarian buy score widget, manually set 0-10 with plus and minus, shows BUY WATCH or WAIT regime",
+  "look": {
+    "level": 3,
+    "style": "Pulse Field",
+    "idea": "The score shifts the warmth of the whole widget",
+    "hero": "The score number, bold and centered",
+    "archetype": "level",
+    "palette": "coral",
+    "type": "default"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]
+}
