@@ -9,3 +9,8 @@ btf-data-export-*.json
 
 # Personal memory folder (AI notes about me) — stays on this PC
 brain/
+
+# Widget builder check artifacts
+btf-widget/*.svg
+btf-widget/kept/
+btf-widget/.rounds.json
